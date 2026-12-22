@@ -1,0 +1,2560 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>認知訓練遊戲</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eaf4f0; --card:#ffffff; --ink:#17352e; --sub:#4a665e; --line:#cfe0da;
+  --good:#1d8a5f; --good-bg:#dcf3e7; --warn:#b3541e; --warn-bg:#fdeeda;
+  --btn:#176b52; --btn-ink:#fff; --shadow:0 4px 18px rgba(23,53,46,.12);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#10201c; --card:#1b2f2a; --ink:#eef7f3; --sub:#b9d2c9; --line:#33524a;
+    --good:#4ade9e; --good-bg:#173d2d; --warn:#ffb27a; --warn-bg:#42301f; --btn:#2a9d74; --shadow:none; }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html{font-size:20px}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1020px;margin:0 auto;padding:18px 16px 30px}
+h1{font-size:2rem;margin:6px 0 4px;font-weight:900;letter-spacing:.02em}
+.lede{font-size:1.15rem;color:var(--sub);margin:0 0 18px;line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+.game-card{border:3px solid transparent;border-radius:24px;background:var(--card);box-shadow:var(--shadow);
+  padding:22px;text-align:left;display:flex;gap:18px;align-items:center;min-height:132px;width:100%;color:var(--ink)}
+.game-card:active{transform:scale(.985)}
+.game-card .pic{font-size:3.4rem;line-height:1;flex:0 0 auto;width:92px;height:92px;border-radius:22px;
+  display:flex;align-items:center;justify-content:center}
+.game-card .domain{font-size:1rem;font-weight:700}
+.game-card .name{font-size:1.55rem;font-weight:900;margin:2px 0}
+.game-card .desc{font-size:1.05rem;color:var(--sub);line-height:1.45}
+footer{margin-top:26px;font-size:1rem;color:var(--sub);line-height:1.7;text-align:center}
+
+/* game screen */
+.hidden{display:none!important}
+.topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.tool-btn{min-height:64px;height:auto;padding:10px 20px;border-radius:16px;border:2px solid var(--line);
+  background:var(--card);color:var(--ink);font-size:1.15rem;font-weight:700;min-width:0}
+.tool-btn.primary{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.topbar .spacer{flex:1}
+.gtitle{font-size:1.7rem;font-weight:900;margin:0}
+.panel{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:24px 20px}
+.instruction{font-size:1.45rem;font-weight:700;line-height:1.55;margin:0 0 6px;text-align:center}
+.progress-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.progress{font-size:1.1rem;color:var(--sub);font-weight:700}
+.stars{font-size:1.3rem;letter-spacing:2px}
+.feedback{min-height:64px;display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:1.35rem;font-weight:900;border-radius:16px;padding:10px 14px;margin:16px 0 4px;line-height:1.5}
+.feedback.good{background:var(--good-bg);color:var(--good)}
+.feedback.warn{background:var(--warn-bg);color:var(--warn)}
+.feedback.hint{background:var(--warn-bg);color:var(--warn)}
+.diff-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.diff-btn{min-height:76px;min-width:150px;padding:12px 22px;border-radius:18px;font-size:1.4rem;font-weight:900;
+  border:3px solid var(--line);background:var(--card);color:var(--ink)}
+.diff-btn small{display:block;font-size:1rem;font-weight:500;color:var(--sub);margin-top:2px}
+.diff-btn.sel{border-color:var(--btn);background:var(--good-bg)}
+.big-btn{min-height:80px;padding:14px 34px;border-radius:20px;border:none;background:var(--btn);color:var(--btn-ink);
+  font-size:1.5rem;font-weight:900}
+.center{text-align:center}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+@media(max-width:520px){.choice-grid{grid-template-columns:1fr 1fr;gap:12px}}
+.choice{min-height:110px;border-radius:20px;border:3px solid var(--line);background:var(--card);color:var(--ink);
+  font-size:1.6rem;font-weight:900;padding:14px;position:relative}
+.choice .big-emoji{font-size:3.6rem;display:block;line-height:1.15}
+.choice.odd-choice{min-height:190px;padding:18px 10px 14px}
+.choice.odd-choice .big-emoji{font-size:5.2rem}
+.choice .pic-name{display:block;font-size:1rem;font-weight:700;color:var(--sub);margin-top:6px}
+.choice .word{font-size:1.5rem}
+.choice.correct{border-color:var(--good);background:var(--good-bg)}
+.choice.hint-glow{border-color:var(--warn);box-shadow:0 0 0 5px var(--warn-bg)}
+.choice:disabled{opacity:.55}
+.choice.correct:disabled{opacity:1}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.shake{animation:shake .35s ease 2}
+@media (prefers-reduced-motion: reduce){.shake{animation:none}.game-card:active{transform:none}}
+
+/* shopping */
+.items{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.item{border:3px solid var(--line);border-radius:20px;padding:16px 20px;text-align:center;min-width:150px;background:var(--card)}
+.item .e{font-size:3.6rem;line-height:1.15}
+.item .n{font-size:1.3rem;font-weight:700}
+.item .p{font-size:1.45rem;font-weight:900;color:var(--btn)}
+@media (prefers-color-scheme: dark){.item .p{color:var(--good)}}
+.plus{font-size:2.2rem;font-weight:900;align-self:center;color:var(--sub)}
+
+/* schulte */
+.schulte{display:grid;gap:10px;justify-content:center;margin:16px auto 0;width:100%;max-width:560px}
+.schulte button{width:100%;aspect-ratio:1;min-width:0;min-height:64px;border-radius:18px;
+  border:3px solid var(--line);background:var(--card);color:var(--ink);font-size:2rem;font-weight:900;padding:0}
+.schulte button.done{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.next-num{font-size:1.5rem;font-weight:900;text-align:center;margin-top:8px}
+
+/* memory */
+.mem-grid{display:grid;gap:10px;justify-content:center;margin:16px auto 0;width:100%;max-width:520px}
+.mem-card{width:100%;aspect-ratio:1;min-width:0;min-height:64px;border-radius:18px;border:3px solid var(--line);padding:0;
+  background:var(--btn);color:#fff;font-size:3rem;font-weight:900;display:flex;align-items:center;justify-content:center}
+.mem-card.open{background:var(--card);color:var(--ink)}
+.mem-card.matched{background:var(--good-bg);border-color:var(--good)}
+
+/* shadow */
+.shadow-target{font-size:6rem;text-align:center;line-height:1.2;margin-top:6px}
+.shadow-opt{font-size:3.8rem;line-height:1.2;min-height:130px}
+.shadow-opt .sil{display:inline-block;filter:brightness(0)}
+@media (prefers-color-scheme: dark){.shadow-opt .sil{filter:brightness(0) invert(.92)}}
+
+/* antonym */
+.anto{display:grid;grid-template-columns:1fr 1fr;gap:14px 34px;margin-top:16px}
+.anto .col-head{text-align:center;font-size:1.15rem;font-weight:700;color:var(--sub)}
+.anto button{min-height:76px;border-radius:16px;border:3px solid var(--line);background:var(--card);color:var(--ink);
+  font-size:1.5rem;font-weight:900;padding:10px}
+.anto button.sel{border-color:var(--btn);background:var(--good-bg)}
+.anto button.done{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+.anto button.done::after{content:" ✓"}
+
+/* sequence */
+.seq-strip{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:76px;margin:14px 0;
+  border:3px dashed var(--line);border-radius:18px;padding:12px;align-items:center}
+.seq-strip .placeholder{color:var(--sub);font-size:1.15rem}
+.seq-done{background:var(--good-bg);border:2px solid var(--good);color:var(--ink);border-radius:14px;
+  padding:10px 14px;font-size:1.2rem;font-weight:700}
+.seq-pool{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+@media(max-width:560px){.seq-pool{grid-template-columns:1fr 1fr;gap:10px}}
+.seq-card{min-height:84px;border-radius:18px;border:3px solid var(--line);background:var(--card);color:var(--ink);
+  font-size:1.35rem;font-weight:700;padding:14px;text-align:left}
+.seq-card .e{font-size:1.8rem;margin-right:8px}
+.seq-card.hint-glow{border-color:var(--warn);box-shadow:0 0 0 5px var(--warn-bg)}
+
+/* tracing */
+canvas#trace{width:100%;height:auto;border-radius:18px;border:3px solid var(--line);touch-action:none;background:var(--card);display:block;margin-top:12px}
+
+/* result */
+.result-stars{font-size:3rem;text-align:center;letter-spacing:6px;margin:10px 0}
+.result-msg{font-size:1.6rem;font-weight:900;text-align:center;line-height:1.6}
+.result-detail{font-size:1.25rem;text-align:center;color:var(--sub);line-height:1.8}
+.leader-note{font-size:.95rem;color:var(--sub);text-align:center;margin-top:14px}
+.result-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.star-pop{position:fixed;pointer-events:none;font-size:2.6rem;z-index:50;transition:all .9s ease-out}
+@media(max-width:640px){
+  .wrap{padding:12px 12px 24px}
+  .topbar{gap:8px;margin-bottom:10px}
+  .tool-btn{min-height:64px;padding:8px 14px;font-size:1.05rem;border-radius:14px}
+  .topbar .spacer{display:none}
+  #speakBtn,#voiceBtn,#fsBtn{flex:1 1 30%;padding:8px 4px}
+  .gtitle{font-size:1.25rem}
+  .panel{padding:16px 12px;border-radius:20px}
+  .instruction{font-size:1.25rem}
+  .progress-row{margin-bottom:8px}
+  .feedback{min-height:52px;font-size:1.15rem;margin:10px 0 2px}
+  .diff-row{gap:8px;margin:14px 0}
+  .diff-btn{min-width:102px;min-height:70px;font-size:1.25rem;padding:10px 12px}
+  .big-btn{min-height:72px;font-size:1.35rem}
+  .items{gap:8px}
+  .item{min-width:96px;padding:10px 12px;border-radius:16px}
+  .item .e{font-size:2.5rem}
+  .item .n{font-size:1.1rem}
+  .item .p{font-size:1.2rem}
+  .plus{font-size:1.4rem}
+  .choice-grid{gap:10px;margin-top:12px}
+  .choice{min-height:88px;font-size:1.4rem;padding:10px}
+  .choice .big-emoji{font-size:2.9rem}
+  .choice.odd-choice{min-height:168px;padding:14px 6px 10px}
+  .choice.odd-choice .big-emoji{font-size:4.9rem}
+  .shadow-target{font-size:4.4rem}
+  .shadow-opt{font-size:3rem;min-height:104px}
+  .schulte{gap:8px;margin-top:10px}
+  .schulte button{min-width:0;min-height:64px;font-size:1.6rem}
+  .mem-grid{gap:8px;margin-top:10px}
+  .mem-card{min-width:0;min-height:64px;font-size:2.4rem}
+  .anto{gap:8px 14px;margin-top:10px}
+  .anto button{min-height:64px;font-size:1.3rem}
+  .seq-strip{min-height:56px;margin:10px 0;padding:8px}
+  .seq-card{min-height:64px;font-size:1.1rem;padding:10px}
+  .game-card{padding:18px;min-height:116px}
+  .game-card .pic{width:76px;height:76px;font-size:2.8rem}
+}
+/* ===== 資料庫選單 ===== */
+.toolbar{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:20px;margin-bottom:18px}
+.search-row{display:flex;gap:12px;flex-wrap:wrap}
+.search-box{flex:1 1 260px;min-height:64px;font-size:1.2rem;padding:12px 18px;border-radius:16px;
+  border:3px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;min-width:0}
+.random-btn{min-height:64px;padding:12px 24px;border-radius:16px;border:none;background:var(--btn);
+  color:var(--btn-ink);font-size:1.2rem;font-weight:900}
+.filter-label{font-weight:900;margin:18px 0 8px;font-size:1.1rem}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:64px;padding:10px 22px;border-radius:999px;border:3px solid var(--line);
+  background:var(--card);color:var(--ink);font-size:1.15rem;font-weight:700}
+.chip.sel{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.count-line{color:var(--sub);font-size:1.1rem;margin:4px 2px 12px;font-weight:700}
+.game-card{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden}
+.card-main{display:flex;gap:18px;align-items:center;text-align:left;background:none;border:none;
+  color:var(--ink);padding:22px 22px 12px;width:100%;min-height:124px;font-family:inherit}
+.card-actions{display:flex;gap:10px;padding:0 16px 16px}
+.act-btn{flex:1;min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--bg);
+  color:var(--ink);font-size:1.05rem;font-weight:800;padding:8px 6px}
+.act-btn.fav-on{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
+.act-btn.menu-on{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.tag{font-size:.92rem;font-weight:700;background:var(--bg);border:2px solid var(--line);
+  border-radius:999px;padding:3px 12px;color:var(--sub)}
+.menu-bar{background:var(--card);border:3px solid var(--btn);border-radius:24px;box-shadow:var(--shadow);
+  padding:18px 20px;margin-bottom:18px}
+.menu-bar h2{margin:0 0 4px;font-size:1.45rem;font-weight:900}
+.menu-bar .menu-sub{color:var(--sub);font-size:1.05rem;margin:0 0 12px;line-height:1.5}
+.menu-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:2px solid var(--line)}
+.menu-row .mname{flex:1;min-width:0;font-size:1.15rem;font-weight:800;line-height:1.4}
+.menu-row .mname small{display:block;color:var(--sub);font-weight:700;font-size:.95rem}
+.menu-row button{min-width:58px;min-height:64px;border-radius:14px;border:2px solid var(--line);
+  background:var(--bg);color:var(--ink);font-size:1.25rem;font-weight:900;padding:6px}
+.menu-row button:disabled{opacity:.35}
+.menu-btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.empty-box{text-align:center;padding:44px 22px;background:var(--card);border-radius:24px;box-shadow:var(--shadow)}
+.empty-box p{font-size:1.35rem;font-weight:800;line-height:1.6;margin:0 0 18px}
+.setup-meta{text-align:center;color:var(--sub);font-size:1.1rem;margin:0 0 8px;line-height:1.6}
+.menu-banner{background:var(--good-bg);color:var(--good);font-weight:900;text-align:center;
+  border-radius:14px;padding:12px;font-size:1.15rem;margin-bottom:14px;line-height:1.5}
+
+/* ===== 新遊戲共用 ===== */
+.opt-grid{display:grid;gap:14px;margin-top:18px}
+.choice.num-cell{min-height:76px;padding:8px 4px;font-size:1.45rem}
+.target-box{text-align:center;font-size:5rem;line-height:1.25;margin:6px 0}
+.target-word{text-align:center;font-size:3rem;font-weight:900;line-height:1.3;margin:14px 0}
+.big-num{font-size:3.1rem;font-weight:900;display:block;line-height:1.2}
+.dots-row{font-size:1.25rem;letter-spacing:3px;color:var(--sub);display:block;margin-top:8px;word-break:break-all;line-height:1.4}
+.money-art{max-width:100%;height:auto;vertical-align:middle}
+.game-card .pic .money-art{width:80px;height:80px}
+.menu-row .money-art{width:34px;height:34px;vertical-align:-9px}
+.seq-pattern{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0 4px}
+.pat-cell{width:86px;height:86px;border:3px solid var(--line);border-radius:18px;display:flex;
+  align-items:center;justify-content:center;font-size:2.6rem;background:var(--bg);font-weight:900;text-align:center}
+.pat-cell.q{border-style:dashed;color:var(--sub)}
+.pat-cell.multi{font-size:1.55rem;letter-spacing:1px}
+.bins{display:grid;gap:14px;margin-top:18px}
+.bin{min-height:132px;border-radius:20px;border:3px dashed var(--line);background:var(--bg);
+  color:var(--ink);font-size:1.4rem;font-weight:900;padding:14px 8px;font-family:inherit}
+.bin .bin-icon{font-size:2.6rem;display:block;line-height:1.2}
+.bin .sorted{font-size:1.55rem;letter-spacing:4px;min-height:38px;display:block;margin-top:6px;line-height:1.3}
+.bin.correct{border-color:var(--good);background:var(--good-bg)}
+.bin.hint-glow{border-color:var(--warn);box-shadow:0 0 0 5px var(--warn-bg)}
+.mem-show{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:20px 0}
+.pos-grid{display:grid;gap:10px;justify-content:center;margin:16px auto 0;width:100%;max-width:480px}
+.pos-cell{width:100%;aspect-ratio:1;min-height:72px;border-radius:18px;border:3px solid var(--line);
+  background:var(--bg);font-size:2.8rem;color:var(--ink);padding:0}
+.pos-cell.star{background:var(--warn-bg);border-color:var(--warn)}
+.pos-cell.found{background:var(--good-bg);border-color:var(--good)}
+.pos-cell.hint-glow{border-color:var(--warn);box-shadow:0 0 0 5px var(--warn-bg)}
+.clock-wrap{text-align:center;margin:8px 0}
+.lr-stage{display:flex;justify-content:center;align-items:center;gap:26px;font-size:4.6rem;line-height:1.3;margin:16px 0;flex-wrap:wrap}
+.lr-stage .ghost{visibility:hidden}
+.dir-pad{display:grid;grid-template-columns:repeat(3,92px);gap:10px;justify-content:center;margin:18px auto 0}
+.dir-pad button{width:92px;height:82px;font-size:2.3rem;border-radius:18px;border:3px solid var(--line);
+  background:var(--card);color:var(--ink);font-weight:900;padding:0}
+.dir-pad .pad-empty{visibility:hidden}
+.maze-wrap{max-width:560px;margin:0 auto}
+svg.maze,svg.dot-svg{width:100%;height:auto;display:block;margin:12px auto 0;background:var(--card);
+  border:3px solid var(--line);border-radius:18px}
+.dot-g{cursor:pointer}
+@media(max-width:640px){
+  .toolbar{padding:16px 14px}
+  .search-row{flex-wrap:nowrap}
+  .search-box{flex:1 1 auto;font-size:1.05rem;padding:12px 14px}
+  .random-btn{padding:12px 16px;font-size:1.05rem;white-space:nowrap}
+  .filter-label{margin:14px 0 6px;font-size:1rem}
+  #viewChips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  #domainChips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  #diffChips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .chip{padding:8px 4px;font-size:.95rem;width:100%}
+  .tag{font-size:.85rem;padding:2px 10px}
+  .card-main{padding:18px 18px 10px;gap:14px;min-height:112px}
+  .opt-grid{gap:10px;margin-top:12px}
+  .target-box{font-size:4rem}
+  .target-word{font-size:2.4rem}
+  .big-num{font-size:2.5rem}
+  .pat-cell{width:64px;height:64px;font-size:2rem;border-radius:14px}
+  .pat-cell.multi{font-size:1.2rem}
+  .bin{min-height:118px;font-size:1.15rem;padding:10px 4px}
+  .bin .bin-icon{font-size:2.1rem}
+  .lr-stage{font-size:3.6rem;gap:16px}
+  .dir-pad{grid-template-columns:repeat(3,84px)}
+  .dir-pad button{width:84px;height:78px}
+  .menu-row button{min-width:54px}
+  .menu-row .mname{font-size:1.05rem}
+}
+
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HOME -->
+  <section id="home">
+    <h1>認知訓練遊戲</h1>
+    <p class="lede">共 24 款遊戲，依領域和建議難度挑選，或搜尋遊戲名稱。治療師可以把常用遊戲加入「我的收藏」，或組一份「今日練習菜單」依序遊玩。每款都可以選簡單、中等或挑戰，慢慢玩、不用趕時間，答錯也可以再試一次。</p>
+    <div class="toolbar">
+      <div class="search-row">
+        <input id="searchBox" class="search-box" type="search" placeholder="🔍 搜尋遊戲，例如：記憶、錢幣、迷宮" aria-label="搜尋遊戲名稱">
+        <button class="random-btn" id="randomBtn">🎲 隨機抽一款</button>
+      </div>
+      <div class="filter-label">看哪一類</div>
+      <div class="chips" id="viewChips"></div>
+      <div class="filter-label">領域</div>
+      <div class="chips" id="domainChips"></div>
+      <div class="filter-label">建議難度（進入遊戲後仍可改難度）</div>
+      <div class="chips" id="diffChips"></div>
+    </div>
+    <div id="menuBar"></div>
+    <p class="count-line" id="countLine" aria-live="polite"></p>
+    <div class="grid" id="homeGrid"></div>
+    <div id="emptyBox"></div>
+    <footer>本遊戲為輔助練習，請由治療師或家屬陪同使用，不能取代專業評估。</footer>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="hidden">
+    <div class="topbar">
+      <button class="tool-btn" id="backBtn">← 回首頁</button>
+      <h2 class="gtitle" id="gTitle"></h2>
+      <div class="spacer"></div>
+      <button class="tool-btn" id="speakBtn">🔈 唸題目</button>
+      <button class="tool-btn" id="voiceBtn" aria-pressed="true">語音：開</button>
+      <button class="tool-btn" id="fsBtn">⛶ 全螢幕</button>
+    </div>
+    <div class="panel" id="panel"></div>
+    <footer>本遊戲為輔助練習，請由治療師或家屬陪同使用，不能取代專業評估。</footer>
+  </section>
+
+</div>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+function $(s){return document.querySelector(s)}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function sample(a,n){return shuffle(a).slice(0,n)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* ---------- sound & voice ---------- */
+var voiceOn=true, audioCtx=null, masterGain=null;
+function tone(freq,dur,delay,vol){
+  try{
+    if(!audioCtx){
+      audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      /* 音量加大後經過壓縮器，避免多個音重疊時破音 */
+      masterGain=audioCtx.createGain(); masterGain.gain.value=0.75;
+      var comp=audioCtx.createDynamicsCompressor();
+      comp.threshold.value=-18; comp.knee.value=24; comp.ratio.value=8;
+      comp.attack.value=0.003; comp.release.value=0.25;
+      masterGain.connect(comp); comp.connect(audioCtx.destination);
+    }
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type="sine"; o.frequency.value=freq;
+    var t=audioCtx.currentTime+(delay||0);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(vol||0.28,t+0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(masterGain);
+    o.start(t); o.stop(t+dur+0.05);
+  }catch(e){}
+}
+function sndGood(){tone(660,.22,0,.32);tone(880,.3,.18,.32)}
+function sndWin(){[523,659,784,1046].forEach(function(f,i){tone(f,.4,i*.2,.35)})}
+function sndSoft(){tone(320,.25,0,.2)}
+/* 挑 zh-TW 語音中較明亮響亮的女聲優先（Mei-Jia、Yating、Google 國語（台灣）等），避開男聲 */
+function pickVoice(){
+  var vs=speechSynthesis.getVoices()||[];
+  var female=["mei-jia","meijia","yating","ya-ting","xiaoxiao","xiaoyi","ting-ting","tingting","female","女聲","女"];
+  var male=["zhiwei","yunyang","kangkang","li-mu","limu","male","男聲","男"];
+  var best=null,bestScore=-1;
+  vs.forEach(function(v){
+    var lang=(v.lang||"").toLowerCase().replace("_","-");
+    if(lang.indexOf("zh")!==0)return;
+    var name=(v.name||"").toLowerCase();
+    var s=0;
+    if(lang==="zh-tw"||lang.indexOf("zh-hant-tw")===0)s+=100;
+    else if(lang.indexOf("tw")>-1)s+=90;
+    else if(lang.indexOf("zh-hant")===0)s+=60;
+    else s+=40;
+    female.forEach(function(f){if(name.indexOf(f)>-1)s+=30});
+    var nameNoFemale=name.replace(/female/g,"");
+    male.forEach(function(m){if(nameNoFemale.indexOf(m)>-1)s-=40});
+    if(name.indexOf("google")>-1)s+=10;
+    if(v.default)s+=2;
+    if(s>bestScore){bestScore=s;best=v}
+  });
+  return best;
+}
+var lastSpeakAt=0;
+function speak(text){
+  if(!voiceOn||!("speechSynthesis" in window))return;
+  try{
+    speechSynthesis.cancel(); /* 先停掉上一句，確保不重疊、不連珠炮 */
+    lastSpeakAt=Date.now();
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang="zh-TW"; u.rate=0.92; u.pitch=1.2; u.volume=1; /* volume 上限就是 1，已設最大值 */
+    var v=pickVoice();
+    if(v) u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+if("speechSynthesis" in window){try{speechSynthesis.onvoiceschanged=function(){};speechSynthesis.getVoices();}catch(e){}}
+function starPop(){
+  var s=document.createElement("div"); s.className="star-pop"; s.textContent="⭐";
+  s.style.left=(window.innerWidth/2-30+ (Math.random()*120-60))+"px";
+  s.style.top=(window.innerHeight/2)+"px";
+  document.body.appendChild(s);
+  requestAnimationFrame(function(){ s.style.top=(window.innerHeight/2-180)+"px"; s.style.opacity="0"; s.style.fontSize="4rem"; });
+  setTimeout(function(){s.remove()},1000);
+}
+
+/* ---------- game registry ---------- */
+/* ===== 真實台灣錢幣圖（SVG 繪製） ===== */
+function plumBlossom(cx,cy,r,fill,op){
+  var s="";
+  for(var i=0;i<5;i++){
+    var a=(i*72-90)*Math.PI/180;
+    s+='<circle cx="'+(cx+Math.cos(a)*r*0.62).toFixed(1)+'" cy="'+(cy+Math.sin(a)*r*0.62).toFixed(1)+
+       '" r="'+(r*0.55).toFixed(1)+'" fill="'+fill+'" opacity="'+op+'"/>';
+  }
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(r*0.34).toFixed(1)+'" fill="'+fill+'" opacity="'+op+'"/>';
+  return s;
+}
+/* 人物半身像：person="chiang" 蔣公 / "sun" 孫中山；本地座標 x[-50,50] y[0,108] */
+function bustSVG(person,t){
+  var s="";
+  /* 肩膀／外套 */
+  s+='<path d="M-48,108 C-46,86 -30,76 -16,72 L16,72 C30,76 46,86 48,108 Z" fill="'+t.jacket+'"/>';
+  if(person==="sun"){
+    /* 中山裝立領＋鈕扣 */
+    s+='<path d="M-15,70 h30 l-4,16 h-22 Z" fill="'+t.dark+'"/>';
+    s+='<line x1="0" y1="86" x2="0" y2="108" stroke="'+t.hi+'" stroke-width="2" opacity=".7"/>';
+    s+='<circle cx="0" cy="92" r="2" fill="'+t.hi+'"/><circle cx="0" cy="101" r="2" fill="'+t.hi+'"/>';
+    s+='<path d="M-34,84 q10,4 20,2 M34,84 q-10,4 -20,2" stroke="'+t.hi+'" stroke-width="2" fill="none" opacity=".45"/>';
+  }else{
+    /* 西裝翻領＋襯衫領帶 */
+    s+='<path d="M-16,72 L-4,96 L-10,108 L-27,108 C-29,92 -24,80 -16,72 Z" fill="'+t.dark+'" opacity=".6"/>';
+    s+='<path d="M16,72 L4,96 L10,108 L27,108 C29,92 24,80 16,72 Z" fill="'+t.dark+'" opacity=".6"/>';
+    s+='<path d="M-13,72 L0,94 L13,72 L7,72 L0,82 L-7,72 Z" fill="'+t.hi+'"/>';
+    s+='<path d="M-3.5,78 h7 l-1.5,20 h-4 Z" fill="'+t.ink+'"/>';
+  }
+  /* 脖子、耳朵、臉 */
+  s+='<path d="M-10,58 h20 v16 c0,5 -20,5 -20,0 Z" fill="'+t.skin+'"/>';
+  s+='<ellipse cx="-27" cy="42" rx="4.5" ry="7.5" fill="'+t.skin+'" stroke="'+t.line+'" stroke-width="1.4"/>';
+  s+='<ellipse cx="27" cy="42" rx="4.5" ry="7.5" fill="'+t.skin+'" stroke="'+t.line+'" stroke-width="1.4"/>';
+  s+='<path d="M0,6 C17,6 27,19 27,37 C27,56 15,70 0,70 C-15,70 -27,56 -27,37 C-27,19 -17,6 0,6 Z" fill="'+t.skin+'" stroke="'+t.line+'" stroke-width="1.6"/>';
+  if(person==="sun"){
+    /* 頭髮往後梳 */
+    s+='<path d="M-27,38 C-28,16 -16,4 0,4 C16,4 28,16 27,38 C23,24 14,17 0,17 C-14,17 -23,24 -27,38 Z" fill="'+t.hair+'"/>';
+  }else{
+    /* 蔣公：光頭，兩側有頭髮 */
+    s+='<path d="M-27,36 C-27,20 -20,10 -10,7 C-17,13 -21,22 -21,36 Z" fill="'+t.hair+'"/>';
+    s+='<path d="M27,36 C27,20 20,10 10,7 C17,13 21,22 21,36 Z" fill="'+t.hair+'"/>';
+    s+='<ellipse cx="0" cy="16" rx="13" ry="6" fill="#ffffff" opacity=".35"/>';
+  }
+  /* 眉眼鼻 */
+  s+='<path d="M-18,36 q7,-4 14,-1 M4,35 q7,-3 14,1" stroke="'+t.ink+'" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+  s+='<ellipse cx="-11" cy="42" rx="3" ry="1.9" fill="'+t.ink+'"/><ellipse cx="11" cy="42" rx="3" ry="1.9" fill="'+t.ink+'"/>';
+  s+='<path d="M0,44 L-3,55 q3,3 7,0" stroke="'+t.ink+'" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+  s+='<path d="M-15,51 q2,7 7,9 M15,51 q-2,7 -7,9" stroke="'+t.ink+'" stroke-width="1.7" fill="none" opacity=".45" stroke-linecap="round"/>';
+  if(person==="sun"){
+    /* 孫中山鬍子 */
+    s+='<path d="M-14,59 C-7,55 7,55 14,59 C10,65 -10,65 -14,59 Z" fill="'+t.ink+'"/>';
+    s+='<path d="M-6,67 q6,2.5 12,0" stroke="'+t.ink+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  }else{
+    s+='<path d="M-8,63 q8,4 16,0" stroke="'+t.ink+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+  }
+  return s;
+}
+var COIN_STYLE={
+  1:{person:"chiang",light:"#eebd94",mid:"#c97f4b",dark:"#96582a",ink:"#5e3413",hi:"#f8dcbc",skin:"#f0c49c",hair:"#7a4520",jacket:"#a5662f",line:"#7a4520"},
+  5:{person:"chiang",light:"#f4f6f8",mid:"#c6cdd4",dark:"#8f99a3",ink:"#454f58",hi:"#ffffff",skin:"#e8edf1",hair:"#6b767f",jacket:"#98a3ad",line:"#6b767f"},
+  10:{person:"sun",light:"#eef1f4",mid:"#bcc5cd",dark:"#828d97",ink:"#3f4a54",hi:"#ffffff",skin:"#e2e8ed",hair:"#5d6873",jacket:"#8d99a4",line:"#5d6873"},
+  50:{person:"sun",light:"#f8e096",mid:"#e2b23f",dark:"#ab7c1d",ink:"#6e4f0d",hi:"#fdf0bd",skin:"#f6d67c",hair:"#8a6414",jacket:"#c29428",line:"#8a6414"}
+};
+function coinSVG(v,w){
+  var t=COIN_STYLE[v], gid="coinGrad"+v, aid="coinArc"+v;
+  var numSize=v<10?46:42;
+  return '<svg class="money-art" width="'+w+'" height="'+w+'" viewBox="0 0 200 200" role="img" aria-label="'+v+' 元硬幣">'
+    +'<defs><radialGradient id="'+gid+'" cx="38%" cy="32%" r="80%">'
+    +'<stop offset="0%" stop-color="'+t.light+'"/><stop offset="55%" stop-color="'+t.mid+'"/><stop offset="100%" stop-color="'+t.dark+'"/>'
+    +'</radialGradient>'
+    +'<path id="'+aid+'" d="M30,102 A70,70 0 0 1 170,102" fill="none"/>'
+    +'<clipPath id="coinClip'+v+'"><circle cx="100" cy="100" r="97"/></clipPath></defs>'
+    +'<circle cx="100" cy="100" r="97" fill="url(#'+gid+')" stroke="'+t.dark+'" stroke-width="2.5"/>'
+    +'<circle cx="100" cy="100" r="92" fill="none" stroke="'+t.dark+'" stroke-width="5" stroke-dasharray="2.6 3.4" opacity=".5"/>'
+    +'<circle cx="100" cy="100" r="87" fill="none" stroke="'+t.dark+'" stroke-width="1.6" opacity=".75"/>'
+    +'<circle cx="100" cy="100" r="85" fill="none" stroke="'+t.hi+'" stroke-width="1" opacity=".55"/>'
+    +'<text font-family="Noto Serif TC, Noto Sans TC, serif" font-size="21" font-weight="700" letter-spacing="7" fill="'+t.ink+'">'
+    +'<textPath href="#'+aid+'" startOffset="50%" text-anchor="middle">中華民國</textPath></text>'
+    +'<g transform="translate(100,27) scale(1.14)">'+bustSVG(t.person,t)+'</g>'
+    +plumBlossom(36,150,7,t.ink,.45)+plumBlossom(164,150,7,t.ink,.45)
+    +'<text x="100" y="182" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="'+numSize+'" font-weight="900" fill="'+t.ink+'">'+v
+    +'<tspan font-size="23" font-weight="700"> 圓</tspan></text>'
+    +'<g clip-path="url(#coinClip'+v+')"><ellipse cx="66" cy="48" rx="52" ry="30" fill="#ffffff" opacity=".10" transform="rotate(-24 66 48)"/></g>'
+    +'</svg>';
+}
+/* 小朋友剪影（500 棒球隊 / 1000 學童）本地座標：腳底 y=0 */
+function kidSVG(pose,ink){
+  var s='<g stroke="'+ink+'" stroke-width="6" stroke-linecap="round" fill="none">';
+  if(pose==="bat"){
+    s+='<path d="M0,-28 L-9,0 M0,-28 L10,-3 M0,-28 L3,-47"/>';
+    s+='<path d="M3,-43 L16,-55"/>';
+    s+='<line x1="14" y1="-52" x2="34" y2="-79" stroke-width="6.5"/>';
+    s+='</g><circle cx="4" cy="-56" r="7" fill="'+ink+'"/>';
+    s+='<path d="M-4,-60 a8,8 0 0 1 16,0 l6,1 -22,2 Z" fill="'+ink+'"/>';
+  }else if(pose==="glove"){
+    s+='<path d="M0,-28 L-10,0 M0,-28 L10,0 M0,-28 L0,-47"/>';
+    s+='<path d="M0,-43 L-15,-36 M0,-43 L19,-45"/>';
+    s+='</g><circle cx="0" cy="-56" r="7" fill="'+ink+'"/>';
+    s+='<path d="M-8,-60 a8,8 0 0 1 16,0 l6,1 -22,2 Z" fill="'+ink+'"/>';
+    s+='<circle cx="23" cy="-46" r="8" fill="'+ink+'"/>';
+  }else if(pose==="book"){
+    s+='<path d="M0,-26 L-7,0 M0,-26 L7,0 M0,-26 L0,-45"/>';
+    s+='<path d="M0,-41 L-11,-33 M0,-41 L11,-33"/>';
+    s+='</g><circle cx="0" cy="-54" r="7" fill="'+ink+'"/>';
+    s+='<rect x="-12" y="-38" width="24" height="16" rx="2" fill="#ffffff" stroke="'+ink+'" stroke-width="3"/>';
+    s+='<line x1="0" y1="-38" x2="0" y2="-22" stroke="'+ink+'" stroke-width="2.5"/>';
+  }else{ /* point 指著地球儀 */
+    s+='<path d="M0,-26 L-7,0 M0,-26 L8,-1 M0,-26 L1,-45"/>';
+    s+='<path d="M1,-41 L16,-46 M1,-41 L-10,-32"/>';
+    s+='</g><circle cx="1" cy="-54" r="7" fill="'+ink+'"/>';
+    s+='<path d="M-8,-52 a9,9 0 0 1 18,0 l0,10 -4,0 0,-8 -10,0 0,8 -4,0 Z" fill="'+ink+'"/>';
+  }
+  return s;
+}
+var BILL_STYLE={
+  100:{light:"#f9ded8",mid:"#f0b7ae",ink:"#9c1f1f",deep:"#7a1414",accent:"#c0392b",chars:"壹佰圓"},
+  500:{light:"#f2e4cb",mid:"#e0c69c",ink:"#7a4a16",deep:"#5c370e",accent:"#a06a24",chars:"伍佰圓"},
+  1000:{light:"#dcebf8",mid:"#b3d0ef",ink:"#1d4e89",deep:"#143a66",accent:"#2f6db3",chars:"壹仟圓"}
+};
+function billSVG(v,w){
+  var t=BILL_STYLE[v], gid="billGrad"+v, h=Math.round(w*160/340);
+  var s='<svg class="money-art" width="'+w+'" height="'+h+'" viewBox="0 0 340 160" role="img" aria-label="'+v+' 元鈔票">'
+    +'<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1">'
+    +'<stop offset="0%" stop-color="'+t.light+'"/><stop offset="100%" stop-color="'+t.mid+'"/></linearGradient></defs>'
+    +'<rect x="2" y="2" width="336" height="156" rx="10" fill="url(#'+gid+')" stroke="'+t.deep+'" stroke-width="2.5"/>'
+    /* 防偽底紋 */
+    +'<g fill="none" stroke="'+t.accent+'" opacity=".16">'
+    +'<ellipse cx="86" cy="80" rx="70" ry="52"/><ellipse cx="86" cy="80" rx="52" ry="38"/><ellipse cx="86" cy="80" rx="34" ry="24"/>'
+    +'<ellipse cx="268" cy="80" rx="66" ry="58"/><ellipse cx="268" cy="80" rx="48" ry="42"/></g>'
+    +'<rect x="10" y="10" width="320" height="140" rx="6" fill="none" stroke="'+t.ink+'" stroke-width="1.6" opacity=".8"/>'
+    +'<rect x="15" y="15" width="310" height="130" rx="5" fill="none" stroke="'+t.ink+'" stroke-width=".8" opacity=".45"/>'
+    /* 安全線 */
+    +'<line x1="122" y1="8" x2="122" y2="152" stroke="#ffffff" stroke-width="5" stroke-dasharray="7 6" opacity=".55"/>'
+    /* 左上大面額 */
+    +'<text x="26" y="56" font-family="Noto Sans TC, sans-serif" font-size="'+(v>=1000?38:42)+'" font-weight="900" fill="'+t.deep+'">'+v+'</text>'
+    /* 梅花浮水印 */
+    +'<circle cx="54" cy="104" r="21" fill="#ffffff" opacity=".35"/>'
+    +plumBlossom(54,104,15,t.ink,.4)
+    /* 中華民國 中央銀行 */
+    +'<text x="178" y="44" text-anchor="middle" font-family="Noto Serif TC, Noto Sans TC, serif" font-size="23" font-weight="700" letter-spacing="3" fill="'+t.deep+'">中華民國</text>'
+    +'<text x="178" y="72" text-anchor="middle" font-family="Noto Serif TC, Noto Sans TC, serif" font-size="18" font-weight="700" letter-spacing="5" fill="'+t.ink+'">中央銀行</text>'
+    /* 大寫金額 */
+    +'<text x="164" y="130" text-anchor="middle" font-family="Noto Serif TC, Noto Sans TC, serif" font-size="29" font-weight="700" letter-spacing="3" fill="'+t.deep+'">'+t.chars+'</text>'
+    /* 右下小面額 */
+    +'<text x="26" y="146" font-family="Noto Sans TC, sans-serif" font-size="24" font-weight="900" fill="'+t.deep+'">'+v+'</text>';
+  if(v===100){
+    var bt={skin:"#f6cdc2",hair:"#7a1414",ink:"#7a1414",jacket:"#b23a30",dark:"#8c241c",hi:"#f9ded8",line:"#8c241c"};
+    s+='<g transform="translate(272,28) scale(1.02)">'+bustSVG("sun",bt)+'</g>';
+  }else if(v===500){
+    s+='<g transform="translate(238,138)">'+kidSVG("bat",t.deep)+'</g>';
+    s+='<g transform="translate(282,140) scale(.92)">'+kidSVG("glove",t.ink)+'</g>';
+    s+='<circle cx="314" cy="34" r="6" fill="#ffffff" stroke="'+t.deep+'" stroke-width="2.5"/>';
+    s+='<path d="M310,30 q4,4 0,8 M318,30 q-4,4 0,8" stroke="'+t.accent+'" stroke-width="1.8" fill="none"/>';
+  }else{
+    /* 地球儀＋學童 */
+    s+='<g transform="translate(258,78)"><circle r="34" fill="#ffffff" opacity=".45"/>'
+      +'<circle r="34" fill="none" stroke="'+t.deep+'" stroke-width="3"/>'
+      +'<ellipse rx="15" ry="34" fill="none" stroke="'+t.accent+'" stroke-width="2.2"/>'
+      +'<ellipse rx="27" ry="34" fill="none" stroke="'+t.accent+'" stroke-width="1.6" opacity=".7"/>'
+      +'<line x1="-34" y1="0" x2="34" y2="0" stroke="'+t.accent+'" stroke-width="2.2"/>'
+      +'<path d="M-29,-17 H29 M-29,17 H29" stroke="'+t.accent+'" stroke-width="1.6" opacity=".7"/>'
+      +'<path d="M0,34 L0,46 M-16,52 H16" stroke="'+t.deep+'" stroke-width="4" stroke-linecap="round"/></g>';
+    s+='<g transform="translate(214,142) scale(1.02)">'+kidSVG("point",t.deep)+'</g>';
+    s+='<g transform="translate(306,142) scale(1.02)">'+kidSVG("book",t.ink)+'</g>';
+  }
+  s+='</svg>';
+  return s;
+}
+function coinHTML(v,scale){
+  scale=scale||1;
+  if(v<100){
+    var size=Math.round({1:86,5:95,10:112,50:120}[v]*scale);
+    return coinSVG(v,size);
+  }
+  var w=Math.round({100:172,500:178,1000:186}[v]*scale);
+  return billSVG(v,w);
+}
+var GAMES=[
+ /* 計算 */
+ {id:"shop", domain:"計算", name:"購物算帳", desc:"買東西，一共多少錢？", pic:"🛒", color:"#fde8d7", ink:"#9a4a12", level:"med", goals:["金錢概念","加法計算"], start:startShop,
+  how:"看商品和價錢，點出正確的總金額。"},
+ {id:"compare", domain:"計算", name:"數字比大小", desc:"哪一個數字比較大？", pic:"⚖️", color:"#fde8d7", ink:"#9a4a12", level:"easy", goals:["數量概念","大小判斷"], start:startCompare,
+  how:"看兩個數字，點出比較大或比較小的那一個。"},
+ {id:"money", domain:"計算", name:"錢幣認識與找零", desc:"認識硬幣鈔票，付錢找零", pic:coinHTML(50,0.66), color:"#fde8d7", ink:"#9a4a12", level:"med", goals:["錢幣認識","找零計算"], start:startMoney,
+  how:"認識台灣的硬幣和鈔票，練習付錢和找零。"},
+ /* 注意力 */
+ {id:"schulte", domain:"注意力", name:"舒爾特方格", desc:"照順序點 1、2、3…", pic:"🔢", color:"#dbeafe", ink:"#1e4f9c", level:"hard", goals:["專注力","視覺搜尋"], start:startSchulte,
+  how:"請照順序，從 1 開始，一個一個點下去。"},
+ {id:"same", domain:"注意力", name:"找相同圖案", desc:"在一堆圖案裡找一模一樣的", pic:"🔍", color:"#dbeafe", ink:"#1e4f9c", level:"easy", goals:["視覺辨別","專注力"], start:startSame,
+  how:"看上面的圖案，在下面找出一模一樣的一個。"},
+ {id:"findnum", domain:"注意力", name:"找指定數字", desc:"在一堆數字裡找出目標", pic:"🎯", color:"#dbeafe", ink:"#1e4f9c", level:"med", goals:["數字辨認","視覺搜尋"], start:startFindNum,
+  how:"看題目要找的數字，在格子裡把它點出來。"},
+ /* 記憶 */
+ {id:"memory", domain:"記憶", name:"配對記憶翻牌", desc:"翻開兩張，找一樣的圖案", pic:"🃏", color:"#f3e2f7", ink:"#7a2d8f", level:"med", goals:["短期記憶","圖案配對"], start:startMemory,
+  how:"點一張牌翻開，再點一張，找出一樣的圖案。"},
+ {id:"picmemory", domain:"記憶", name:"看圖記憶", desc:"圖看完蓋起來，還記得嗎？", pic:"🖼️", color:"#f3e2f7", ink:"#7a2d8f", level:"med", goals:["短期記憶","視覺記憶"], start:startPicMemory,
+  how:"先仔細看圖片，記好後按按鈕蓋起來，再選出剛才看過的圖。"},
+ {id:"posmemory", domain:"記憶", name:"位置記憶", desc:"星星在哪裡？記住位置", pic:"⭐", color:"#f3e2f7", ink:"#7a2d8f", level:"hard", goals:["空間記憶","位置記憶"], start:startPosMemory,
+  how:"先看星星在哪些格子，記好後蓋起來，再把星星的位置點出來。"},
+ /* 邏輯推理 */
+ {id:"odd", domain:"邏輯推理", name:"找出不同類", desc:"四張圖，哪一張不一樣？", pic:"🍎", color:"#dcf3e7", ink:"#14663f", level:"med", goals:["分類推理","語意概念"], start:startOdd,
+  how:"四張圖裡面，有一張跟其他三張不同類，請點出來。"},
+ {id:"pattern", domain:"邏輯推理", name:"圖形規律選下一個", desc:"看規律，下一個是什麼？", pic:"🔴", color:"#dcf3e7", ink:"#14663f", level:"med", goals:["邏輯推理","規律發現"], start:startPattern,
+  how:"看圖案排的規律，選出下一個應該出現的圖案。"},
+ {id:"classify", domain:"邏輯推理", name:"物品分類歸位", desc:"水果放這邊，蔬菜放那邊", pic:"🧺", color:"#dcf3e7", ink:"#14663f", level:"easy", goals:["分類概念","語意概念"], start:startClassify,
+  how:"看物品是什麼，把它放到正確的分類籃子裡。"},
+ /* 視覺空間 */
+ {id:"shadow", domain:"視覺空間", name:"影子配對", desc:"這個圖案的影子是哪一個？", pic:"👤", color:"#e2e8f0", ink:"#33475e", level:"med", goals:["視覺辨別","形狀知覺"], start:startShadow,
+  how:"看上面的圖案，點出下面正確的影子。"},
+ {id:"shape", domain:"視覺空間", name:"形狀配對", desc:"找出和上面一樣的形狀", pic:"🔷", color:"#e2e8f0", ink:"#33475e", level:"easy", goals:["形狀知覺","視覺配對"], start:startShape,
+  how:"看上面的形狀，在下面找出形狀一模一樣的一個。"},
+ {id:"leftright", domain:"視覺空間", name:"左右方向判斷", desc:"在左邊還是右邊？", pic:"🧭", color:"#e2e8f0", ink:"#33475e", level:"hard", goals:["左右概念","空間定向"], start:startLeftRight,
+  how:"看箭頭或物品的位置，判斷它在左邊還是右邊。"},
+ /* 語言 */
+ {id:"anto", domain:"語言", name:"反義詞連連看", desc:"大對小、快對慢，配成一對", pic:"💬", color:"#fde2e2", ink:"#9c2b2b", level:"med", goals:["詞彙能力","語意概念"], start:startAnto,
+  how:"先點左邊的詞，再點右邊意思相反的詞，配成一對。"},
+ {id:"picword", domain:"語言", name:"看圖選詞", desc:"這張圖叫什麼名字？", pic:"🏷️", color:"#fde2e2", ink:"#9c2b2b", level:"easy", goals:["命名能力","詞彙理解"], start:startPicWord,
+  how:"看圖片，點出它正確的名字。"},
+ {id:"synonym", domain:"語言", name:"同義詞配對", desc:"開心和快樂，意思相近", pic:"🤝", color:"#fde2e2", ink:"#9c2b2b", level:"hard", goals:["詞彙能力","語意理解"], start:startSynonym,
+  how:"先點左邊的詞，再點右邊意思相近的詞，配成一對。"},
+ /* 生活功能 */
+ {id:"seq", domain:"生活功能", name:"步驟排順序", desc:"刷牙、洗手，先做哪一步？", pic:"🧼", color:"#d7f0f2", ink:"#0f6470", level:"med", goals:["生活步驟","執行功能"], start:startSeq,
+  how:"照生活的順序，一步一步點出來。先點第一步，再點第二步。"},
+ {id:"clock", domain:"生活功能", name:"看時鐘選時間", desc:"時鐘現在是幾點？", pic:"🕐", color:"#d7f0f2", ink:"#0f6470", level:"hard", goals:["時間概念","生活功能"], start:startClock,
+  how:"看時鐘的短針和長針，選出正確的時間。"},
+ {id:"weather", domain:"生活功能", name:"天氣穿衣搭配", desc:"下雨天出門要帶什麼？", pic:"🌦️", color:"#d7f0f2", ink:"#0f6470", level:"easy", goals:["生活判斷","衣著選擇"], start:startWeather,
+  how:"看今天的天氣，選出最合適的穿著或要帶的東西。"},
+ /* 運筆書寫 */
+ {id:"trace", domain:"運筆書寫", name:"描線走道", desc:"用手指沿著走道慢慢滑", pic:"✏️", color:"#fdf3c9", ink:"#8a6d00", level:"easy", goals:["手眼協調","運筆控制"], start:startTrace,
+  how:"用手指從綠色圓圈開始，沿著走道慢慢滑到紅色旗子。"},
+ {id:"dot", domain:"運筆書寫", name:"連點成圖", desc:"照數字連起來，變成圖案", pic:"🔗", color:"#fdf3c9", ink:"#8a6d00", level:"easy", goals:["數字順序","手眼協調"], start:startDot,
+  how:"照數字順序 1、2、3 一個一個點，線連起來會變成圖案。"},
+ {id:"maze", domain:"運筆書寫", name:"走迷宮", desc:"幫小兔子找到紅蘿蔔", pic:"🐰", color:"#fdf3c9", ink:"#8a6d00", level:"hard", goals:["路徑規劃","視覺空間"], start:startMaze,
+  how:"用方向按鈕，幫小兔子走出迷宮，找到紅蘿蔔。"}
+];
+var DIFFS=[{k:"easy",label:"簡單",sub:"慢慢來"},{k:"med",label:"中等",sub:"剛剛好"},{k:"hard",label:"挑戰",sub:"試試看"}];
+
+var cur=null; // {game, diff, startTime, stars, total, firstTry, detail, speakText}
+
+/* ---------- 資料庫選單：篩選 / 搜尋 / 收藏 / 今日菜單 / 隨機 ---------- */
+var DOMAINS=["計算","注意力","記憶","邏輯推理","視覺空間","語言","生活功能","運筆書寫"];
+var DIFF_LABEL={easy:"簡單",med:"中等",hard:"挑戰"};
+var filter={view:"all",domain:"全部",diff:"all",q:""};
+var menuRun=null; /* {ids:[], index:0, doneCurrent:false} 菜單依序遊玩狀態 */
+function loadIds(key){
+  try{
+    var v=JSON.parse(localStorage.getItem(key)||"[]");
+    if(!Array.isArray(v))return [];
+    return v.filter(function(id){return GAMES.some(function(g){return g.id===id})});
+  }catch(e){return []}
+}
+function saveIds(key,ids){try{localStorage.setItem(key,JSON.stringify(ids))}catch(e){}}
+var favorites=loadIds("cogGames.favorites.v1");
+var menuIds=loadIds("cogGames.menu.v1");
+function gameById(id){for(var i=0;i<GAMES.length;i++)if(GAMES[i].id===id)return GAMES[i];return null}
+function filteredGames(){
+  var list=GAMES.slice();
+  if(filter.view==="fav")list=list.filter(function(g){return favorites.indexOf(g.id)>-1});
+  if(filter.view==="menu")list=menuIds.map(gameById).filter(Boolean);
+  if(filter.domain!=="全部")list=list.filter(function(g){return g.domain===filter.domain});
+  if(filter.diff!=="all")list=list.filter(function(g){return g.level===filter.diff});
+  var q=filter.q.trim();
+  if(q)list=list.filter(function(g){
+    return (g.name+" "+g.domain+" "+g.desc+" "+g.goals.join(" ")).indexOf(q)>-1;
+  });
+  return list;
+}
+function chipRow(el,items,current,onPick){
+  el.innerHTML="";
+  items.forEach(function(it){
+    var b=document.createElement("button");
+    b.className="chip"+(it.k===current?" sel":"");
+    b.textContent=it.label;
+    b.setAttribute("aria-pressed",it.k===current?"true":"false");
+    b.onclick=function(){onPick(it.k)};
+    el.appendChild(b);
+  });
+}
+function renderHome(){
+  chipRow($("#viewChips"),[
+    {k:"all",label:"全部遊戲（24）"},
+    {k:"fav",label:"⭐ 我的收藏（"+favorites.length+"）"},
+    {k:"menu",label:"📋 今日菜單（"+menuIds.length+"）"}
+  ],filter.view,function(k){filter.view=k;renderHome()});
+  chipRow($("#domainChips"),[{k:"全部",label:"全部領域"}].concat(DOMAINS.map(function(d){return{k:d,label:d}})),
+    filter.domain,function(k){filter.domain=k;renderHome()});
+  chipRow($("#diffChips"),[
+    {k:"all",label:"全部難度"},{k:"easy",label:"簡單"},{k:"med",label:"中等"},{k:"hard",label:"挑戰"}
+  ],filter.diff,function(k){filter.diff=k;renderHome()});
+  renderMenuBar();
+  var list=filteredGames();
+  $("#countLine").textContent="顯示 "+list.length+" 款遊戲"+(filter.view==="menu"&&menuIds.length?"（照菜單順序）":"");
+  var g=$("#homeGrid"); g.innerHTML="";
+  list.forEach(function(game){
+    var card=document.createElement("div"); card.className="game-card";
+    var main=document.createElement("button"); main.className="card-main";
+    main.innerHTML='<span class="pic" style="background:'+game.color+'">'+game.pic+'</span>'+
+      '<span><span class="domain" style="color:'+game.ink+'">'+game.domain+'</span>'+
+      '<div class="name">'+game.name+'</div><div class="desc">'+game.desc+'</div>'+
+      '<span class="tags"><span class="tag">建議：'+DIFF_LABEL[game.level]+'</span>'+
+      game.goals.map(function(t){return '<span class="tag">🎯 '+esc(t)+'</span>'}).join("")+'</span></span>';
+    main.onclick=function(){menuRun=null;openSetup(game,filter.diff!=="all"?filter.diff:game.level)};
+    card.appendChild(main);
+    var actions=document.createElement("div"); actions.className="card-actions";
+    var isFav=favorites.indexOf(game.id)>-1, inMenu=menuIds.indexOf(game.id)>-1;
+    var favBtn=document.createElement("button");
+    favBtn.className="act-btn"+(isFav?" fav-on":"");
+    favBtn.textContent=isFav?"⭐ 已收藏":"☆ 加入收藏";
+    favBtn.setAttribute("aria-pressed",isFav?"true":"false");
+    favBtn.onclick=function(){
+      if(isFav)favorites=favorites.filter(function(id){return id!==game.id});
+      else favorites.push(game.id);
+      saveIds("cogGames.favorites.v1",favorites); tone(620,.15,0,.18); renderHome();
+    };
+    var menuBtn=document.createElement("button");
+    menuBtn.className="act-btn"+(inMenu?" menu-on":"");
+    menuBtn.textContent=inMenu?"✓ 已在菜單":"＋ 加入菜單";
+    menuBtn.setAttribute("aria-pressed",inMenu?"true":"false");
+    menuBtn.onclick=function(){
+      if(inMenu){menuIds=menuIds.filter(function(id){return id!==game.id});if(menuRun)menuRun=null;}
+      else menuIds.push(game.id);
+      saveIds("cogGames.menu.v1",menuIds); tone(620,.15,0,.18); renderHome();
+    };
+    actions.appendChild(favBtn); actions.appendChild(menuBtn);
+    card.appendChild(actions);
+    g.appendChild(card);
+  });
+  var empty=$("#emptyBox");
+  if(!list.length){
+    var msg=filter.view==="fav"&&!favorites.length?"還沒有收藏的遊戲。在遊戲卡片按「☆ 加入收藏」，常用的遊戲就會出現在這裡。"
+      :filter.view==="menu"&&!menuIds.length?"今日菜單還是空的。在遊戲卡片按「＋ 加入菜單」，組一份今天要練習的菜單。"
+      :"找不到符合的遊戲，換個關鍵字或清除篩選試試看。";
+    empty.innerHTML='<div class="empty-box"><p>'+msg+'</p><button class="big-btn" id="clearFilterBtn">清除篩選，看全部遊戲</button></div>';
+    $("#clearFilterBtn").onclick=function(){
+      filter={view:"all",domain:"全部",diff:"all",q:""}; $("#searchBox").value=""; renderHome();
+    };
+  }else empty.innerHTML="";
+}
+function renderMenuBar(){
+  var bar=$("#menuBar");
+  if(!menuIds.length){bar.innerHTML="";return;}
+  var html='<div class="menu-bar"><h2>📋 今日練習菜單（'+menuIds.length+' 款）</h2>'+
+    '<p class="menu-sub">照下面的順序一款一款玩，玩完一款會自動接下一款。可以用 ↑ ↓ 調整順序。</p>';
+  menuIds.forEach(function(id,i){
+    var game=gameById(id);
+    html+='<div class="menu-row"><span class="mname">'+(i+1)+'. '+game.pic+' '+game.name+
+      '<small>'+game.domain+'｜訓練目標：'+game.goals.join("、")+'</small></span>'+
+      '<button data-act="up" data-i="'+i+'" aria-label="上移"'+(i===0?" disabled":"")+'>↑</button>'+
+      '<button data-act="down" data-i="'+i+'" aria-label="下移"'+(i===menuIds.length-1?" disabled":"")+'>↓</button>'+
+      '<button data-act="del" data-i="'+i+'" aria-label="移除">✕</button></div>';
+  });
+  var cont=menuRun&&menuRun.ids.join()===menuIds.join();
+  html+='<div class="menu-btns"><button class="big-btn" id="startMenuBtn">▶ '+
+    (cont?"繼續菜單（第 "+(menuRun.index+1)+" / "+menuIds.length+" 款）":"開始今日菜單")+'</button>'+
+    '<button class="tool-btn" id="clearMenuBtn" style="min-height:80px;font-size:1.2rem">清空菜單</button></div></div>';
+  bar.innerHTML=html;
+  bar.querySelectorAll(".menu-row button").forEach(function(b){
+    b.onclick=function(){
+      var i=+b.dataset.i, act=b.dataset.act;
+      if(act==="del")menuIds.splice(i,1);
+      else{
+        var j=act==="up"?i-1:i+1, t=menuIds[i]; menuIds[i]=menuIds[j]; menuIds[j]=t;
+      }
+      menuRun=null; saveIds("cogGames.menu.v1",menuIds); renderHome();
+    };
+  });
+  $("#startMenuBtn").onclick=function(){
+    if(!menuRun||menuRun.ids.join()!==menuIds.join())menuRun={ids:menuIds.slice(),index:0,doneCurrent:false};
+    if(menuRun.doneCurrent&&menuRun.index<menuRun.ids.length-1){menuRun.index++;menuRun.doneCurrent=false;}
+    var game=gameById(menuRun.ids[menuRun.index]);
+    openSetup(game,game.level,true);
+  };
+  $("#clearMenuBtn").onclick=function(){
+    menuIds=[]; menuRun=null; saveIds("cogGames.menu.v1",menuIds); renderHome();
+  };
+}
+$("#searchBox").addEventListener("input",function(){filter.q=this.value;renderHome()});
+$("#randomBtn").onclick=function(){
+  var list=filteredGames();
+  if(!list.length)list=GAMES;
+  var game=pick(list);
+  menuRun=null;
+  openSetup(game,filter.diff!=="all"?filter.diff:game.level);
+};
+renderHome();
+
+/* 換頁時清掉上一款遊戲未完成的延遲計時（例如答對後自動進下一題），
+   避免它在新遊戲畫面把題目蓋回去 */
+function clearPendingTimers(){
+  var id=setTimeout(function(){},0);
+  for(var i=0;i<=id;i++)clearTimeout(i);
+}
+function showHome(){
+  clearPendingTimers();
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  $("#game").classList.add("hidden"); $("#home").classList.remove("hidden");
+  renderHome();
+  window.scrollTo(0,0);
+}
+$("#backBtn").onclick=showHome;
+$("#fsBtn").onclick=function(){
+  try{
+    if(document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }catch(e){}
+};
+$("#voiceBtn").onclick=function(){
+  voiceOn=!voiceOn;
+  this.textContent="語音："+(voiceOn?"開":"關");
+  this.setAttribute("aria-pressed",voiceOn?"true":"false");
+  if(!voiceOn&&"speechSynthesis" in window){speechSynthesis.cancel();}
+  if(voiceOn)speak("語音打開了。");
+};
+$("#speakBtn").onclick=function(){ if(cur&&cur.speakText){var was=voiceOn;voiceOn=true;speak(cur.speakText);voiceOn=was;} };
+
+function openSetup(game,presetDiff,fromMenu){
+  clearPendingTimers();
+  $("#home").classList.add("hidden"); $("#game").classList.remove("hidden");
+  $("#gTitle").textContent=game.domain+"｜"+game.name;
+  var diff=presetDiff||game.level||"easy";
+  cur={game:game,diff:diff,speakText:game.how,streak:0,fromMenu:!!fromMenu};
+  var p=$("#panel");
+  p.innerHTML=menuBannerHTML()+'<p class="instruction">'+esc(game.how)+'</p>'+
+    '<p class="setup-meta">🎯 訓練目標：'+game.goals.join("、")+'｜建議難度：'+DIFF_LABEL[game.level]+'</p>'+
+    '<p class="center" style="font-size:1.2rem;color:var(--sub)">請先選難度，再按開始。</p>'+
+    '<div class="diff-row" id="diffRow"></div>'+
+    '<div class="center"><button class="big-btn" id="startBtn">▶ 開始玩</button></div>';
+  var row=$("#diffRow");
+  DIFFS.forEach(function(d){
+    var b=document.createElement("button");
+    b.className="diff-btn"+(d.k===diff?" sel":"");
+    b.innerHTML=d.label+"<small>"+d.sub+"</small>";
+    b.onclick=function(){
+      diff=d.k; cur.diff=diff;
+      row.querySelectorAll(".diff-btn").forEach(function(x){x.classList.remove("sel")});
+      b.classList.add("sel"); tone(520,.15,0,.18);
+    };
+    row.appendChild(b);
+  });
+  $("#startBtn").onclick=function(){
+    cur.diff=diff; cur.startTime=Date.now(); cur.stars=0; cur.firstTry=0; cur.total=0; cur.detail=""; cur.streak=0;
+    speakCheer(game.how);
+    game.start(diff);
+  };
+  window.scrollTo(0,0);
+}
+
+/* common round chrome */
+function menuBannerHTML(){
+  if(!menuRun||!cur||!cur.fromMenu)return "";
+  return '<div class="menu-banner">📋 今日練習菜單：第 '+(menuRun.index+1)+' / '+menuRun.ids.length+' 款</div>';
+}
+function roundHTML(progressText,instruction,bodyHTML){
+  return menuBannerHTML()+'<div class="progress-row"><span class="progress">'+esc(progressText)+'</span>'+
+    '<span class="stars" aria-label="星星">'+("⭐".repeat(Math.min(cur.stars,10))||"☆")+'</span></div>'+
+    '<p class="instruction">'+esc(instruction)+'</p>'+bodyHTML+
+    '<div class="feedback" id="fb" aria-live="polite"></div>';
+}
+function feedback(kind,msg){
+  var fb=$("#fb"); if(!fb)return;
+  fb.className="feedback "+kind; fb.textContent=msg;
+}
+/* 鼓勵語：一句短句為主，詞彙多樣、輪替使用，同一回合不重複同一句 */
+var PRAISE=["做得真好！","你越來越進步了！","好厲害，就是這樣！","你的反應真快！",
+ "完全正確，太棒了！","你今天狀態很好喔！","答對了，很棒！","就是這樣，繼續保持！",
+ "你記得很清楚喔！","看得很仔細喔！","好穩定的表現！","你真的很用心！",
+ "這題答得漂亮！","越來越順手了！","你做到了，真好！","判斷得很準喔！",
+ "很棒，你很有耐心！","答得又快又對！","你越來越有信心了！","好樣的，繼續加油！",
+ "這一步走得很穩！","你的專注力真好！","完全正確，好厲害！","你今天表現很出色！",
+ "慢慢來也答對了，真棒！","你想得很清楚喔！","好棒的表現！","就這樣一步一步來！"];
+var GENTLE=["沒關係，再試一次。","慢慢想，你可以的。","差一點點，再看看。","不急，慢慢來。",
+ "沒關係，我們再試一次。","再想一下，你做得到的。","慢慢看，不用趕。","就差一點了，加油。",
+ "沒關係，換一個試試看。","深呼吸，再試一次。"];
+var CHEERS=["加油，我們開始囉。","慢慢來，你可以的。","準備好了，開始吧。","加油，一步一步來。",
+ "放輕鬆，慢慢玩。","我們一起加油。","開始囉，不用趕。","你做得到的，加油。"];
+var STREAK_TAIL=["做得真好！","越來越順了！","你今天狀態很好！","保持得很好！"];
+/* 洗牌牌堆：抽完一輪才重洗，且重洗後第一句不與上一句相同，確保不重複 */
+var decks={}, lastPicked={};
+function pickNoRepeat(key,list){
+  if(!decks[key]||!decks[key].length){
+    decks[key]=shuffle(list);
+    if(decks[key].length>1&&decks[key][decks[key].length-1]===lastPicked[key]){
+      var t=decks[key][0]; decks[key][0]=decks[key][decks[key].length-1]; decks[key][decks[key].length-1]=t;
+    }
+  }
+  var v=decks[key].pop(); lastPicked[key]=v; return v;
+}
+/* 鼓勵語音間隔：與上一句語音至少隔 2.4 秒，太接近就跳過，只留音效和星星 */
+function encourageSpeak(text){
+  if(Date.now()-lastSpeakAt<2400)return false;
+  speak(text); return true;
+}
+/* 答對約一半才唸一句短鼓勵（隔題唸），另一半只有短音效＋星星；連對 4 題才加碼一次 */
+function maybeSpeakPraise(msg,force){
+  cur.correctSeen=(cur.correctSeen||0)+1;
+  if(force||cur.correctSeen%2===0)encourageSpeak(msg);
+}
+function speakCheer(how){
+  cur.correctSeen=0;
+  speak(pickNoRepeat("cheer",CHEERS)); /* 開始只唸一句簡短加油，不唸整段說明 */
+}
+function onCorrect(firstTry){
+  cur.stars++; if(firstTry)cur.firstTry++;
+  cur.streak=(cur.streak||0)+1;
+  sndGood(); starPop();
+  var msg, force=false;
+  if(cur.streak%4===0){
+    msg="連續答對 "+cur.streak+" 題，"+pickNoRepeat("streak",STREAK_TAIL);
+    force=true;
+  }else{
+    msg=pickNoRepeat("praise",PRAISE);
+  }
+  feedback("good","⭐ "+msg);
+  maybeSpeakPraise(msg,force);
+}
+function onWrong(wrongCount,hintMsg){
+  cur.streak=0;
+  sndSoft();
+  if(wrongCount>=2&&hintMsg){
+    feedback("hint","提示："+hintMsg); /* 之後只顯示提示＋輕柔音效，不再唸話 */
+  }else{
+    var msg=pickNoRepeat("gentle",GENTLE);
+    feedback("warn",msg);
+    if(wrongCount===1)encourageSpeak(msg); /* 只在第一次答錯時溫柔打氣一句 */
+  }
+}
+function showResult(){
+  sndWin();
+  var secs=Math.round((Date.now()-cur.startTime)/1000);
+  var mm=Math.floor(secs/60), ss=secs%60;
+  var timeText=(mm>0?mm+" 分 ":"")+ss+" 秒";
+  var ratio=cur.total?cur.firstTry/cur.total:1;
+  var msg=ratio>=0.85?"太棒了，幾乎全部一次答對！":ratio>=0.55?"做得很好，完成了！":"完成了，慢慢來也很棒！";
+  var starCount=ratio>=0.85?5:ratio>=0.65?4:ratio>=0.45?3:2;
+  /* 先讓完成旋律播完、停頓一下，再唸一句簡短祝賀，不跟旋律疊在一起 */
+  setTimeout(function(){if($("#againBtn")&&!$("#game").classList.contains("hidden"))speak("恭喜你完成了，做得真好！")},1000);
+  /* 今日菜單：玩完一款接下一款；最後一款顯示菜單完成 */
+  var inMenu=!!(menuRun&&cur.fromMenu&&menuRun.ids[menuRun.index]===cur.game.id);
+  var hasNext=inMenu&&menuRun.index<menuRun.ids.length-1;
+  var menuDone=inMenu&&!hasNext;
+  if(inMenu)menuRun.doneCurrent=true;
+  var nextGame=hasNext?gameById(menuRun.ids[menuRun.index+1]):null;
+  var detailText=(cur.detail||"")+(menuDone?" 今日練習菜單全部完成了，共 "+menuRun.ids.length+" 款！":"");
+  $("#panel").innerHTML=
+    (inMenu?'<div class="menu-banner">📋 今日練習菜單：第 '+(menuRun.index+1)+' / '+menuRun.ids.length+' 款'+(menuDone?"，全部完成！":"完成")+'</div>':"")+
+    '<div class="result-stars">'+"⭐".repeat(starCount)+'</div>'+
+    '<p class="result-msg">'+(menuDone?"今日菜單完成了，太棒了！":msg)+'</p>'+
+    '<p class="result-detail">'+esc(detailText)+'</p>'+
+    '<div class="result-btns">'+
+      (hasNext?'<button class="big-btn" id="nextMenuBtn">▶ 下一款：'+nextGame.name+'（第 '+(menuRun.index+2)+' / '+menuRun.ids.length+' 款）</button>':"")+
+      '<button class="'+(hasNext?"tool-btn":"big-btn")+'" id="againBtn"'+(hasNext?' style="min-height:80px;font-size:1.3rem"':"")+'>↻ 再玩一次</button>'+
+      '<button class="tool-btn" id="diffBtn" style="min-height:80px;font-size:1.3rem">換難度</button>'+
+      '<button class="tool-btn" id="homeBtn" style="min-height:80px;font-size:1.3rem">回首頁</button>'+
+    '</div>'+
+    '<p class="leader-note">帶領者參考：用時 '+timeText+'，一次答對 '+cur.firstTry+' / '+cur.total+' 題。</p>';
+  if(hasNext)$("#nextMenuBtn").onclick=function(){
+    menuRun.index++; menuRun.doneCurrent=false;
+    openSetup(nextGame,cur.diff,true); /* 下一款預設沿用目前難度，設定頁可再改 */
+  };
+  $("#againBtn").onclick=function(){
+    cur.startTime=Date.now();cur.stars=0;cur.firstTry=0;cur.total=0;cur.detail="";cur.streak=0;
+    speakCheer(cur.game.how); cur.game.start(cur.diff);
+  };
+  $("#diffBtn").onclick=function(){openSetup(cur.game,cur.diff,cur.fromMenu)};
+  $("#homeBtn").onclick=function(){if(menuDone)menuRun=null;showHome()};
+  window.scrollTo(0,0);
+}
+
+/* ============ 1. 購物算帳 ============ */
+var PRODUCTS=[
+ ["蘋果","🍎"],["香蕉","🍌"],["橘子","🍊"],["西瓜","🍉"],["葡萄","🍇"],["草莓","🍓"],
+ ["麵包","🍞"],["牛奶","🥛"],["雞蛋","🥚"],["起司","🧀"],["餅乾","🍪"],["蛋糕","🍰"],
+ ["茶","🍵"],["咖啡","☕"],["果汁","🧃"],["米","🍚"],["麵條","🍜"],["魚","🐟"],
+ ["雞腿","🍗"],["青菜","🥬"],["番茄","🍅"],["玉米","🌽"],["地瓜","🍠"],["花生","🥜"],
+ ["肥皂","🧼"],["牙膏","🪥"],["毛巾","🧖"],["衛生紙","🧻"],["雨傘","☂️"],["帽子","🧢"],
+ ["襪子","🧦"],["電池","🔋"],["蠟燭","🕯️"],["花","🌷"],["報紙","📰"],["藥布","🩹"]
+];
+function startShop(diff){
+  var ROUNDS=8, round=0;
+  cur.total=ROUNDS;
+  next();
+  function next(){
+    round++;
+    var count=diff==="easy"?2:3;
+    var items=sample(PRODUCTS,count).map(function(p){
+      var price;
+      if(diff==="easy") price=pick([10,20,30,40,50,60]);
+      else if(diff==="med") price=pick([12,15,18,22,25,28,32,35,38,42,45,48,55,58,65,72,85]);
+      else price=pick([45,58,65,78,85,92,105,118,125,138,145,160,175,188,210,235]);
+      return {name:p[0],e:p[1],price:price};
+    });
+    var sum=items.reduce(function(s,i){return s+i.price},0);
+    var answer, question, hint;
+    if(diff==="hard"){
+      answer=500-sum;
+      question="買這些東西，付 500 元，要找多少錢？";
+      hint="先把三樣東西的價錢加起來：先加整十的部分，再加個位數；算出一共多少錢，再用 500 減掉。";
+    }else if(diff==="med"){
+      answer=sum;
+      question="買這些東西，一共要多少錢？";
+      hint="先加整十的部分，再加個位數，一樣一樣慢慢加。";
+    }else{
+      answer=sum;
+      question="買這些東西，一共要多少錢？";
+      hint="都是整十的價錢，先把十位數加起來，看看一共是幾個十。";
+    }
+    cur.speakText=items.map(function(i){return i.name+" "+i.price+" 元"}).join("，")+"。"+question;
+    var opts=[answer], guard=0;
+    while(opts.length<4&&guard++<80){
+      var d=pick([-30,-20,-10,-5,5,10,15,20,30,40]);
+      var v=answer+d;
+      if(v>0&&opts.indexOf(v)<0)opts.push(v);
+    }
+    opts=shuffle(opts);
+    var itemsHTML=items.map(function(i){
+      return '<div class="item"><div class="e">'+i.e+'</div><div class="n">'+i.name+'</div><div class="p">'+i.price+' 元</div></div>';
+    }).join('<div class="plus">＋</div>');
+    $("#panel").innerHTML=roundHTML("第 "+round+" 題，共 "+ROUNDS+" 題",question,
+      '<div class="items">'+itemsHTML+'</div><div class="choice-grid" id="opts"></div>');
+    var wrong=0, done=false;
+    opts.forEach(function(v){
+      var b=document.createElement("button");
+      b.className="choice"; b.textContent=v+" 元";
+      b.onclick=function(){
+        if(done)return;
+        if(v===answer){
+          done=true; b.classList.add("correct");
+          onCorrect(wrong===0);
+          feedback("good","⭐ 答對了！"+(diff==="hard"?"一共 "+sum+" 元，找 "+answer+" 元。":"一共是 "+sum+" 元。"));
+          setTimeout(function(){ round>=ROUNDS?(cur.detail="購物算帳完成了，共 "+ROUNDS+" 題。",showResult()):next(); },1300);
+        }else{
+          wrong++; b.classList.add("shake"); b.disabled=true;
+          setTimeout(function(){b.classList.remove("shake")},800);
+          onWrong(wrong,hint);
+          if(wrong>=2){
+            $("#opts").querySelectorAll(".choice").forEach(function(x){
+              if(x.textContent===answer+" 元")x.classList.add("hint-glow");
+            });
+          }
+        }
+      };
+      $("#opts").appendChild(b);
+    });
+  }
+}
+
+/* ============ 2. 舒爾特方格 ============ */
+function startSchulte(diff){
+  var n=diff==="easy"?3:diff==="med"?4:5, total=n*n, nextNum=1, wrong=0;
+  cur.total=total; cur.speakText="請照順序，從 1 開始，一個一個點下去。現在要找 1。";
+  $("#panel").innerHTML=roundHTML(n+" × "+n+" 方格，共 "+total+" 個數字","照順序點數字，從 1 開始",
+    '<p class="next-num" id="nextNum">現在找：1</p><div class="schulte" id="grid" style="grid-template-columns:repeat('+n+',minmax(0,1fr))"></div>');
+  shuffle(Array.from({length:total},function(_,i){return i+1})).forEach(function(v){
+    var b=document.createElement("button"); b.textContent=v;
+    b.onclick=function(){
+      if(b.classList.contains("done"))return;
+      if(v===nextNum){
+        b.classList.add("done"); tone(500+nextNum*18,.18,0,.18);
+        if(wrong===0)cur.firstTry++;
+        wrong=0; nextNum++;
+        if(nextNum>total){
+          cur.stars=5; cur.detail="舒爾特方格完成了，"+total+" 個數字全部找到。";
+          feedback("good","⭐ 全部找到了！");
+          setTimeout(showResult,1100);
+        }else{
+          $("#nextNum").textContent="現在找："+nextNum;
+          cur.speakText="現在找 "+nextNum;
+          if(nextNum%5===1){feedback("good","很好，繼續找 "+nextNum);} /* 只顯示文字，不唸話，避免太密集 */
+        }
+      }else{
+        wrong++; b.classList.add("shake");
+        setTimeout(function(){b.classList.remove("shake")},800);
+        onWrong(wrong,"現在要找的是 "+nextNum+"，慢慢看每一格。");
+      }
+    };
+    $("#grid").appendChild(b);
+  });
+}
+
+/* ============ 3. 配對記憶翻牌 ============ */
+function startMemory(diff){
+  var pairs=diff==="easy"?3:diff==="med"?6:8;
+  var cols=diff==="easy"?3:4;
+  var icons=sample(["🍎","🍌","🐶","🐱","🌷","☀️","🚗","🐟","🍓","🦋","🍰","⚽","🐰","🍇","🌙","🐢"],pairs);
+  var deck=shuffle(icons.concat(icons));
+  var open=[], matched=0, steps=0, mismatches=0, lock=diff==="hard";
+  cur.total=pairs; cur.speakText=diff==="hard"?"先看清楚每張牌的位置，十秒後會蓋起來。":"點一張牌翻開，再點一張，找出一樣的圖案。";
+  $("#panel").innerHTML=roundHTML("共 "+pairs+" 對圖案",diff==="hard"?"先看清楚，10 秒後蓋起來":"翻開兩張，找一樣的圖案",
+    '<p class="next-num" id="memInfo">'+(diff==="hard"?"記住位置喔…":"已配對 0 / "+pairs+" 對")+'</p>'+
+    '<div class="mem-grid" id="memGrid" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))"></div>');
+  deck.forEach(function(icon){
+    var b=document.createElement("button");
+    b.className="mem-card"+(diff==="hard"?" open":"");
+    b.textContent=diff==="hard"?icon:"？";
+    b.dataset.icon=icon;
+    b.setAttribute("aria-label","牌");
+    b.onclick=function(){
+      if(lock||b.classList.contains("open"))return;
+      b.classList.add("open"); b.textContent=icon; tone(540,.15,0,.18);
+      open.push(b);
+      if(open.length===2){
+        steps++; lock=true;
+        var a=open[0],c=open[1]; open=[];
+        if(a.dataset.icon===c.dataset.icon){
+          setTimeout(function(){
+            a.classList.add("matched"); c.classList.add("matched"); matched++;
+            cur.stars=matched; if(steps<=pairs+matched)cur.firstTry=Math.min(matched,pairs);
+            $("#memInfo").textContent="已配對 "+matched+" / "+pairs+" 對（用了 "+steps+" 步）";
+            var praiseMsg=pickNoRepeat("praise",PRAISE);
+            feedback("good","⭐ 配對成功！"+praiseMsg); sndGood(); starPop(); lock=false;
+            if(matched<pairs)maybeSpeakPraise(praiseMsg); /* 約一半才唸，其餘只有音效＋星星 */
+            if(matched===pairs){
+              cur.firstTry=pairs; // completion credit; steps shown in detail
+              cur.detail="翻牌配對完成了，共 "+pairs+" 對，用了 "+steps+" 步。";
+              setTimeout(showResult,1100);
+            }
+          },450);
+        }else{
+          setTimeout(function(){
+            a.classList.remove("open"); a.textContent="？";
+            c.classList.remove("open"); c.textContent="？";
+            mismatches++;
+            feedback("warn","不一樣，記住位置再試一次。"); sndSoft(); lock=false;
+            if(mismatches===1)encourageSpeak(pickNoRepeat("gentle",GENTLE)); /* 只第一次打氣，之後只有輕柔音效 */
+          },950);
+        }
+      }
+    };
+    $("#memGrid").appendChild(b);
+  });
+  if(diff==="hard"){
+    var left=10;
+    var iv=setInterval(function(){
+      left--;
+      var info=$("#memInfo"); if(!info){clearInterval(iv);return;}
+      if(left>0){info.textContent="記住位置喔…還剩 "+left+" 秒";}
+      else{
+        clearInterval(iv);
+        document.querySelectorAll(".mem-card").forEach(function(b){b.classList.remove("open");b.textContent="？"});
+        info.textContent="蓋起來了，開始找配對！";
+        cur.speakText="蓋起來了，開始找配對。";
+        speak("蓋起來了，開始找配對。");
+        lock=false;
+      }
+    },1000);
+  }
+}
+
+/* ============ 4. 找出不同類（全部用圖片，難度以類別相似度區分） ============ */
+/* 每個項目是 [圖案, 小字名稱]；選項一律是大圖案，名稱只是下方小字輔助 */
+var CATS={
+ "水果":[["🍎","蘋果"],["🍌","香蕉"],["🍊","橘子"],["🍇","葡萄"],["🍓","草莓"],["🍉","西瓜"],["🍐","水梨"],["🍑","桃子"],["🍍","鳳梨"],["🥭","芒果"]],
+ "蔬菜":[["🥕","紅蘿蔔"],["🥬","青菜"],["🍅","番茄"],["🌽","玉米"],["🥒","小黃瓜"],["🍆","茄子"],["🥦","花椰菜"],["🧅","洋蔥"],["🥔","馬鈴薯"],["🍠","地瓜"]],
+ "陸地動物":[["🐶","小狗"],["🐱","小貓"],["🐰","兔子"],["🐷","豬"],["🐮","牛"],["🐴","馬"],["🐑","羊"],["🐔","雞"],["🐻","熊"],["🐼","貓熊"]],
+ "鳥類":[["🐦","小鳥"],["🦆","鴨子"],["🦉","貓頭鷹"],["🐧","企鵝"],["🦜","鸚鵡"],["🦢","天鵝"],["🦅","老鷹"],["🦩","紅鶴"]],
+ "水裡的動物":[["🐟","魚"],["🐠","熱帶魚"],["🦐","蝦子"],["🦀","螃蟹"],["🐙","章魚"],["🐢","烏龜"],["🦑","魷魚"],["🐬","海豚"]],
+ "昆蟲":[["🦋","蝴蝶"],["🐝","蜜蜂"],["🐞","瓢蟲"],["🐜","螞蟻"],["🦗","蟋蟀"],["🐛","毛毛蟲"]],
+ "交通工具":[["🚗","汽車"],["🚌","公車"],["🚲","腳踏車"],["✈️","飛機"],["🚢","船"],["🚂","火車"],["🛵","機車"],["🚕","計程車"],["🚁","直升機"],["⛵","帆船"]],
+ "家具":[["🪑","椅子"],["🛏️","床"],["🛋️","沙發"],["🚪","門"],["🪟","窗戶"],["🗄️","櫃子"],["🪞","鏡子"],["💡","燈"]],
+ "衣服":[["👕","上衣"],["👖","褲子"],["👗","裙子"],["🧢","帽子"],["🧦","襪子"],["🧥","外套"],["👟","鞋子"],["🧣","圍巾"],["👒","草帽"],["🧤","手套"]],
+ "廚房用品":[["🍳","平底鍋"],["🥄","湯匙"],["🍴","刀叉"],["🥣","碗"],["🍽️","盤子"],["🫖","茶壺"],["🔪","菜刀"],["🥢","筷子"]],
+ "文具":[["✏️","鉛筆"],["📏","尺"],["✂️","剪刀"],["📚","書"],["🖍️","蠟筆"],["📎","迴紋針"],["🖊️","原子筆"],["📐","三角板"]],
+ "天氣自然":[["☀️","太陽"],["🌙","月亮"],["⭐","星星"],["🌧️","下雨"],["❄️","雪花"],["🌈","彩虹"],["☁️","雲"],["⚡","閃電"]],
+ "花草植物":[["🌷","鬱金香"],["🌻","向日葵"],["🌸","櫻花"],["🌲","松樹"],["🌵","仙人掌"],["🍄","蘑菇"],["🍁","楓葉"],["🌿","葉子"]],
+ "樂器":[["🎹","鋼琴"],["🎸","吉他"],["🎺","小號"],["🥁","鼓"],["🎻","小提琴"],["🪈","笛子"],["🎷","薩克斯風"],["🪕","班卓琴"]],
+ "飲料":[["🥛","牛奶"],["🍵","熱茶"],["☕","咖啡"],["🧃","果汁"],["🥤","汽水"],["🍶","清酒"]],
+ "甜點":[["🍰","蛋糕"],["🍪","餅乾"],["🍩","甜甜圈"],["🍦","冰淇淋"],["🍮","布丁"],["🍫","巧克力"],["🧁","杯子蛋糕"],["🍬","糖果"]]
+};
+/* 簡單：類別差異大，一眼就看得出來 */
+var FAR_PAIRS=[["水果","家具"],["水果","交通工具"],["水果","衣服"],["水果","文具"],["水果","樂器"],
+ ["陸地動物","交通工具"],["陸地動物","家具"],["陸地動物","衣服"],["鳥類","交通工具"],["水裡的動物","家具"],
+ ["蔬菜","交通工具"],["蔬菜","文具"],["交通工具","衣服"],["交通工具","花草植物"],["家具","天氣自然"],
+ ["廚房用品","天氣自然"],["文具","陸地動物"],["樂器","水果"],["衣服","天氣自然"],["花草植物","交通工具"],
+ ["甜點","家具"],["飲料","文具"],["昆蟲","家具"],["天氣自然","廚房用品"],["樂器","蔬菜"]];
+/* 中等：同一個大類、不同小類，要想一下 */
+var SIMILAR_PAIRS=[["水果","蔬菜"],["陸地動物","鳥類"],["陸地動物","水裡的動物"],["鳥類","水裡的動物"],
+ ["水果","甜點"],["蔬菜","水果"],["飲料","甜點"],["家具","廚房用品"],["廚房用品","文具"],
+ ["樂器","文具"],["衣服","家具"],["天氣自然","花草植物"],["鳥類","昆蟲"],["陸地動物","昆蟲"],
+ ["交通工具","家具"],["水果","飲料"],["蔬菜","甜點"],["花草植物","蔬菜"]];
+/* 挑戰：類別更接近，或要用功能來分（會不會飛、能不能吃…） */
+var HARD_PAIRS=[
+ [["會飛的動物",[["🐦","小鳥"],["🦆","鴨子"],["🦉","貓頭鷹"],["🦜","鸚鵡"],["🦢","天鵝"],["🦅","老鷹"],["🦋","蝴蝶"],["🐝","蜜蜂"]]],
+  ["不會飛的動物",[["🐶","小狗"],["🐱","小貓"],["🐰","兔子"],["🐷","豬"],["🐮","牛"],["🐴","馬"],["🐧","企鵝"],["🐔","雞"]]]],
+ [["可以吃的東西",[["🍎","蘋果"],["🍞","麵包"],["🍰","蛋糕"],["🥚","雞蛋"],["🧀","起司"],["🍚","白飯"],["🍪","餅乾"],["🍌","香蕉"]]],
+  ["廚房用品（不能吃）",[["🍳","平底鍋"],["🥄","湯匙"],["🍴","刀叉"],["🥣","碗"],["🍽️","盤子"],["🫖","茶壺"],["🥢","筷子"]]]],
+ [["喝的東西",[["🥛","牛奶"],["🍵","熱茶"],["☕","咖啡"],["🧃","果汁"],["🥤","汽水"]]],
+  ["吃的食物",[["🍞","麵包"],["🍰","蛋糕"],["🍚","白飯"],["🍪","餅乾"],["🍜","麵條"],["🍎","蘋果"]]]],
+ [["在陸地上走的交通工具",[["🚗","汽車"],["🚌","公車"],["🚲","腳踏車"],["🚂","火車"],["🛵","機車"],["🚕","計程車"]]],
+  ["在天上或水裡的交通工具",[["✈️","飛機"],["🚢","船"],["🚁","直升機"],["⛵","帆船"],["🚀","火箭"]]]],
+ [["穿在身上的衣服",[["👕","上衣"],["👖","褲子"],["👗","裙子"],["🧥","外套"],["🧣","圍巾"]]],
+  ["穿在腳上的",[["👟","鞋子"],["🧦","襪子"],["👢","靴子"],["🩴","拖鞋"],["👠","高跟鞋"]]]],
+ [["寫字用的文具",[["✏️","鉛筆"],["🖍️","蠟筆"],["🖊️","原子筆"],["🖌️","毛筆"]]],
+  ["其他文具",[["📏","尺"],["✂️","剪刀"],["📎","迴紋針"],["📐","三角板"],["📚","書"]]]],
+ [["花",[["🌷","鬱金香"],["🌻","向日葵"],["🌸","櫻花"],["🌹","玫瑰"],["🌼","小花"]]],
+  ["樹和葉子",[["🌲","松樹"],["🌳","大樹"],["🌴","椰子樹"],["🌵","仙人掌"],["🍁","楓葉"],["🌿","葉子"]]]],
+ [["吹的樂器",[["🎺","小號"],["🪈","笛子"],["🎷","薩克斯風"]]],
+  ["弦樂器",[["🎸","吉他"],["🎻","小提琴"],["🪕","班卓琴"]]]],
+ [["甜的水果",[["🍎","蘋果"],["🍓","草莓"],["🍇","葡萄"],["🍉","西瓜"],["🍑","桃子"]]],
+  ["甜點",[["🍰","蛋糕"],["🍪","餅乾"],["🍩","甜甜圈"],["🍦","冰淇淋"],["🍮","布丁"]]]],
+ [["水裡游的動物",[["🐟","魚"],["🐠","熱帶魚"],["🦐","蝦子"],["🦀","螃蟹"],["🐙","章魚"],["🐬","海豚"]]],
+  ["會飛的動物",[["🐦","小鳥"],["🦉","貓頭鷹"],["🦜","鸚鵡"],["🦅","老鷹"]]]],
+ [["坐或躺的家具",[["🪑","椅子"],["🛏️","床"],["🛋️","沙發"]]],
+  ["其他家具",[["🚪","門"],["🪟","窗戶"],["🗄️","櫃子"],["🪞","鏡子"],["💡","燈"]]]],
+ [["四隻腳的動物",[["🐶","小狗"],["🐱","小貓"],["🐷","豬"],["🐮","牛"],["🐴","馬"],["🐑","羊"]]],
+  ["兩隻腳的動物",[["🐔","雞"],["🦆","鴨子"],["🐧","企鵝"],["🐦","小鳥"]]]]
+];
+function startOdd(diff){
+  var ROUNDS=8, round=0, used={};
+  cur.total=ROUNDS;
+  next();
+  function makeQ(){
+    for(var tries=0;tries<200;tries++){
+      var mainLabel, oddLabel, mainItems, oddItems;
+      if(diff==="hard"){
+        var hp=pick(HARD_PAIRS), a=hp[0], b=hp[1];
+        if(Math.random()<.5){var t=a;a=b;b=t}
+        mainLabel=a[0]; mainItems=a[1]; oddLabel=b[0]; oddItems=b[1];
+      }else{
+        var pair=pick(diff==="med"?SIMILAR_PAIRS:FAR_PAIRS);
+        if(Math.random()<.5)pair=[pair[1],pair[0]];
+        mainLabel=pair[0]; oddLabel=pair[1];
+        mainItems=CATS[mainLabel]; oddItems=CATS[oddLabel];
+      }
+      var three=sample(mainItems,3), odd=pick(oddItems);
+      var key=mainLabel+"|"+three.map(function(x){return x[0]}).sort().join()+odd[0];
+      if(used[key])continue;
+      used[key]=1;
+      return {mainCat:mainLabel,oddCat:oddLabel,three:three,odd:odd};
+    }
+    return {mainCat:"水果",oddCat:"家具",three:CATS["水果"].slice(0,3),odd:CATS["家具"][0]};
+  }
+  function next(){
+    round++;
+    var q=makeQ();
+    var opts=shuffle(q.three.map(function(v){return{v:v,odd:false}}).concat([{v:q.odd,odd:true}]));
+    cur.speakText="四張圖裡面，有一張跟其他三張不同類，請點出來。";
+    $("#panel").innerHTML=roundHTML("第 "+round+" 題，共 "+ROUNDS+" 題","哪一張圖跟其他三張不同類？",
+      '<div class="choice-grid" id="opts"></div>');
+    var wrong=0,done=false;
+    opts.forEach(function(o){
+      var b=document.createElement("button"); b.className="choice odd-choice";
+      b.innerHTML='<span class="big-emoji" aria-hidden="true">'+o.v[0]+'</span><span class="pic-name">'+esc(o.v[1])+'</span>';
+      b.setAttribute("aria-label",o.v[1]);
+      b.onclick=function(){
+        if(done)return;
+        if(o.odd){
+          done=true;b.classList.add("correct");onCorrect(wrong===0);
+          feedback("good","⭐ 答對了！其他三張都是"+q.mainCat+"，「"+o.v[1]+"」是"+q.oddCat+"。");
+          setTimeout(function(){round>=ROUNDS?(cur.detail="找出不同類完成了，共 "+ROUNDS+" 題。",showResult()):next()},1600);
+        }else{
+          wrong++;b.classList.add("shake");b.disabled=true;
+          setTimeout(function(){b.classList.remove("shake")},800);
+          onWrong(wrong,"先看看哪三張圖是同一類的。");
+          if(wrong>=2){
+            $("#opts").querySelectorAll(".choice").forEach(function(x,i){if(opts[i].odd)x.classList.add("hint-glow")});
+          }
+        }
+      };
+      $("#opts").appendChild(b);
+    });
+  }
+}
+
+/* ============ 5. 影子配對 ============ */
+var SHADOW_GROUPS=[
+ ["🐶","🐱","🐰","🦊","🐻","🐼","🐷","🐮"],
+ ["🍎","🍐","🍓","🍇","🍌","🍊","🍉","🍑"],
+ ["🚗","🚌","🚲","✈️","🚢","🚂","🛵"],
+ ["🌷","🌻","🌲","🍄","🌵","🍁"],
+ ["☀️","🌙","⭐","☁️","❄️"],
+ ["🎸","🎹","🎺","🥁","🎻"],
+ ["👕","👗","🧢","👟","🧦"],
+ ["🐟","🦋","🐢","🦉","🐔"]
+];
+function startShadow(diff){
+  var ROUNDS=8, round=0, lastTarget=null;
+  cur.total=ROUNDS;
+  next();
+  function next(){
+    round++;
+    var group=pick(SHADOW_GROUPS), target;
+    do{target=pick(group)}while(target===lastTarget);
+    lastTarget=target;
+    var optCount=diff==="easy"?3:4, distractors;
+    if(diff==="easy"){
+      var others=shuffle(SHADOW_GROUPS.filter(function(g){return g!==group}));
+      distractors=others.slice(0,optCount-1).map(function(g){return pick(g)});
+    }else{
+      distractors=sample(group.filter(function(x){return x!==target}),optCount-1);
+    }
+    var opts=shuffle([target].concat(distractors));
+    cur.speakText="看上面的圖案，點出下面正確的影子。";
+    $("#panel").innerHTML=roundHTML("第 "+round+" 題，共 "+ROUNDS+" 題","這個圖案的影子是哪一個？",
+      '<div class="shadow-target">'+target+'</div><div class="choice-grid" id="opts"></div>');
+    var wrong=0,done=false;
+    opts.forEach(function(v){
+      var b=document.createElement("button"); b.className="choice shadow-opt";
+      var rot=diff==="med"?pick([0,0,25,-25,40,-40]):0;
+      b.innerHTML='<span class="sil" style="transform:rotate('+rot+'deg)">'+v+'</span>';
+      b.setAttribute("aria-label","影子選項");
+      b.onclick=function(){
+        if(done)return;
+        if(v===target){
+          done=true;b.classList.add("correct");onCorrect(wrong===0);
+          setTimeout(function(){round>=ROUNDS?(cur.detail="影子配對完成了，共 "+ROUNDS+" 題。",showResult()):next()},1300);
+        }else{
+          wrong++;b.classList.add("shake");b.disabled=true;
+          setTimeout(function(){b.classList.remove("shake")},800);
+          onWrong(wrong,"看看圖案的外形，耳朵、尾巴或形狀有什麼特徵。");
+          if(wrong>=2){
+            $("#opts").querySelectorAll(".choice").forEach(function(x,i){if(opts[i]===target)x.classList.add("hint-glow")});
+          }
+        }
+      };
+      $("#opts").appendChild(b);
+    });
+  }
+}
+
+/* ============ 6. 反義詞連連看 ============ */
+var ANTONYMS=[
+ ["大","小"],["快","慢"],["高","矮"],["長","短"],["多","少"],["熱","冷"],["新","舊"],["開","關"],
+ ["上","下"],["左","右"],["前","後"],["裡","外"],["早","晚"],["白天","夜晚"],["笑","哭"],["來","去"],
+ ["買","賣"],["問","答"],["坐","站"],["睡","醒"],["乾","濕"],["亮","暗"],["重","輕"],["遠","近"],
+ ["粗","細"],["寬","窄"],["深","淺"],["滿","空"],["贏","輸"],["生","熟"],["軟","硬"],["甜","苦"],
+ ["香","臭"],["忙","閒"],["胖","瘦"],["年輕","年老"],["開始","結束"],["容易","困難"],["喜歡","討厭"],["快樂","難過"],
+ ["安全","危險"],["安靜","吵鬧"],["乾淨","髒"],["整齊","凌亂"],["清楚","模糊"],["勇敢","膽小"],["勤勞","懶惰"],["誠實","說謊"]
+];
+function startPairGame(diff,poolAll,cfg){
+  var pairCount=diff==="easy"?3:diff==="med"?5:6;
+  var SETS=2, set=0;
+  var pool=diff==="hard"?poolAll.slice(cfg.hardFrom):poolAll.slice(0,cfg.easyTo);
+  var allPairs=sample(pool,pairCount*SETS);
+  cur.total=pairCount*SETS;
+  nextSet();
+  function nextSet(){
+    set++;
+    var pairs=allPairs.slice((set-1)*pairCount,set*pairCount);
+    var lefts=shuffle(pairs.map(function(p,i){return{w:p[0],i:i}}));
+    var rights=shuffle(pairs.map(function(p,i){return{w:p[1],i:i}}));
+    var selected=null, matched=0, wrongForSel=0;
+    cur.speakText=cfg.speak;
+    $("#panel").innerHTML=roundHTML("第 "+set+" 組，共 "+SETS+" 組",cfg.instruction,
+      '<div class="anto" id="anto"><div class="col-head">詞語</div><div class="col-head">'+cfg.rightHead+'</div></div>');
+    var box=$("#anto"), leftBtns=[], rightBtns=[];
+    for(var r=0;r<pairCount;r++){
+      (function(L,R){
+        var lb=document.createElement("button"); lb.textContent=L.w;
+        lb.onclick=function(){
+          if(lb.classList.contains("done"))return;
+          leftBtns.forEach(function(x){x.classList.remove("sel")});
+          lb.classList.add("sel"); selected=L; wrongForSel=0;
+          tone(540,.15,0,.18); feedback("","「"+L.w+"」"+cfg.askSuffix);
+          cur.speakText=L.w+cfg.askSuffix;
+        };
+        var rb=document.createElement("button"); rb.textContent=R.w;
+        rb.onclick=function(){
+          if(rb.classList.contains("done"))return;
+          if(!selected){feedback("warn","先點左邊的一個詞喔。");sndSoft();return;}
+          if(R.i===selected.i){
+            rb.classList.add("done");
+            leftBtns.forEach(function(x){if(x.dataset.i==selected.i){x.classList.add("done");x.classList.remove("sel")}});
+            matched++; onCorrect(wrongForSel===0); selected=null;
+            if(matched===pairCount){
+              setTimeout(function(){
+                if(set>=SETS){cur.detail=cfg.detailName+"完成了，共配對 "+cur.total+" 對。";showResult();}
+                else nextSet();
+              },1200);
+            }
+          }else{
+            wrongForSel++; rb.classList.add("shake");
+            setTimeout(function(){rb.classList.remove("shake")},800);
+            onWrong(wrongForSel,cfg.hint(selected.w));
+            if(wrongForSel>=2){
+              rightBtns.forEach(function(x){if(x.dataset.i==selected.i)x.classList.add("hint-glow")});
+            }
+          }
+        };
+        lb.dataset.i=L.i; rb.dataset.i=R.i;
+        leftBtns.push(lb); rightBtns.push(rb);
+        box.appendChild(lb); box.appendChild(rb);
+      })(lefts[r],rights[r]);
+    }
+  }
+}
+
+function startAnto(diff){
+  startPairGame(diff,ANTONYMS,{hardFrom:24,easyTo:32,
+    speak:"先點左邊的詞，再點右邊意思相反的詞。",
+    instruction:"點左邊的詞，再點右邊的反義詞",rightHead:"相反的詞",
+    askSuffix:"的反義詞是哪一個？",detailName:"反義詞連連看",
+    hint:function(w){return "想想看，「"+w+"」的相反是什麼？"}});
+}
+var SYNONYMS=[
+ ["開心","快樂"],["漂亮","美麗"],["幫助","幫忙"],["立刻","馬上"],["常常","經常"],["喜歡","喜愛"],
+ ["朋友","好友"],["老師","教師"],["小孩","兒童"],["乾淨","清潔"],["安靜","寧靜"],["溫暖","暖和"],
+ ["涼快","清涼"],["聰明","機靈"],["仔細","細心"],["舒適","舒服"],["整齊","整潔"],["容易","簡單"],
+ ["迅速","快速"],["巨大","龐大"],["微小","細小"],["明亮","光亮"],["黑暗","昏暗"],["疲倦","疲累"],
+ ["寒冷","冰冷"],["炎熱","酷熱"],["寬敞","寬廣"],["狹窄","窄小"],["堅固","牢固"],["柔軟","鬆軟"],
+ ["凌亂","雜亂"],["清楚","清晰"],["模糊","朦朧"],["重要","要緊"],["困難","艱難"],["富有","富裕"],
+ ["貧窮","貧困"],["節省","節約"],["安全","平安"],["健康","健壯"]
+];
+function startSynonym(diff){
+  startPairGame(diff,SYNONYMS,{hardFrom:18,easyTo:24,
+    speak:"先點左邊的詞，再點右邊意思相近的詞。",
+    instruction:"點左邊的詞，再點右邊意思相近的詞",rightHead:"意思相近的詞",
+    askSuffix:"和哪一個詞意思相近？",detailName:"同義詞配對",
+    hint:function(w){return "想想看，哪一個詞和「"+w+"」的意思差不多？"}});
+}
+
+/* ============ 7. 步驟排順序 ============ */
+var SCENARIOS=[
+ {name:"刷牙",steps:[["拿牙刷","🪥"],["擠牙膏","🧴"],["刷牙齒","😁"],["漱口","💧"],["洗牙刷","🚿"],["把牙刷放回去","🥛"]]},
+ {name:"洗手",steps:[["開水龍頭","🚰"],["把手弄濕","💧"],["抹肥皂","🧼"],["搓搓手","🙌"],["沖乾淨","🚿"],["擦乾手","🧖"]]},
+ {name:"泡茶",steps:[["燒開水","🫖"],["放茶葉","🍃"],["倒熱水","💧"],["等一下","⏳"],["倒進杯子","🍵"],["慢慢喝茶","😊"]]},
+ {name:"煮飯",steps:[["洗米","🍚"],["加水","💧"],["放進電鍋","🍲"],["按下開關","🔘"],["等飯煮好","⏳"],["盛飯","🍚"]]},
+ {name:"搭公車",steps:[["走到站牌","🚏"],["等公車來","🚌"],["上車刷卡","💳"],["找位子坐","💺"],["按下車鈴","🔔"],["下車","🚶"]]},
+ {name:"洗澡",steps:[["拿毛巾和衣服","🧖"],["開熱水","🚿"],["抹肥皂","🧼"],["沖乾淨","💧"],["擦乾身體","🧴"],["穿好衣服","👕"]]},
+ {name:"吃早餐",steps:[["洗手","🧼"],["坐到餐桌","🪑"],["吃早餐","🍞"],["喝牛奶","🥛"],["擦嘴巴","🧻"],["把碗放好","🥣"]]},
+ {name:"種花",steps:[["挖土","🪴"],["放種子","🌱"],["蓋上土","🟤"],["澆水","💧"],["曬太陽","☀️"],["花開了","🌷"]]},
+ {name:"寄信",steps:[["寫信","✏️"],["裝進信封","✉️"],["貼郵票","🎟️"],["走到郵筒","📮"],["投進郵筒","📬"],["信寄出了","😊"]]},
+ {name:"買菜",steps:[["寫購物清單","📝"],["帶購物袋","🛍️"],["挑青菜","🥬"],["到櫃台結帳","💵"],["把菜裝袋","🥕"],["回家","🏠"]]},
+ {name:"睡覺前",steps:[["洗澡","🚿"],["刷牙","🪥"],["換睡衣","👕"],["躺上床","🛏️"],["蓋被子","🛌"],["閉眼睡覺","😴"]]},
+ {name:"打電話",steps:[["拿起手機","📱"],["找電話號碼","🔢"],["撥號","📞"],["等對方接","⏳"],["說話聊天","💬"],["說再見掛電話","👋"]]},
+ {name:"洗衣服",steps:[["把衣服放進洗衣機","👕"],["加洗衣精","🧴"],["按下開始","🔘"],["等洗好","⏳"],["拿出來晾","🧺"],["曬乾收好","☀️"]]},
+ {name:"看醫生",steps:[["掛號","🏥"],["等叫號","🪑"],["進診間","🚪"],["跟醫生說哪裡不舒服","💬"],["拿藥","💊"],["回家休息","🏠"]]}
+];
+function startSeq(diff){
+  var stepCount=diff==="easy"?3:diff==="med"?4:6;
+  var scenarios=sample(SCENARIOS,4), idx=0;
+  cur.total=scenarios.length*stepCount;
+  next();
+  function pickSteps(sc){
+    if(stepCount>=sc.steps.length)return sc.steps.slice();
+    var out=[],n=sc.steps.length;
+    for(var i=0;i<stepCount;i++)out.push(sc.steps[Math.round(i*(n-1)/(stepCount-1))]);
+    return out;
+  }
+  function next(){
+    var sc=scenarios[idx];
+    var steps=pickSteps(sc);
+    var expected=0, wrong=0;
+    cur.speakText=sc.name+"的步驟，請照順序點。先點第一步。";
+    $("#panel").innerHTML=roundHTML("第 "+(idx+1)+" 個情境，共 "+scenarios.length+" 個","「"+sc.name+"」的步驟，照順序點",
+      '<div class="seq-strip" id="strip"><span class="placeholder">點好的步驟會排在這裡</span></div>'+
+      '<div class="seq-pool" id="pool"></div>');
+    var pool=$("#pool"), strip=$("#strip"), btns=[];
+    shuffle(steps.map(function(s,i){return{s:s,i:i}})).forEach(function(o){
+      var b=document.createElement("button"); b.className="seq-card";
+      b.innerHTML='<span class="e">'+o.s[1]+'</span>'+esc(o.s[0]);
+      b.onclick=function(){
+        if(b.disabled)return;
+        if(o.i===expected){
+          b.disabled=true; b.style.opacity=".35"; b.classList.remove("hint-glow");
+          if(expected===0)strip.innerHTML="";
+          var d=document.createElement("span"); d.className="seq-done";
+          d.textContent=(expected+1)+". "+o.s[0]; strip.appendChild(d);
+          onCorrect(wrong===0); wrong=0; expected++;
+          if(expected===steps.length){
+            feedback("good","⭐ 順序排對了，"+sc.name+"完成！");
+            idx++;
+            setTimeout(function(){
+              if(idx>=scenarios.length){cur.detail="步驟排順序完成了，共 "+scenarios.length+" 個生活情境。";showResult();}
+              else next();
+            },1400);
+          }else{
+            feedback("good","⭐ 對了，接下來是第 "+(expected+1)+" 步。");
+          }
+        }else{
+          wrong++; b.classList.add("shake");
+          setTimeout(function(){b.classList.remove("shake")},800);
+          onWrong(wrong,"想想看，"+sc.name+"的時候，第 "+(expected+1)+" 步要先做什麼？");
+          if(wrong>=2)btns.forEach(function(x){if(x.dataset.i==expected)x.classList.add("hint-glow")});
+        }
+      };
+      b.dataset.i=o.i; btns.push(b); pool.appendChild(b);
+    });
+  }
+}
+
+/* ============ 8. 描線走道 ============ */
+function startTrace(diff){
+  var PATHS=[
+    {name:"直直的路",pts:[[0.08,0.5],[0.3,0.5],[0.55,0.5],[0.8,0.5],[0.92,0.5]]},
+    {name:"小山丘的路",pts:[[0.08,0.65],[0.25,0.35],[0.45,0.65],[0.65,0.35],[0.92,0.6]]},
+    {name:"彎彎的河",pts:[[0.08,0.3],[0.25,0.7],[0.45,0.3],[0.65,0.7],[0.92,0.35]]},
+    {name:"轉彎的路",pts:[[0.08,0.75],[0.35,0.75],[0.35,0.3],[0.65,0.3],[0.65,0.7],[0.92,0.7]]}
+  ];
+  var order=diff==="easy"?[0,1]:diff==="med"?[1,2,3]:[2,3,1];
+  var width=diff==="easy"?120:diff==="med"?88:60;
+  var idx=0;
+  cur.total=order.length;
+  next();
+  function next(){
+    var path=PATHS[order[idx]];
+    cur.speakText="用手指從綠色圓圈開始，沿著走道慢慢滑到紅色旗子。";
+    $("#panel").innerHTML=roundHTML("第 "+(idx+1)+" 條路，共 "+order.length+" 條","沿著「"+path.name+"」慢慢滑到旗子",
+      '<canvas id="trace" width="900" height="520"></canvas>'+
+      '<div class="center" style="margin-top:14px"><button class="tool-btn" id="clearBtn">↻ 重新描一次</button></div>');
+    var cv=$("#trace"), ctx=cv.getContext("2d");
+    if(window.innerWidth<640){cv.width=720;cv.height=660;}
+    var W=cv.width,H=cv.height;
+    var pts=path.pts.map(function(p){return{x:p[0]*W,y:p[1]*H}});
+    var drawing=false, progress=0, touchedEdge=0, finished=false, last=null;
+    var dark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;
+    function drawBase(){
+      ctx.clearRect(0,0,W,H);
+      ctx.lineCap="round"; ctx.lineJoin="round";
+      // corridor
+      ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
+      for(var i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);
+      ctx.strokeStyle=dark?"#33524a":"#cfe8dc"; ctx.lineWidth=width; ctx.stroke();
+      // center dashed
+      ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
+      for(var j=1;j<pts.length;j++)ctx.lineTo(pts[j].x,pts[j].y);
+      ctx.strokeStyle=dark?"#7fb8a4":"#5d9c82"; ctx.lineWidth=5; ctx.setLineDash([16,14]); ctx.stroke();
+      ctx.setLineDash([]);
+      // start & end
+      ctx.beginPath(); ctx.arc(pts[0].x,pts[0].y,34,0,Math.PI*2);
+      ctx.fillStyle="#1d8a5f"; ctx.fill();
+      ctx.fillStyle="#fff"; ctx.font="bold 30px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+      ctx.fillText("起",pts[0].x,pts[0].y+2);
+      var end=pts[pts.length-1];
+      ctx.font="56px sans-serif"; ctx.fillText("🚩",end.x,end.y-6);
+    }
+    drawBase();
+    feedback("","從綠色的「起」開始，手指不要放開，慢慢滑。");
+    $("#clearBtn").onclick=function(){progress=0;touchedEdge=0;finished=false;drawBase();feedback("","重新來，從「起」開始慢慢滑。")};
+    function pos(e){
+      var r=cv.getBoundingClientRect();
+      return {x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height};
+    }
+    function distToPath(p){
+      var best=1e9,bestT=0,acc=0,totalLen=0,segs=[];
+      for(var i=0;i<pts.length-1;i++){
+        var dx=pts[i+1].x-pts[i].x,dy=pts[i+1].y-pts[i].y;
+        var len=Math.hypot(dx,dy); segs.push(len); totalLen+=len;
+      }
+      for(var k=0;k<pts.length-1;k++){
+        var ax=pts[k].x,ay=pts[k].y,bx=pts[k+1].x,by=pts[k+1].y;
+        var vx=bx-ax,vy=by-ay,len2=vx*vx+vy*vy;
+        var t=len2?Math.max(0,Math.min(1,((p.x-ax)*vx+(p.y-ay)*vy)/len2)):0;
+        var cx=ax+vx*t,cy=ay+vy*t;
+        var d=Math.hypot(p.x-cx,p.y-cy);
+        if(d<best){best=d;bestT=(acc+segs[k]*t)/totalLen;}
+        acc+=segs[k];
+      }
+      return {d:best,t:bestT};
+    }
+    cv.addEventListener("pointerdown",function(e){
+      if(finished)return;
+      var p=pos(e);
+      if(Math.hypot(p.x-pts[0].x,p.y-pts[0].y)>90&&progress===0){
+        feedback("warn","先把手指放在綠色的「起」上面喔。"); sndSoft(); return;
+      }
+      drawing=true; last=p;
+      try{cv.setPointerCapture(e.pointerId)}catch(err){}
+      e.preventDefault();
+    });
+    cv.addEventListener("pointermove",function(e){
+      if(!drawing||finished)return;
+      var p=pos(e), info=distToPath(p);
+      var inside=info.d<=width/2;
+      if(info.t>progress&&info.t<progress+0.25)progress=info.t;
+      // trail
+      ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y);
+      ctx.strokeStyle=inside?"#e8734a":"#c9a227"; ctx.lineWidth=14; ctx.lineCap="round"; ctx.stroke();
+      last=p;
+      if(!inside){
+        touchedEdge++;
+        if(touchedEdge===25){feedback("warn","碰到邊邊了，沒關係，慢慢滑回走道裡。");encourageSpeak("沒關係，慢慢滑回來。");}
+      }
+      var end=pts[pts.length-1];
+      if(progress>0.82&&Math.hypot(p.x-end.x,p.y-end.y)<80){
+        finished=true; drawing=false;
+        cur.stars++; if(touchedEdge<40)cur.firstTry++;
+        feedback("good","⭐ 到旗子了，走得很好！"); sndGood(); starPop();
+        if(idx<order.length-1)maybeSpeakPraise(pickNoRepeat("praise",PRAISE));
+        idx++;
+        setTimeout(function(){
+          if(idx>=order.length){cur.detail="描線走道完成了，共 "+order.length+" 條路。";showResult();}
+          else next();
+        },1400);
+      }
+      e.preventDefault();
+    });
+    function stop(){drawing=false;last=null}
+    cv.addEventListener("pointerup",stop);
+    cv.addEventListener("pointercancel",stop);
+  }
+}
+
+/* ============================================================
+   新增 16 款遊戲（每個領域 +2，共 24 款）
+   共用規格：大按鈕、zh-TW 語音、答錯不扣分、答錯兩次給提示、
+   無倒數壓力、結尾星星與鼓勵、重玩重新出題。
+   ============================================================ */
+function randInt(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+/* 通用選擇題引擎：make(round) 回傳 {instruction, body, options:[{html,label,correct,cls}], hint, explain, speak, cols, progress, delay} */
+function mcq(diff,cfg){
+  var round=0;
+  cur.total=cfg.rounds;
+  next();
+  function next(){
+    round++;
+    var q=cfg.make(round);
+    cur.speakText=q.speak||q.instruction;
+    $("#panel").innerHTML=roundHTML(q.progress||("第 "+round+" 題，共 "+cfg.rounds+" 題"),q.instruction,
+      (q.body||"")+'<div class="opt-grid" id="opts" style="grid-template-columns:repeat('+(q.cols||2)+',minmax(0,1fr))"></div>');
+    var wrong=0,done=false,btns=[];
+    q.options.forEach(function(o){
+      var b=document.createElement("button");
+      b.className="choice"+(o.cls?" "+o.cls:"");
+      b.innerHTML=o.html;
+      if(o.label)b.setAttribute("aria-label",o.label);
+      b.onclick=function(){
+        if(done||b.disabled)return;
+        if(o.correct){
+          done=true;b.classList.add("correct");onCorrect(wrong===0);
+          if(q.explain)feedback("good","⭐ "+q.explain);
+          setTimeout(function(){
+            if(round>=cfg.rounds){cur.detail=cfg.detail;showResult();}
+            else next();
+          },q.delay||1350);
+        }else{
+          wrong++;b.classList.add("shake");
+          setTimeout(function(){b.classList.remove("shake")},800);
+          if(q.options.length>2)b.disabled=true; /* 二選一不鎖定，讓第二次答錯能觸發提示 */
+          onWrong(wrong,q.hint);
+          if(wrong>=2)btns.forEach(function(x,i){if(q.options[i].correct)x.classList.add("hint-glow")});
+        }
+      };
+      btns.push(b);$("#opts").appendChild(b);
+    });
+    if(q.after)q.after();
+  }
+}
+function amountOptions(answer,count,steps){
+  var opts=[answer],guard=0;
+  while(opts.length<count&&guard++<120){
+    var v=answer+pick(steps);
+    if(v>0&&opts.indexOf(v)<0)opts.push(v);
+  }
+  return shuffle(opts);
+}
+/* 圖片池（沿用找出不同類的類別資料） */
+var _picPool=null;
+function picPool(){
+  if(_picPool)return _picPool;
+  var seen={},out=[];
+  Object.keys(CATS).forEach(function(cat){
+    CATS[cat].forEach(function(it){
+      if(seen[it[0]])return;seen[it[0]]=1;
+      out.push({e:it[0],name:it[1],cat:cat});
+    });
+  });
+  _picPool=out;return out;
+}
+
+/* ============ 9. 數字比大小（計算） ============ */
+function startCompare(diff){
+  mcq(diff,{rounds:8,detail:"數字比大小完成了，共 8 題。",make:function(){
+    var a,b,askBig=true;
+    if(diff==="easy"){
+      a=randInt(2,12);
+      do{b=randInt(2,12)}while(Math.abs(a-b)<3);
+    }else if(diff==="med"){
+      a=randInt(15,99);
+      do{b=randInt(15,99)}while(a===b||Math.abs(a-b)>45);
+      askBig=Math.random()<0.7;
+    }else{
+      if(Math.random()<0.5){a=randInt(101,999);do{b=randInt(101,999)}while(a===b);}
+      else{a=randInt(21,96);do{b=a+pick([-3,-2,-1,1,2,3])}while(b<10||b>99);}
+      askBig=Math.random()<0.5;
+    }
+    var ans=askBig?Math.max(a,b):Math.min(a,b);
+    return{
+      instruction:askBig?"哪一個數字比較大？":"哪一個數字比較小？",
+      speak:a+" 和 "+b+"，哪一個比較"+(askBig?"大":"小")+"？",
+      hint:diff==="easy"?"數一數數字下面的圓點，哪一邊的圓點比較多。"
+        :"先看最左邊的數字（最高位），最高位比較大的，整個數字就比較大。",
+      explain:ans+" 比較"+(askBig?"大":"小")+"，答對了！",
+      options:shuffle([a,b]).map(function(v){
+        return{html:'<span class="big-num">'+v+'</span>'+
+          (diff==="easy"?'<span class="dots-row">'+"●".repeat(v)+'</span>':""),
+          label:"數字 "+v,correct:v===ans};
+      })
+    };
+  }});
+}
+
+/* ============ 10. 錢幣認識與找零（計算） ============ */
+var DENOMS=[1,5,10,50,100,500,1000];
+function startMoney(diff){
+  var types=diff==="easy"?["recognize","which","sumCoins"]
+    :diff==="med"?["change100","payExact","sumMixed"]
+    :["change500","change1000","change100"];
+  var order=shuffle(types.concat(types)).slice(0,8);
+  /* 8 題：三種題型輪流出現 */
+  order=[];for(var i=0;i<8;i++)order.push(types[i%3]);order=shuffle(order);
+  mcq(diff,{rounds:8,detail:"錢幣認識與找零完成了，共 8 題。",make:function(round){
+    var type=order[round-1];
+    if(type==="recognize"){
+      var v=pick(DENOMS);
+      var others=sample(DENOMS.filter(function(x){return x!==v}),3);
+      return{instruction:"這是多少錢？",speak:"這是多少錢？",
+        body:'<div class="target-box">'+coinHTML(v,1.3)+'</div>',
+        hint:v<100?"這是硬幣，看硬幣上面的數字。":"這是鈔票，看鈔票上面的數字。",
+        explain:"這是 "+v+" 元。",
+        options:shuffle([v].concat(others)).map(function(x){
+          return{html:x+" 元",label:x+" 元",correct:x===v};
+        })};
+    }
+    if(type==="which"){
+      var v2=pick(DENOMS);
+      var others2=sample(DENOMS.filter(function(x){return x!==v2}),3);
+      return{instruction:"哪一個是 "+v2+" 元？",speak:"哪一個是 "+v2+" 元？",
+        hint:"慢慢看每一個錢幣上面的數字，找到 "+v2+"。",
+        explain:"找到了，這就是 "+v2+" 元。",
+        options:shuffle([v2].concat(others2)).map(function(x){
+          return{html:coinHTML(x,0.82),label:x+" 元",correct:x===v2};
+        })};
+    }
+    if(type==="sumCoins"||type==="sumMixed"){
+      var c1,c2;
+      if(type==="sumCoins"){c1=pick([1,5,10,50]);c2=pick([1,5,10,50]);}
+      else{c1=pick([100,500]);c2=pick([10,50,100]);}
+      var sum=c1+c2;
+      return{instruction:"這兩個錢加起來，一共是多少錢？",speak:c1+" 元加 "+c2+" 元，一共是多少錢？",
+        body:'<div class="items"><div class="item">'+coinHTML(c1,0.9)+'</div><div class="plus">＋</div><div class="item">'+coinHTML(c2,0.9)+'</div></div>',
+        hint:"先看大的那個，再加上小的那個，慢慢加。",
+        explain:c1+" 元加 "+c2+" 元，一共是 "+sum+" 元。",
+        options:amountOptions(sum,4,[-50,-20,-10,-5,5,10,20,50]).map(function(x){
+          return{html:x+" 元",label:x+" 元",correct:x===sum};
+        })};
+    }
+    if(type==="payExact"){
+      var price=pick([10,50,100,500]);
+      var others3=sample(DENOMS.filter(function(x){return x!==price}),3);
+      var item=pick(PRODUCTS);
+      return{instruction:"買"+item[0]+"要 "+price+" 元，付哪一個剛剛好？",
+        speak:"買"+item[0]+"要 "+price+" 元，付哪一個剛剛好？",
+        body:'<div class="items"><div class="item"><div class="e">'+item[1]+'</div><div class="n">'+item[0]+'</div><div class="p">'+price+' 元</div></div></div>',
+        hint:"找上面數字和價錢一樣的錢幣。",
+        explain:"付 "+price+" 元剛剛好，不用找零。",
+        options:shuffle([price].concat(others3)).map(function(x){
+          return{html:coinHTML(x,0.82),label:x+" 元",correct:x===price};
+        })};
+    }
+    /* 找零 */
+    var paid=type==="change100"?100:type==="change500"?500:1000;
+    var price2;
+    if(paid===100)price2=pick([25,30,35,40,45,55,60,65,70,75,80,85]);
+    else if(paid===500)price2=pick([120,150,180,210,235,260,290,320,350,385,420]);
+    else price2=pick([260,320,450,580,640,720,815,860,905]);
+    var change=paid-price2;
+    var item2=pick(PRODUCTS);
+    return{instruction:"買"+item2[0]+" "+price2+" 元，付 "+paid+" 元，要找多少錢？",
+      speak:"買"+item2[0]+" "+price2+" 元，付 "+paid+" 元，要找多少錢？",
+      body:'<div class="items"><div class="item"><div class="e">'+item2[1]+'</div><div class="n">'+item2[0]+'</div><div class="p">'+price2+' 元</div></div>'+
+        '<div class="plus">付</div><div class="item">'+coinHTML(paid,0.9)+'</div></div>',
+      hint:"用付的錢減掉價錢："+paid+" 減 "+price2+"，慢慢算。",
+      explain:"付 "+paid+" 元，東西 "+price2+" 元，找 "+change+" 元。",
+      options:amountOptions(change,4,[-40,-20,-10,-5,5,10,20,40]).map(function(x){
+        return{html:x+" 元",label:x+" 元",correct:x===change};
+      })};
+  }});
+}
+
+/* ============ 11. 找相同圖案（注意力） ============ */
+var SAME_GROUPS=[
+ ["😀","😃","😄","😁","🙂","🙃","😉","😊","😍","😴"],
+ ["🍎","🍐","🍊","🍋","🍓","🍇","🍑","🍒","🥝","🍍"],
+ ["🐶","🐱","🐰","🦊","🐻","🐼","🐷","🐸","🐵","🦁"],
+ ["🔴","🟠","🟡","🟢","🔵","🟣","🟤","⚫","⚪"],
+ ["❤️","🧡","💛","💚","💙","💜","🤎","🖤","🤍"],
+ ["⭐","🌟","✨","💫","☀️","🌙","☁️","🌈"],
+ ["🚗","🚕","🚌","🚙","🚓","🚑","🚒","🚚"],
+ ["🌷","🌸","🌻","🌼","🌹","🌺","🍀","🌿"]
+];
+function startSame(diff){
+  var count=diff==="easy"?6:diff==="med"?8:12;
+  mcq(diff,{rounds:8,detail:"找相同圖案完成了，共 8 題。",make:function(){
+    var group=pick(SAME_GROUPS),target=pick(group),distractors;
+    if(diff==="easy"){
+      var others=shuffle(SAME_GROUPS.filter(function(g){return g!==group}));
+      distractors=others.slice(0,count-1).map(function(g){return pick(g)});
+    }else{
+      distractors=sample(group.filter(function(x){return x!==target}),count-1);
+    }
+    return{
+      instruction:"上面這個圖案在哪裡？找出一模一樣的",
+      speak:"看上面的圖案，在下面找出一模一樣的一個。",
+      body:'<div class="target-box">'+target+'</div>',
+      cols:diff==="easy"?3:4,
+      hint:"慢慢一個一個比對，顏色和形狀都要一模一樣。",
+      explain:"找到了，一模一樣！",
+      options:shuffle([target].concat(distractors)).map(function(v){
+        var rot=(diff==="hard"&&v!==target)?pick([0,0,20,-20,35,-35]):0;
+        return{html:'<span class="big-emoji" style="transform:rotate('+rot+'deg)">'+v+'</span>',
+          label:"圖案選項",correct:v===target};
+      })
+    };
+  }});
+}
+
+/* ============ 12. 找指定數字（注意力） ============ */
+function startFindNum(diff){
+  mcq(diff,{rounds:6,detail:"找指定數字完成了，共 6 題。",make:function(){
+    var nums,target,cols;
+    if(diff==="easy"){
+      cols=3;nums=sample(Array.from({length:20},function(_,i){return i+1}),9);target=pick(nums);
+    }else if(diff==="med"){
+      cols=4;nums=sample(Array.from({length:79},function(_,i){return i+21}),16);target=pick(nums);
+    }else{
+      cols=4;target=randInt(21,98);
+      var tens=Math.floor(target/10),ones=target%10;
+      var cand=[ones*10+tens,target+1,target-1,target+10,target-10,tens*10+((ones+1)%10),
+        ((tens+1)%10)*10+ones,target+11,target-11,ones*10+ones,tens*10+tens];
+      nums=[target];
+      shuffle(cand).forEach(function(v){if(v>=10&&v<=99&&nums.indexOf(v)<0&&nums.length<20)nums.push(v)});
+      while(nums.length<20){var v=randInt(10,99);if(nums.indexOf(v)<0)nums.push(v)}
+      nums=shuffle(nums);
+    }
+    return{
+      instruction:"請找出數字 "+target,
+      speak:"請找出數字 "+target+"。",
+      cols:cols,
+      hint:target>=10?"從左上角開始，一排一排慢慢找。先找十位數是 "+Math.floor(target/10)+" 的數字。"
+        :"從左上角開始，一排一排慢慢找。",
+      explain:"找到了，就是 "+target+"！",
+      options:nums.map(function(v){
+        return{html:String(v),label:"數字 "+v,correct:v===target,cls:"num-cell"};
+      })
+    };
+  }});
+}
+
+/* ============ 13. 看圖記憶（記憶） ============ */
+function startPicMemory(diff){
+  var ROUNDS=6,round=0;
+  var showCount=diff==="easy"?2:diff==="med"?3:4;
+  cur.total=ROUNDS;
+  next();
+  function next(){
+    round++;
+    var shown=sample(picPool(),showCount);
+    cur.speakText="仔細看這幾張圖，記好後按按鈕蓋起來。";
+    $("#panel").innerHTML=roundHTML("第 "+round+" 題，共 "+ROUNDS+" 題","仔細看，記住這幾張圖",
+      '<div class="mem-show">'+shown.map(function(p){
+        return '<div class="item"><div class="e">'+p.e+'</div><div class="n">'+p.name+'</div></div>';
+      }).join("")+'</div>'+
+      '<div class="center"><button class="big-btn" id="readyBtn">記好了，蓋起來</button></div>');
+    feedback("","慢慢看，不用趕。記好了再按按鈕。");
+    $("#readyBtn").onclick=function(){ask(shown)};
+  }
+  function ask(shown){
+    var askSeen=diff!=="hard"||Math.random()<0.5;
+    var shownE=shown.map(function(p){return p.e});
+    var fresh=sample(picPool().filter(function(p){return shownE.indexOf(p.e)<0}),3);
+    var opts;
+    if(askSeen){
+      opts=shuffle([{p:pick(shown),correct:true}].concat(fresh.map(function(p){return{p:p,correct:false}})));
+    }else{
+      opts=shuffle([{p:fresh[0],correct:true}].concat(shown.slice(0,3).map(function(p){return{p:p,correct:false}})));
+    }
+    var q=askSeen?"哪一張圖剛才看過？":"哪一張圖剛才沒有看過？";
+    cur.speakText=q;
+    $("#panel").innerHTML=roundHTML("第 "+round+" 題，共 "+ROUNDS+" 題",q,
+      '<div class="opt-grid" id="opts" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>');
+    var wrong=0,done=false,btns=[];
+    opts.forEach(function(o){
+      var b=document.createElement("button");b.className="choice odd-choice";
+      b.innerHTML='<span class="big-emoji" aria-hidden="true">'+o.p.e+'</span><span class="pic-name">'+esc(o.p.name)+'</span>';
+      b.setAttribute("aria-label",o.p.name);
+      b.onclick=function(){
+        if(done||b.disabled)return;
+        if(o.correct){
+          done=true;b.classList.add("correct");onCorrect(wrong===0);
+          feedback("good","⭐ 記得很清楚，是「"+o.p.name+"」！");
+          setTimeout(function(){
+            if(round>=ROUNDS){cur.detail="看圖記憶完成了，共 "+ROUNDS+" 題。";showResult();}
+            else next();
+          },1400);
+        }else{
+          wrong++;b.classList.add("shake");b.disabled=true;
+          setTimeout(function(){b.classList.remove("shake")},800);
+          onWrong(wrong,"回想一下剛才的圖，慢慢想。");
+          if(wrong>=2)btns.forEach(function(x,i){if(opts[i].correct)x.classList.add("hint-glow")});
+        }
+      };
+      btns.push(b);$("#opts").appendChild(b);
+    });
+  }
+}
+
+/* ============ 14. 位置記憶（記憶） ============ */
+function startPosMemory(diff){
+  var ROUNDS=5,round=0;
+  var size=diff==="hard"?4:3;
+  var starCount=diff==="easy"?2:diff==="med"?3:4;
+  cur.total=ROUNDS;
+  next();
+  function gridHTML(cells,mode){
+    var html='<div class="pos-grid" id="posGrid" style="grid-template-columns:repeat('+size+',minmax(0,1fr))">';
+    for(var i=0;i<size*size;i++){
+      var isStar=cells.indexOf(i)>-1;
+      if(mode==="show")html+='<button class="pos-cell'+(isStar?" star":"")+'" disabled aria-label="格子">'+(isStar?"⭐":"")+'</button>';
+      else html+='<button class="pos-cell" data-i="'+i+'" aria-label="格子"></button>';
+    }
+    return html+"</div>";
+  }
+  function next(){
+    round++;
+    var cells=sample(Array.from({length:size*size},function(_,i){return i}),starCount);
+    cur.speakText="看星星在哪些格子，記好後按按鈕蓋起來。";
+    $("#panel").innerHTML=roundHTML("第 "+round+" 題，共 "+ROUNDS+" 題","記住星星的位置（共 "+starCount+" 顆）",
+      gridHTML(cells,"show")+
+      '<div class="center" style="margin-top:18px"><button class="big-btn" id="readyBtn">記好了，蓋起來</button></div>');
+    feedback("","慢慢看星星在哪幾格，記好了再按按鈕。");
+    $("#readyBtn").onclick=function(){ask(cells)};
+  }
+  function ask(cells){
+    cur.speakText="星星剛才在哪裡？把星星的位置點出來。";
+    $("#panel").innerHTML=roundHTML("第 "+round+" 題，共 "+ROUNDS+" 題","星星在哪裡？點出 "+starCount+" 個位置",
+      '<p class="next-num" id="posInfo">已找到 0 / '+starCount+' 顆</p>'+gridHTML(cells,"ask"));
+    var found=0,wrong=0,done=false;
+    $("#posGrid").querySelectorAll(".pos-cell").forEach(function(b){
+      b.onclick=function(){
+        if(done||b.classList.contains("found"))return;
+        var i=+b.dataset.i;
+        if(cells.indexOf(i)>-1){
+          b.classList.add("found");b.textContent="⭐";found++;
+          tone(660+found*60,.2,0,.22);
+          $("#posInfo").textContent="已找到 "+found+" / "+starCount+" 顆";
+          if(found===starCount){
+            done=true;onCorrect(wrong===0);
+            feedback("good","⭐ 全部找到了，位置記得很清楚！");
+            setTimeout(function(){
+              if(round>=ROUNDS){cur.detail="位置記憶完成了，共 "+ROUNDS+" 題。";showResult();}
+              else next();
+            },1400);
+          }else feedback("good","對了，這裡有一顆星星。");
+        }else{
+          wrong++;b.classList.add("shake");
+          setTimeout(function(){b.classList.remove("shake")},800);
+          onWrong(wrong,"回想一下星星的排列，亮起來的格子附近有一顆星星。");
+          if(wrong>=2){
+            var rest=cells.filter(function(c){
+              return !$("#posGrid").querySelector('[data-i="'+c+'"]').classList.contains("found");
+            });
+            if(rest.length)$("#posGrid").querySelector('[data-i="'+rest[0]+'"]').classList.add("hint-glow");
+          }
+        }
+      };
+    });
+  }
+}
+
+/* ============ 15. 圖形規律選下一個（邏輯推理） ============ */
+function startPattern(diff){
+  var SETS=[["🔴","🔵","🟡","🟢"],["🌸","🌻","🍀","🍁"],["⭐","❤️","🔷","🟣"],["🍎","🍌","🍇","🍊"]];
+  mcq(diff,{rounds:8,detail:"圖形規律選下一個完成了，共 8 題。",make:function(){
+    var useNumber=(diff==="med"&&Math.random()<0.3)||(diff==="hard"&&Math.random()<0.4);
+    if(useNumber){
+      var step=pick(diff==="hard"?[3,4,5,10]:[2,3,5]);
+      var startN=randInt(1,20);
+      var seq=[0,1,2,3,4].map(function(i){return startN+step*i});
+      var ans=startN+step*5;
+      return{
+        instruction:"看數字規律，下一個數字是什麼？",
+        speak:seq.join("、")+"，下一個是什麼？",
+        body:'<div class="seq-pattern">'+seq.map(function(v){return '<span class="pat-cell">'+v+'</span>'}).join("")+
+          '<span class="pat-cell q">？</span></div>',
+        hint:"看看每個數字比前一個多多少。",
+        explain:"每次多 "+step+"，下一個是 "+ans+"。",
+        options:amountOptions(ans,4,[-step,-1,1,step,2]).map(function(v){
+          return{html:'<span class="big-num">'+v+'</span>',label:"數字 "+v,correct:v===ans};
+        })
+      };
+    }
+    var set=shuffle(pick(SETS));
+    var unit;
+    if(diff==="easy")unit=pick([[0,1],[0,0,1],[0,1,1]]);
+    else if(diff==="med")unit=pick([[0,1,2],[0,0,1],[0,1,1],[0,1,0,2]]);
+    else unit=pick([[0,1,1,2],[0,0,1,2],[0,1,2,1],[0,1,2,2]]);
+    var seqIdx=[];for(var i=0;i<6;i++)seqIdx.push(unit[i%unit.length]);
+    var shown=seqIdx.slice(0,5),ansIdx=seqIdx[5];
+    var optIdx=[ansIdx];
+    shuffle([0,1,2,3]).forEach(function(v){if(optIdx.indexOf(v)<0&&optIdx.length<(diff==="easy"?3:4))optIdx.push(v)});
+    return{
+      instruction:"看圖案規律，下一個是什麼？",
+      speak:"看圖案排的規律，下一個應該是什麼？",
+      body:'<div class="seq-pattern">'+shown.map(function(v){return '<span class="pat-cell">'+set[v]+'</span>'}).join("")+
+        '<span class="pat-cell q">？</span></div>',
+      hint:"把圖案從頭唸一次，看看哪幾個圖案一直重複出現。",
+      explain:"規律是 "+unit.map(function(v){return set[v]}).join(" ")+" 一直重複，下一個是 "+set[ansIdx]+"。",
+      delay:1600,
+      options:shuffle(optIdx).map(function(v){
+        return{html:'<span class="big-emoji">'+set[v]+'</span>',label:"圖案選項",correct:v===ansIdx};
+      })
+    };
+  }});
+}
+
+/* ============ 16. 物品分類歸位（邏輯推理） ============ */
+var CAT_ICON={"水果":"🍎","蔬菜":"🥕","陸地動物":"🐶","鳥類":"🐦","水裡的動物":"🐟","昆蟲":"🦋",
+ "交通工具":"🚗","家具":"🪑","衣服":"👕","廚房用品":"🍳","文具":"✏️","天氣自然":"☀️",
+ "花草植物":"🌷","樂器":"🎸","飲料":"🥤","甜點":"🍰"};
+function startClassify(diff){
+  var ROUNDS=10,round=0;
+  var catSets=diff==="easy"
+    ?[["水果","交通工具"],["陸地動物","衣服"],["蔬菜","家具"],["鳥類","文具"],["甜點","樂器"]]
+    :diff==="med"
+    ?[["水果","蔬菜"],["陸地動物","鳥類"],["飲料","甜點"],["家具","廚房用品"],["鳥類","水裡的動物"]]
+    :[["水果","蔬菜","甜點"],["陸地動物","鳥類","水裡的動物"],["衣服","家具","廚房用品"],["文具","樂器","交通工具"]];
+  var cats=pick(catSets);
+  var sorted={};cats.forEach(function(c){sorted[c]=[]});
+  var used={};
+  cur.total=ROUNDS;
+  next();
+  function nextItem(){
+    for(var t=0;t<100;t++){
+      var cat=pick(cats),item=pick(CATS[cat]);
+      if(!used[item[0]]){used[item[0]]=1;return{cat:cat,e:item[0],name:item[1]}}
+    }
+    var c0=cats[0];return{cat:c0,e:CATS[c0][0][0],name:CATS[c0][0][1]};
+  }
+  function next(){
+    round++;
+    var item=nextItem();
+    cur.speakText=item.name+"要放到哪一個籃子？";
+    $("#panel").innerHTML=roundHTML("第 "+round+" 個，共 "+ROUNDS+" 個","「"+item.name+"」要放到哪個籃子？",
+      '<div class="target-box">'+item.e+'</div>'+
+      '<div class="bins" id="bins" style="grid-template-columns:repeat('+cats.length+',minmax(0,1fr))"></div>');
+    var wrong=0,done=false,binBtns=[];
+    cats.forEach(function(cat){
+      var b=document.createElement("button");b.className="bin";
+      b.innerHTML='<span class="bin-icon">'+CAT_ICON[cat]+'</span>'+cat+
+        '<span class="sorted">'+sorted[cat].join("")+'</span>';
+      b.setAttribute("aria-label",cat+"籃子");
+      b.onclick=function(){
+        if(done)return;
+        if(cat===item.cat){
+          done=true;b.classList.add("correct");
+          sorted[cat].push(item.e);
+          b.querySelector(".sorted").textContent=sorted[cat].join("");
+          onCorrect(wrong===0);
+          feedback("good","⭐ 對了，「"+item.name+"」是"+cat+"。");
+          setTimeout(function(){
+            if(round>=ROUNDS){cur.detail="物品分類歸位完成了，共分類 "+ROUNDS+" 個物品。";showResult();}
+            else next();
+          },1250);
+        }else{
+          wrong++;b.classList.add("shake");
+          setTimeout(function(){b.classList.remove("shake")},800);
+          onWrong(wrong,"想想看，「"+item.name+"」是"+cats.join("、")+"裡面的哪一類？");
+          if(wrong>=2)binBtns.forEach(function(x,i){if(cats[i]===item.cat)x.classList.add("hint-glow")});
+        }
+      };
+      binBtns.push(b);$("#bins").appendChild(b);
+    });
+  }
+}
+
+/* ============ 17. 形狀配對（視覺空間） ============ */
+var SHAPES={
+ circle:{name:"圓形",svg:function(c){return '<circle cx="50" cy="50" r="38" fill="'+c+'"/>'}},
+ oval:{name:"橢圓形",svg:function(c){return '<ellipse cx="50" cy="50" rx="43" ry="27" fill="'+c+'"/>'}},
+ square:{name:"正方形",svg:function(c){return '<rect x="15" y="15" width="70" height="70" rx="4" fill="'+c+'"/>'}},
+ rect:{name:"長方形",svg:function(c){return '<rect x="8" y="27" width="84" height="46" rx="4" fill="'+c+'"/>'}},
+ triangle:{name:"三角形",svg:function(c){return '<polygon points="50,10 90,86 10,86" fill="'+c+'"/>'}},
+ diamond:{name:"菱形",svg:function(c){return '<polygon points="50,6 88,50 50,94 12,50" fill="'+c+'"/>'}},
+ star:{name:"星形",svg:function(c){return '<polygon points="50,6 62,37 95,38 68,59 78,92 50,72 22,92 32,59 5,38 38,37" fill="'+c+'"/>'}},
+ heart:{name:"心形",svg:function(c){return '<path d="M50 88 C20 64 10 46 10 32 C10 17 21 8 33 8 C42 8 48 13 50 20 C52 13 58 8 67 8 C79 8 90 17 90 32 C90 46 80 64 50 88 Z" fill="'+c+'"/>'}},
+ pentagon:{name:"五邊形",svg:function(c){return '<polygon points="50,8 90,38 75,88 25,88 10,38" fill="'+c+'"/>'}},
+ hexagon:{name:"六邊形",svg:function(c){return '<polygon points="50,6 88,28 88,72 50,94 12,72 12,28" fill="'+c+'"/>'}},
+ cross:{name:"十字形",svg:function(c){return '<polygon points="38,8 62,8 62,38 92,38 92,62 62,62 62,92 38,92 38,62 8,62 8,38 38,38" fill="'+c+'"/>'}},
+ arrow:{name:"箭頭形",svg:function(c){return '<polygon points="8,38 55,38 55,16 94,50 55,84 55,62 8,62" fill="'+c+'"/>'}}
+};
+var SHAPE_SIMILAR={circle:["oval"],oval:["circle"],square:["rect"],rect:["square"],
+ pentagon:["hexagon"],hexagon:["pentagon"],triangle:["diamond"],diamond:["triangle","pentagon"],
+ star:["heart"],heart:["star"],cross:["arrow"],arrow:["cross"]};
+function shapeSVG(kind,color,size,rot){
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 100 100" aria-hidden="true" '+
+    'style="transform:rotate('+(rot||0)+'deg);vertical-align:middle">'+SHAPES[kind].svg(color)+'</svg>';
+}
+function startShape(diff){
+  var COLORS=["#e8734a","#2a9d74","#3b82c4","#e3b34c","#9b59c9","#e05a7a"];
+  var kinds=Object.keys(SHAPES);
+  mcq(diff,{rounds:8,detail:"形狀配對完成了，共 8 題。",make:function(){
+    var target=pick(kinds);
+    var optCount=diff==="easy"?3:4;
+    var distractors;
+    if(diff==="hard"){
+      distractors=(SHAPE_SIMILAR[target]||[]).slice();
+      shuffle(kinds.filter(function(k){return k!==target&&distractors.indexOf(k)<0}))
+        .forEach(function(k){if(distractors.length<optCount-1)distractors.push(k)});
+    }else{
+      distractors=sample(kinds.filter(function(k){return k!==target}),optCount-1);
+    }
+    var targetColor=pick(COLORS);
+    var targetRot=diff==="hard"?pick([0,30,45,90,135]):0;
+    return{
+      instruction:"找出和上面一模一樣的形狀",
+      speak:"看上面的形狀，在下面找出形狀一模一樣的一個。",
+      body:'<div class="clock-wrap">'+shapeSVG(target,targetColor,160,targetRot)+'</div>',
+      hint:"數數看邊的數量，再看看形狀的樣子，慢慢比對。顏色不一樣沒關係，看形狀就好。",
+      explain:"對了，這是"+SHAPES[target].name+"。",
+      options:shuffle([target].concat(distractors)).map(function(k){
+        var color=diff==="easy"?targetColor:pick(COLORS);
+        var size=diff==="easy"?110:pick([88,104,120]);
+        var rot=diff==="hard"?pick([0,30,45,90,135,180]):0;
+        return{html:shapeSVG(k,color,size,rot),label:SHAPES[k].name,correct:k===target};
+      })
+    };
+  }});
+}
+
+/* ============ 18. 左右方向判斷（視覺空間） ============ */
+function startLeftRight(diff){
+  mcq(diff,{rounds:8,detail:"左右方向判斷完成了，共 8 題。",make:function(round){
+    var side=Math.random()<0.5?"left":"right";
+    var sideName=side==="left"?"左邊":"右邊";
+    var type;
+    if(diff==="easy")type=round%2?"arrow":"object";
+    else if(diff==="med")type=pick(["arrow","object","object","diag"]);
+    else type=pick(["facing","facing","diag","object"]);
+    var body,instruction,speak,hint,explain,ans=side;
+    if(type==="arrow"){
+      body='<div class="target-box">'+(side==="left"?"⬅️":"➡️")+'</div>';
+      instruction="箭頭指向哪一邊？";
+      speak="箭頭指向哪一邊？";
+      hint="舉起你的左手，左手那一邊就是左邊。";
+      explain="箭頭指向"+sideName+"。";
+    }else if(type==="diag"){
+      var up=Math.random()<0.5;
+      var arrow=side==="left"?(up?"↖️":"↙️"):(up?"↗️":"↘️");
+      body='<div class="target-box">'+arrow+'</div>';
+      instruction="箭頭指向左邊還是右邊？";
+      speak="箭頭指向左邊還是右邊？";
+      hint:"先不要管上下，只看箭頭往左還是往右。";
+      explain="箭頭指向"+(up?"上":"下")+sideName+"，所以是"+sideName+"。";
+    }else if(type==="object"){
+      var obj=pick([["🍎","蘋果"],["🐶","小狗"],["⚽","球"],["🌷","花"]]);
+      var center=pick([["🌳","樹"],["🏠","房子"],["🧍","人"]]);
+      var leftCell=side==="left"?obj[0]:'<span class="ghost">'+obj[0]+'</span>';
+      var rightCell=side==="right"?obj[0]:'<span class="ghost">'+obj[0]+'</span>';
+      body='<div class="lr-stage"><span>'+leftCell+'</span><span>'+center[0]+'</span><span>'+rightCell+'</span></div>';
+      instruction=obj[1]+"在"+center[1]+"的哪一邊？";
+      speak=obj[1]+"在"+center[1]+"的哪一邊？";
+      hint="舉起你的左手，左手那一邊就是左邊。";
+      explain=obj[1]+"在"+center[1]+"的"+sideName+"。";
+    }else{ /* facing：對方角度，左右相反 */
+      var ballLeft=side==="left";
+      var l=ballLeft?"⚽":'<span class="ghost">⚽</span>';
+      var r=ballLeft?'<span class="ghost">⚽</span>':"⚽";
+      body='<div class="lr-stage"><span>'+l+'</span><span>🧑</span><span>'+r+'</span></div>';
+      instruction="他面對我們。從他的角度，球在他的哪一邊？";
+      speak="他面對我們。從他的角度，球在他的哪一邊？";
+      hint="他面對我們，他的左右跟我們剛好相反。想像你轉過去和他站同一邊。";
+      ans=side==="left"?"right":"left";
+      explain="他面對我們，左右相反，所以球在他的"+(ans==="left"?"左邊":"右邊")+"。";
+    }
+    var opts=[{html:"⬅️ 左邊",label:"左邊",correct:ans==="left"},
+              {html:"右邊 ➡️",label:"右邊",correct:ans==="right"}];
+    if(diff!=="easy")opts=shuffle(opts);
+    return{instruction:instruction,speak:speak,body:body,hint:hint,explain:explain,options:opts,delay:1500};
+  }});
+}
+
+/* ============ 19. 看圖選詞（語言） ============ */
+function startPicWord(diff){
+  mcq(diff,{rounds:8,detail:"看圖選詞完成了，共 8 題。",make:function(){
+    var pool=picPool();
+    var target=pick(pool);
+    var reverse=diff==="hard"||(diff==="med"&&Math.random()<0.4);
+    var optCount=diff==="easy"?3:4;
+    var distractors;
+    if(diff==="easy"){
+      distractors=sample(pool.filter(function(p){return p.cat!==target.cat}),optCount-1);
+    }else{
+      var sameCat=pool.filter(function(p){return p.cat===target.cat&&p.e!==target.e});
+      distractors=sample(sameCat,Math.min(optCount-1,sameCat.length));
+      if(distractors.length<optCount-1){
+        sample(pool.filter(function(p){return p.e!==target.e&&distractors.indexOf(p)<0}),optCount-1-distractors.length)
+          .forEach(function(p){distractors.push(p)});
+      }
+    }
+    var all=shuffle([target].concat(distractors));
+    if(reverse){
+      return{
+        instruction:"「"+target.name+"」是哪一張圖？",
+        speak:target.name+"是哪一張圖？",
+        body:'<div class="target-word">'+target.name+'</div>',
+        hint:"唸出這個詞，想想看它長什麼樣子、是什麼顏色。",
+        explain:"對了，這就是「"+target.name+"」。",
+        options:all.map(function(p){
+          return{html:'<span class="big-emoji">'+p.e+'</span>',label:p.name,correct:p.e===target.e};
+        })
+      };
+    }
+    return{
+      instruction:"這張圖叫什麼名字？",
+      speak:"這張圖叫什麼名字？",
+      body:'<div class="target-box">'+target.e+'</div>',
+      hint:"看圖案的顏色和形狀，想想它叫什麼名字。",
+      explain:"對了，這是「"+target.name+"」。",
+      options:all.map(function(p){
+        return{html:'<span class="word">'+p.name+'</span>',label:p.name,correct:p.e===target.e};
+      })
+    };
+  }});
+}
+
+/* ============ 20. 看時鐘選時間（生活功能） ============ */
+function clockSVG(h,m,size){
+  var hourAngle=((h%12)+m/60)*30, minAngle=m*6;
+  var ticks="";
+  for(var i=0;i<12;i++){
+    var a=i*30*Math.PI/180, big=i%3===0;
+    var r1=big?38:42;
+    ticks+='<line x1="'+(50+r1*Math.sin(a))+'" y1="'+(50-r1*Math.cos(a))+
+      '" x2="'+(50+46*Math.sin(a))+'" y2="'+(50-46*Math.cos(a))+
+      '" stroke="currentColor" stroke-width="'+(big?3.4:1.8)+'" stroke-linecap="round"/>';
+  }
+  function hand(angle,len,w,color){
+    var a=angle*Math.PI/180;
+    return '<line x1="50" y1="50" x2="'+(50+len*Math.sin(a))+'" y2="'+(50-len*Math.cos(a))+
+      '" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+  }
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 100 100" aria-hidden="true" style="vertical-align:middle">'+
+    '<circle cx="50" cy="50" r="48" fill="var(--card)" stroke="currentColor" stroke-width="3"/>'+ticks+
+    '<text x="50" y="20" text-anchor="middle" font-size="13" font-weight="900" fill="currentColor">12</text>'+
+    '<text x="82" y="55" text-anchor="middle" font-size="13" font-weight="900" fill="currentColor">3</text>'+
+    '<text x="50" y="90" text-anchor="middle" font-size="13" font-weight="900" fill="currentColor">6</text>'+
+    '<text x="18" y="55" text-anchor="middle" font-size="13" font-weight="900" fill="currentColor">9</text>'+
+    hand(hourAngle,25,6.5,"#176b52")+hand(minAngle,37,4.2,"#e8734a")+
+    '<circle cx="50" cy="50" r="4.5" fill="currentColor"/></svg>';
+}
+function timeLabel(h,m){
+  if(m===0)return h+" 點";
+  if(m===30)return h+" 點半";
+  return h+" 點 "+m+" 分";
+}
+function startClock(diff){
+  mcq(diff,{rounds:8,detail:"看時鐘選時間完成了，共 8 題。",make:function(){
+    var h=randInt(1,12),m;
+    if(diff==="easy")m=0;
+    else if(diff==="med")m=pick([0,30]);
+    else m=pick([5,10,15,20,25,35,40,45,50,55]);
+    var reverse=diff!=="easy"&&Math.random()<0.35;
+    var times=[{h:h,m:m}],guard=0;
+    while(times.length<4&&guard++<100){
+      var dh=pick([-2,-1,1,2,3]);
+      var hh=((h-1+dh)%12+12)%12+1;
+      var mm=diff==="easy"?0:diff==="med"?pick([0,30]):pick([0,5,10,15,20,25,30,35,40,45,50,55]);
+      if(!times.some(function(t){return t.h===hh&&t.m===mm}))times.push({h:hh,m:mm});
+    }
+    var hint="短針看小時，長針看分鐘。長針指 12 是整點，指 6 是半點。";
+    if(reverse){
+      return{
+        instruction:"哪一個時鐘是 "+timeLabel(h,m)+"？",
+        speak:"哪一個時鐘是"+timeLabel(h,m)+"？",
+        hint:hint,
+        explain:"對了，這個時鐘是 "+timeLabel(h,m)+"。",
+        options:shuffle(times).map(function(t){
+          return{html:clockSVG(t.h,t.m,138),label:timeLabel(t.h,t.m),correct:t.h===h&&t.m===m};
+        })
+      };
+    }
+    return{
+      instruction:"時鐘現在是幾點？",
+      speak:"時鐘現在是幾點？",
+      body:'<div class="clock-wrap">'+clockSVG(h,m,230)+'</div>',
+      hint:hint,
+      explain:"現在是 "+timeLabel(h,m)+"。",
+      options:shuffle(times).map(function(t){
+        return{html:timeLabel(t.h,t.m),label:timeLabel(t.h,t.m),correct:t.h===h&&t.m===m};
+      })
+    };
+  }});
+}
+
+/* ============ 21. 天氣穿衣搭配（生活功能） ============ */
+var WEATHER_Q=[
+ {icon:"☀️",desc:"大太陽，天氣很熱",q:"出門要怎麼準備？",ans:["🧢","戴帽子遮太陽"],why:"太陽很大，戴帽子可以遮太陽。",
+  wrong:[["🧥","穿厚外套"],["🧣","戴圍巾"],["👢","穿雪靴"],["🧤","戴手套"]]},
+ {icon:"🌧️",desc:"下雨天",q:"出門要帶什麼？",ans:["☂️","帶雨傘"],why:"下雨天帶雨傘，才不會淋濕。",
+  wrong:[["🕶️","戴太陽眼鏡"],["🩴","穿拖鞋"],["🪭","帶扇子"],["🧢","戴草帽"]]},
+ {icon:"❄️",desc:"天氣很冷",q:"要怎麼穿？",ans:["🧥","穿厚外套"],why:"天氣很冷，穿厚外套比較溫暖。",
+  wrong:[["🩳","穿短褲"],["👕","只穿短袖"],["🩴","穿拖鞋"],["👒","戴草帽"]]},
+ {icon:"🥵",desc:"35 度，非常熱",q:"要怎麼穿比較涼快？",ans:["👕","穿短袖"],why:"天氣熱，穿短袖比較涼快。",
+  wrong:[["🧶","穿毛衣"],["🧤","戴手套"],["🧣","戴圍巾"],["👢","穿雪靴"]]},
+ {icon:"🥶",desc:"10 度，很冷",q:"出門要加什麼？",ans:["🧣","戴圍巾"],why:"天氣冷，戴圍巾脖子比較暖。",
+  wrong:[["🕶️","戴太陽眼鏡"],["🩳","穿短褲"],["👒","戴草帽"],["🩴","穿拖鞋"]]},
+ {icon:"🌦️",desc:"可能會下雨",q:"出門要帶什麼？",ans:["☂️","帶雨傘"],why:"可能會下雨，先帶雨傘比較安心。",
+  wrong:[["🧴","擦防曬乳"],["🕶️","戴太陽眼鏡"],["👙","穿泳衣"],["🪭","帶扇子"]]},
+ {icon:"🏖️",desc:"去海邊玩，太陽很大",q:"要先做什麼？",ans:["🧴","擦防曬乳"],why:"海邊太陽大，擦防曬乳保護皮膚。",
+  wrong:[["🧥","穿厚外套"],["🧣","戴圍巾"],["👢","穿雪靴"],["🧤","戴手套"]]},
+ {icon:"🌧️",desc:"下雨，地上濕濕滑滑的",q:"穿什麼鞋比較安全？",ans:["👟","穿防滑的鞋子"],why:"地上濕滑，穿防滑的鞋子比較不會跌倒。",
+  wrong:[["🩴","穿拖鞋"],["👠","穿高跟鞋"],["🩰","穿芭蕾舞鞋"],["🧦","只穿襪子"]]},
+ {icon:"☃️",desc:"下雪了，手很冰",q:"要戴什麼？",ans:["🧤","戴手套"],why:"下雪很冷，戴手套手比較暖。",
+  wrong:[["🕶️","戴太陽眼鏡"],["👒","戴草帽"],["🩳","穿短褲"],["🪭","帶扇子"]]},
+ {icon:"🍂",desc:"秋天，涼涼的",q:"要怎麼穿？",ans:["🧥","穿一件薄外套"],why:"秋天涼涼的，穿薄外套剛剛好。",
+  wrong:[["👙","穿泳衣"],["🩳","穿短褲配拖鞋"],["👢","穿雪靴"],["🧤","戴厚手套"]]},
+ {icon:"😎",desc:"陽光很刺眼",q:"要戴什麼？",ans:["🕶️","戴太陽眼鏡"],why:"陽光刺眼，戴太陽眼鏡保護眼睛。",
+  wrong:[["🧣","戴圍巾"],["🧤","戴手套"],["👢","穿雪靴"],["🧶","穿毛衣"]]},
+ {icon:"🌬️",desc:"風很大，有點涼",q:"出門要怎麼穿？",ans:["🧥","穿防風外套"],why:"風很大，穿防風外套比較不冷。",
+  wrong:[["👕","只穿短袖"],["🩳","穿短褲"],["👒","戴大草帽"],["🩴","穿拖鞋"]]}
+];
+var WEATHER_HARD=[
+ {icon:"🌧️🥶",desc:"下雨又很冷",q:"出門要怎麼準備？",ans:["🧥☂️","穿厚外套＋帶雨傘"],why:"又冷又下雨，要穿暖也要帶傘。",
+  wrong:[["👕🧢","穿短袖＋戴草帽"],["🩳🩴","穿短褲＋穿拖鞋"],["👙🕶️","穿泳衣＋戴太陽眼鏡"]]},
+ {icon:"☀️🏖️",desc:"大太陽，去海邊",q:"要怎麼準備？",ans:["🧴🧢","擦防曬＋戴帽子"],why:"太陽大，擦防曬又戴帽子，保護皮膚。",
+  wrong:[["🧥🧣","穿厚外套＋戴圍巾"],["👢🧤","穿雪靴＋戴手套"],["🧶🧦","穿毛衣＋穿厚襪"]]},
+ {icon:"❄️🌬️",desc:"下雪又颳大風",q:"要怎麼穿？",ans:["🧥🧤","穿厚外套＋戴手套"],why:"下雪又颳風，要穿得暖暖的。",
+  wrong:[["👕🩳","穿短袖＋穿短褲"],["👒🩴","戴草帽＋穿拖鞋"],["👙🕶️","穿泳衣＋戴太陽眼鏡"]]},
+ {icon:"🌦️🍂",desc:"秋天涼涼的，可能會下雨",q:"出門要怎麼準備？",ans:["🧥☂️","穿薄外套＋帶雨傘"],why:"涼涼的又可能下雨，薄外套加雨傘剛剛好。",
+  wrong:[["👙🧴","穿泳衣＋擦防曬"],["👢🧣","穿雪靴＋戴厚圍巾"],["🩳🩴","穿短褲＋穿拖鞋"]]}
+];
+function startWeather(diff){
+  var pool=diff==="hard"?WEATHER_HARD:WEATHER_Q;
+  var order=sample(pool,Math.min(8,pool.length));
+  var idx=0;
+  mcq(diff,{rounds:order.length,detail:"天氣穿衣搭配完成了，共 "+order.length+" 題。",make:function(){
+    var item=order[idx++];
+    var wrongCount=diff==="easy"?2:3;
+    var opts=[{html:'<span class="big-emoji">'+item.ans[0]+'</span><span class="pic-name" style="font-size:1.25rem;color:var(--ink)">'+item.ans[1]+'</span>',
+      label:item.ans[1],correct:true}];
+    sample(item.wrong,wrongCount).forEach(function(w){
+      opts.push({html:'<span class="big-emoji">'+w[0]+'</span><span class="pic-name" style="font-size:1.25rem;color:var(--ink)">'+w[1]+'</span>',
+        label:w[1],correct:false});
+    });
+    return{
+      instruction:item.desc+"，"+item.q,
+      speak:item.desc+"。"+item.q,
+      body:'<div class="target-box">'+item.icon+'</div>',
+      hint:"想想看，這種天氣身體會覺得熱還是冷？會不會淋濕？",
+      explain:item.why,
+      delay:1600,
+      options:shuffle(opts)
+    };
+  }});
+}
+
+/* ============ 22. 連點成圖（運筆書寫） ============ */
+var DOT_SHAPES={
+ house:{name:"房子",emoji:"🏠",pts:[[450,90],[650,250],[650,470],[250,470],[250,250]]},
+ tree:{name:"大樹",emoji:"🌲",pts:[[450,70],[590,240],[515,240],[515,470],[385,470],[385,240],[310,240]]},
+ fish:{name:"魚",emoji:"🐟",pts:[[750,280],[580,150],[380,170],[240,110],[360,280],[240,450],[380,390],[580,410]]},
+ boat:{name:"船",emoji:"⛵",pts:[[450,80],[620,320],[720,380],[620,480],[280,480],[180,380],[300,320]]},
+ heart:{name:"愛心",emoji:"❤️",pts:[[450,480],[300,360],[205,245],[225,140],[340,90],[450,175],[560,90],[675,140],[695,245],[600,360]]},
+ star:{name:"星星",emoji:"⭐",pts:[[450,60],[502,199],[650,205],[534,297],[573,440],[450,358],[327,440],[366,297],[250,205],[398,199]]}
+};
+function startDot(diff){
+  var keys=diff==="easy"?["house","tree"]:diff==="med"?["fish","boat"]:["star","heart"];
+  var order=shuffle(keys),idx=0;
+  cur.total=order.length;
+  next();
+  function next(){
+    var shape=DOT_SHAPES[order[idx]];
+    var pts=shape.pts,nextDot=0,wrong=0,done=false;
+    cur.speakText="照數字順序，1、2、3 一個一個點，線連起來會變成圖案。";
+    var dots=pts.map(function(p,i){
+      return '<g class="dot-g" data-i="'+i+'" role="button" aria-label="第 '+(i+1)+' 個點">'+
+        '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="62" fill="transparent"/>'+
+        '<circle class="dot-c" cx="'+p[0]+'" cy="'+p[1]+'" r="40" fill="var(--card)" stroke="var(--line)" stroke-width="5"/>'+
+        '<text x="'+p[0]+'" y="'+(p[1]+13)+'" text-anchor="middle" font-size="38" font-weight="900" fill="var(--ink)">'+(i+1)+'</text></g>';
+    }).join("");
+    $("#panel").innerHTML=roundHTML("第 "+(idx+1)+" 個圖案，共 "+order.length+" 個","照數字順序點，連成圖案",
+      '<svg class="dot-svg" id="dotSvg" viewBox="0 0 900 560" role="img" aria-label="連點成圖">'+
+      '<polygon id="dotFill" points="'+pts.map(function(p){return p.join(",")}).join(" ")+'" fill="transparent"/>'+
+      '<polyline id="dotLine" points="" fill="none" stroke="#e8734a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>'+
+      dots+'</svg>');
+    feedback("","先點 1，再點 2，慢慢連起來。");
+    function paintDots(){
+      $("#dotSvg").querySelectorAll(".dot-g").forEach(function(g,i){
+        var c=g.querySelector(".dot-c");
+        if(i<nextDot){c.setAttribute("fill","var(--good-bg)");c.setAttribute("stroke","var(--good)");c.setAttribute("r","40");}
+        else if(i===nextDot&&!done){c.setAttribute("fill","var(--warn-bg)");c.setAttribute("stroke","var(--warn)");c.setAttribute("r","47");}
+        else{c.setAttribute("fill","var(--card)");c.setAttribute("stroke","var(--line)");c.setAttribute("r","40");}
+      });
+      var linePts=pts.slice(0,nextDot).map(function(p){return p.join(",")}).join(" ");
+      if(done)linePts+=" "+pts[0].join(",");
+      $("#dotLine").setAttribute("points",linePts);
+    }
+    paintDots();
+    $("#dotSvg").querySelectorAll(".dot-g").forEach(function(g){
+      g.addEventListener("click",function(){
+        if(done)return;
+        var i=+g.dataset.i;
+        if(i===nextDot){
+          nextDot++;tone(520+nextDot*40,.18,0,.2);
+          if(nextDot===pts.length){
+            done=true;paintDots();
+            $("#dotFill").setAttribute("fill","var(--good-bg)");
+            onCorrect(wrong<=1);
+            feedback("good","⭐ 連好了，這是"+shape.name+"！"+shape.emoji);
+            idx++;
+            setTimeout(function(){
+              if(idx>=order.length){cur.detail="連點成圖完成了，共連好 "+order.length+" 個圖案。";showResult();}
+              else next();
+            },1600);
+          }else{
+            paintDots();
+            feedback("good","對了，接下來點 "+(nextDot+1)+"。");
+          }
+        }else{
+          wrong++;sndSoft();
+          onWrong(wrong,"亮起來的那個點是 "+(nextDot+1)+"，點它就對了。");
+          paintDots();
+        }
+      });
+    });
+  }
+}
+
+/* ============ 23. 走迷宮（運筆書寫） ============ */
+function startMaze(diff){
+  var size=diff==="easy"?5:diff==="med"?7:9;
+  var ROUNDS=diff==="hard"?1:2,round=0;
+  cur.total=ROUNDS;
+  next();
+  function genMaze(n){
+    var cells=[];
+    for(var y=0;y<n;y++){cells.push([]);for(var x=0;x<n;x++)
+      cells[y].push({x:x,y:y,walls:[true,true,true,true],seen:false});}
+    var stack=[cells[0][0]];cells[0][0].seen=true;
+    var dirs=[[0,-1,0],[1,0,1],[0,1,2],[-1,0,3]];
+    while(stack.length){
+      var curC=stack[stack.length-1];
+      var options=dirs.filter(function(d){
+        var nx=curC.x+d[0],ny=curC.y+d[1];
+        return nx>=0&&ny>=0&&nx<n&&ny<n&&!cells[ny][nx].seen;
+      });
+      if(!options.length){stack.pop();continue;}
+      var d=pick(options),nextC=cells[curC.y+d[1]][curC.x+d[0]];
+      curC.walls[d[2]]=false;
+      nextC.walls[(d[2]+2)%4]=false;
+      nextC.seen=true;stack.push(nextC);
+    }
+    return cells;
+  }
+  function nextStep(cells,n,px,py){
+    /* BFS 找下一步（給提示用） */
+    var key=function(x,y){return x+","+y};
+    var prev={},queue=[[px,py]];prev[key(px,py)]=null;
+    var dirs=[[0,-1,0],[1,0,1],[0,1,2],[-1,0,3]];
+    while(queue.length){
+      var c=queue.shift();
+      if(c[0]===n-1&&c[1]===n-1)break;
+      dirs.forEach(function(d){
+        if(cells[c[1]][c[0]].walls[d[2]])return;
+        var nx=c[0]+d[0],ny=c[1]+d[1];
+        if(prev[key(nx,ny)]===undefined){prev[key(nx,ny)]=c;queue.push([nx,ny]);}
+      });
+    }
+    var path=[],c2=[n-1,n-1];
+    while(c2){path.unshift(c2);c2=prev[key(c2[0],c2[1])];}
+    return path.length>1?path[1]:null;
+  }
+  function next(){
+    round++;
+    var n=size,cells=genMaze(n),px=0,py=0,bumps=0,steps=0,done=false;
+    var cell=600/n;
+    var walls="";
+    for(var y=0;y<n;y++)for(var x=0;x<n;x++){
+      var w=cells[y][x].walls,x0=x*cell,y0=y*cell;
+      if(w[0])walls+='<line x1="'+x0+'" y1="'+y0+'" x2="'+(x0+cell)+'" y2="'+y0+'"/>';
+      if(w[3])walls+='<line x1="'+x0+'" y1="'+y0+'" x2="'+x0+'" y2="'+(y0+cell)+'"/>';
+      if(x===n-1&&w[1])walls+='<line x1="'+(x0+cell)+'" y1="'+y0+'" x2="'+(x0+cell)+'" y2="'+(y0+cell)+'"/>';
+      if(y===n-1&&w[2])walls+='<line x1="'+x0+'" y1="'+(y0+cell)+'" x2="'+(x0+cell)+'" y2="'+(y0+cell)+'"/>';
+    }
+    cur.speakText="用方向按鈕，幫小兔子走出迷宮，找到紅蘿蔔。";
+    $("#panel").innerHTML=roundHTML("第 "+round+" 個迷宮，共 "+ROUNDS+" 個","幫小兔子 🐰 找到紅蘿蔔 🥕",
+      '<div class="maze-wrap"><svg class="maze" id="mazeSvg" viewBox="0 0 600 600" role="img" aria-label="迷宮">'+
+      '<rect id="mazeHint" x="-200" y="-200" width="'+cell+'" height="'+cell+'" fill="var(--warn-bg)" stroke="var(--warn)" stroke-width="4" rx="10"/>'+
+      '<text x="'+((n-0.5)*cell)+'" y="'+((n-0.5)*cell+cell*0.24)+'" text-anchor="middle" font-size="'+(cell*0.66)+'">🥕</text>'+
+      '<g stroke="var(--ink)" stroke-width="7" stroke-linecap="round">'+walls+'</g>'+
+      '<text id="mazePlayer" x="'+(0.5*cell)+'" y="'+(0.5*cell+cell*0.24)+'" text-anchor="middle" font-size="'+(cell*0.66)+'">🐰</text>'+
+      '</svg></div>'+
+      '<div class="dir-pad">'+
+      '<span class="pad-empty"></span><button data-dir="0" aria-label="往上">⬆️</button><span class="pad-empty"></span>'+
+      '<button data-dir="3" aria-label="往左">⬅️</button><button data-dir="2" aria-label="往下">⬇️</button><button data-dir="1" aria-label="往右">➡️</button>'+
+      '</div>');
+    feedback("","用下面的方向按鈕慢慢走，也可以點小兔子旁邊的格子。");
+    var DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
+    function move(dir){
+      if(done)return;
+      if(cells[py][px].walls[dir]){
+        bumps++;sndSoft();
+        var ns=nextStep(cells,n,px,py);
+        if(bumps>=2&&ns){
+          var hint=$("#mazeHint");
+          hint.setAttribute("x",ns[0]*cell+4);hint.setAttribute("y",ns[1]*cell+4);
+          hint.setAttribute("width",cell-8);hint.setAttribute("height",cell-8);
+          feedback("hint","提示：這邊有牆。往亮起來的格子走。");
+        }else{
+          feedback("warn","哎呀，這邊有牆，換個方向試試看。");
+          if(bumps===1)encourageSpeak(pickNoRepeat("gentle",GENTLE));
+        }
+        return;
+      }
+      px+=DIRS[dir][0];py+=DIRS[dir][1];steps++;
+      tone(500+steps*8,.14,0,.16);
+      var p=$("#mazePlayer");
+      p.setAttribute("x",(px+0.5)*cell);p.setAttribute("y",(py+0.5)*cell+cell*0.24);
+      var hint2=$("#mazeHint");hint2.setAttribute("x",-200);hint2.setAttribute("y",-200);
+      if(px===n-1&&py===n-1){
+        done=true;onCorrect(bumps<=2);
+        feedback("good","⭐ 找到紅蘿蔔了，小兔子好開心！");
+        setTimeout(function(){
+          if(round>=ROUNDS){cur.detail="走迷宮完成了，共走出 "+ROUNDS+" 個迷宮。";showResult();}
+          else next();
+        },1500);
+      }
+    }
+    document.querySelectorAll(".dir-pad button").forEach(function(b){
+      b.onclick=function(){move(+b.dataset.dir)};
+    });
+    $("#mazeSvg").addEventListener("click",function(e){
+      var r=this.getBoundingClientRect();
+      var cx=Math.floor((e.clientX-r.left)/r.width*n);
+      var cy=Math.floor((e.clientY-r.top)/r.height*n);
+      var dx=cx-px,dy=cy-py;
+      if(Math.abs(dx)+Math.abs(dy)!==1)return;
+      move(dx===1?1:dx===-1?3:dy===1?2:0);
+    });
+    document.onkeydown=function(e){
+      if(done||$("#game").classList.contains("hidden")||!$("#mazeSvg"))return;
+      var map={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3};
+      if(e.key in map){e.preventDefault();move(map[e.key]);}
+    };
+  }
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1527 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>軀幹訓練小遊戲</title>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js" crossorigin="anonymous"></script>
+<style>
+  :root{
+    --bg:#eef4f2; --card:#ffffff; --ink:#17332e; --muted:#5b726c;
+    --teal:#0e7c6b; --teal-dark:#0a5f52; --coral:#e4572e; --gold:#e9a13b;
+    --line:#d5e2de; --chip:#e3efec; --danger:#c0392b;
+    --shadow:0 6px 24px rgba(14,60,52,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0e1a17; --card:#172622; --ink:#e8f2ef; --muted:#a7beb7;
+      --teal:#2bb39b; --teal-dark:#1d8a76; --line:#2a3d38; --chip:#1f332e;
+      --shadow:0 6px 24px rgba(0,0,0,.35); }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); font-size:19px; line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  main{max-width:880px;margin:0 auto;padding:18px 16px 40px;}
+  h1{font-size:30px;margin:6px 0 4px;line-height:1.3;}
+  h2{font-size:25px;margin:0 0 8px;line-height:1.35;}
+  p{margin:6px 0;}
+  .muted{color:var(--muted);}
+  .hidden{display:none !important;}
+
+  .safety{
+    background:var(--card);border:2px solid var(--gold);border-radius:16px;
+    padding:14px 18px;margin:14px 0;box-shadow:var(--shadow);
+  }
+  .safety strong{color:var(--coral);}
+  .safety ul{margin:6px 0 2px;padding-left:24px;}
+  .safety li{margin:3px 0;}
+
+  .games{display:grid;gap:16px;margin-top:16px;}
+  @media(min-width:700px){.games{grid-template-columns:repeat(3,1fr);}}
+  .game-card{
+    background:var(--card);border:2px solid var(--line);border-radius:20px;
+    padding:20px 18px;text-align:left;cursor:pointer;color:var(--ink);
+    font:inherit;box-shadow:var(--shadow);min-height:64px;width:100%;
+  }
+  .game-card:active{transform:scale(.99);}
+  .game-card .art{height:92px;border-radius:14px;margin-bottom:12px;position:relative;overflow:hidden;}
+  .art-apple{background:linear-gradient(180deg,#bfe6f2,#e8f7ee);}
+  .art-star{background:linear-gradient(180deg,#22355e,#3c5a8f);}
+  .art-dodge{background:linear-gradient(180deg,#f6d9b8,#fdeedd);}
+  .game-card h3{font-size:23px;margin:0 0 6px;}
+  .game-card p{color:var(--muted);font-size:17px;margin:0;}
+  .game-card .train{display:inline-block;margin-top:10px;background:var(--chip);
+    border-radius:999px;padding:3px 14px;font-size:16px;font-weight:700;color:var(--teal-dark);}
+  @media (prefers-color-scheme: dark){.game-card .train{color:var(--teal);}}
+
+  .panel{background:var(--card);border:2px solid var(--line);border-radius:20px;
+    padding:20px 18px;box-shadow:var(--shadow);margin-top:14px;}
+  .howto{background:var(--chip);border-radius:14px;padding:12px 16px;margin:12px 0;}
+  .howto ol{margin:4px 0;padding-left:26px;}
+  .howto li{margin:4px 0;}
+  .posture-note{border:2px solid var(--gold);border-radius:14px;padding:12px 16px;margin:12px 0;background:var(--card);}
+  .posture-note strong{color:var(--coral);}
+  .posture-note ul{margin:6px 0 2px;padding-left:24px;}
+  .posture-note li{margin:3px 0;}
+  .result-posture{display:inline-block;background:var(--chip);border-radius:999px;
+    padding:4px 18px;font-weight:800;color:var(--teal-dark);margin-top:6px;}
+  @media (prefers-color-scheme: dark){.result-posture{color:var(--teal);}}
+
+  .field{margin:18px 0;}
+  .field>span{display:block;font-weight:700;font-size:20px;margin-bottom:8px;}
+  .seg{display:flex;gap:10px;flex-wrap:wrap;}
+  .seg button{
+    flex:1 1 0;min-width:96px;min-height:60px;font:inherit;font-size:20px;font-weight:700;
+    border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;
+    padding:8px 6px;
+  }
+  .seg button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff;}
+  .seg small{display:block;font-size:15px;font-weight:400;opacity:.85;}
+
+  .btn{
+    display:block;width:100%;min-height:66px;font:inherit;font-size:23px;font-weight:800;
+    border-radius:16px;border:none;cursor:pointer;padding:12px 16px;margin-top:12px;
+  }
+  .btn-primary{background:var(--teal);color:#fff;}
+  .btn-primary:active{background:var(--teal-dark);}
+  .btn-ghost{background:transparent;color:var(--teal-dark);border:2px solid var(--teal);}
+  @media (prefers-color-scheme: dark){.btn-ghost{color:var(--teal);}}
+  .btn-plain{background:transparent;color:var(--muted);font-size:19px;min-height:52px;}
+  .btn:disabled{opacity:.45;cursor:default;}
+
+  /* ---------- stage ---------- */
+  #stageWrap{margin-top:10px;}
+  #stage{
+    position:relative;width:100%;height:min(76dvh,720px);min-height:420px;
+    border-radius:20px;overflow:hidden;background:#123c35;box-shadow:var(--shadow);
+    touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    transform:scaleX(-1);opacity:.55;}
+  #game{position:absolute;inset:0;width:100%;height:100%;}
+  #hud{
+    position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;
+    padding:10px 12px;color:#fff;font-weight:800;font-size:20px;white-space:nowrap;
+    text-shadow:0 1px 4px rgba(0,0,0,.6);pointer-events:none;
+  }
+  #hud .spacer{flex:1;}
+  #hud button{
+    pointer-events:auto;min-height:48px;min-width:58px;font:inherit;font-size:18px;white-space:nowrap;font-weight:800;
+    border-radius:12px;border:2px solid rgba(255,255,255,.7);
+    background:rgba(0,0,0,.35);color:#fff;cursor:pointer;padding:6px 14px;
+  }
+  #timebar{position:absolute;top:0;left:0;height:8px;background:var(--gold);width:100%;}
+  #overlay{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;color:#fff;padding:24px;background:rgba(8,32,28,.55);
+  }
+  #overlay h2{font-size:30px;color:#fff;}
+  #overlay p{font-size:20px;max-width:560px;}
+  #overlay .btn{max-width:440px;}
+  #overlay .btn-ghost{color:#fff;border-color:#fff;}
+  #countNum{font-size:110px;font-weight:900;line-height:1;text-shadow:0 4px 18px rgba(0,0,0,.5);}
+  #poseHint{
+    position:absolute;left:50%;transform:translateX(-50%);bottom:12px;
+    background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:6px 20px;
+    font-size:18px;font-weight:700;white-space:nowrap;pointer-events:none;
+  }
+  .result-big{font-size:64px;font-weight:900;color:var(--teal);line-height:1.1;margin:8px 0;}
+  .result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:16px 0;}
+  .result-grid div{background:var(--chip);border-radius:14px;padding:12px;text-align:center;}
+  .result-grid b{display:block;font-size:32px;}
+  .result-grid span{color:var(--muted);font-size:16px;}
+  .privacy{font-size:16px;color:var(--muted);margin-top:16px;text-align:center;}
+  .err{color:var(--danger);font-weight:700;}
+
+  /* ---------- 全螢幕 ---------- */
+  .fs-btn{margin-top:14px;}
+  #fsHint{
+    position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    z-index:60;max-width:min(92vw,560px);background:rgba(10,40,35,.94);color:#fff;
+    border-radius:14px;padding:14px 20px;font-size:18px;font-weight:700;text-align:center;
+    box-shadow:var(--shadow);
+  }
+  @media(max-width:560px){
+    #hud{gap:6px;padding:8px;font-size:17px;}
+    #hud button{min-width:0;min-height:44px;font-size:16px;padding:5px 9px;}
+  }
+  :fullscreen main{max-width:none;padding:8px;}
+  :fullscreen #stage{height:calc(100dvh - 16px);min-height:0;border-radius:12px;}
+  :fullscreen #stageNote{display:none;}
+  :-webkit-full-screen main{max-width:none;padding:8px;}
+  :-webkit-full-screen #stage{height:calc(100dvh - 16px);min-height:0;border-radius:12px;}
+  :-webkit-full-screen #stageNote{display:none;}
+</style>
+</head>
+<body>
+<main>
+
+  <!-- ===== 首頁 ===== -->
+  <section id="screen-home">
+    <h1>軀幹訓練小遊戲</h1>
+    <p class="muted">坐著或站著都能玩，用前置鏡頭感應身體動作。選一種開始練習，姿勢在下一步選擇：</p>
+    <button class="btn btn-ghost fs-btn fs-toggle" type="button">⛶ 全螢幕顯示</button>
+
+    <div class="safety">
+      <strong>安全提醒</strong>
+      <ul>
+        <li>請坐穩在有靠背的椅子上，旁邊最好有扶手或桌子可以扶。</li>
+        <li>動作慢慢來，身體不舒服或頭暈就馬上停下來休息。</li>
+        <li>第一次玩建議有家人或治療師在旁邊陪同。</li>
+        <li><strong>站姿模式</strong>只適合能站穩的個案：旁邊要有扶手或椅背、有人陪同；頭暈或站不穩，立即停止並坐下休息。</li>
+      </ul>
+    </div>
+
+    <div class="games">
+      <button class="game-card" data-game="apple">
+        <div class="art art-apple" aria-hidden="true">
+          <svg viewBox="0 0 200 92" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+            <circle cx="55" cy="26" r="13" fill="#d93b2b"/><path d="M55 13 q3-8 10-9" stroke="#6b4423" stroke-width="3" fill="none"/>
+            <ellipse cx="66" cy="8" rx="7" ry="4" fill="#3d9970" transform="rotate(-25 66 8)"/>
+            <circle cx="140" cy="44" r="13" fill="#e9a13b"/><path d="M140 31 q3-8 10-9" stroke="#6b4423" stroke-width="3" fill="none"/>
+            <path d="M72 68 h56 l-7 20 h-42 z" fill="#b07a3f"/>
+            <path d="M76 76 h48 M80 84 h40" stroke="#8a5a28" stroke-width="3"/>
+          </svg>
+        </div>
+        <h3>左右傾斜接蘋果</h3>
+        <p>蘋果從上面掉下來，身體往左、往右傾斜，移動籃子接住它。</p>
+        <span class="train">練：重心轉移、軀幹側彎</span>
+      </button>
+
+      <button class="game-card" data-game="star">
+        <div class="art art-star" aria-hidden="true">
+          <svg viewBox="0 0 200 92" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+            <path d="M60 14 l6 15 16 2 -12 11 3 16 -13-8 -13 8 3-16 -12-11 16-2z" fill="#ffd34d"/>
+            <path d="M145 34 l5 12 13 2 -10 9 3 13 -11-7 -11 7 3-13 -10-9 13-2z" fill="#ffe89a"/>
+            <circle cx="105" cy="72" r="4" fill="#fff" opacity=".8"/>
+            <circle cx="30" cy="66" r="3" fill="#fff" opacity=".6"/>
+            <circle cx="175" cy="16" r="3" fill="#fff" opacity=".7"/>
+          </svg>
+        </div>
+        <h3>伸手摘星星</h3>
+        <p>星星出現在左右兩側與高低不同位置，身體側彎、前傾、伸手碰到星星就得分。</p>
+        <span class="train">練：平衡、伸取範圍</span>
+      </button>
+
+      <button class="game-card" data-game="dodge">
+        <div class="art art-dodge" aria-hidden="true">
+          <svg viewBox="0 0 200 92" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+            <circle cx="62" cy="30" r="17" fill="#3c7dc4"/>
+            <path d="M45 30 h34 M62 13 v34" stroke="#fff" stroke-width="3"/>
+            <circle cx="150" cy="20" r="11" fill="#e4572e"/>
+            <path d="M139 20 h22" stroke="#fff" stroke-width="3"/>
+            <circle cx="105" cy="62" r="10" fill="#0e7c6b"/>
+            <path d="M88 88 q17-20 34 0 z" fill="#0e7c6b"/>
+          </svg>
+        </div>
+        <h3>左右閃躲球</h3>
+        <p>球朝你飛過來，身體左右閃開不要被碰到，閃過就得分。</p>
+        <span class="train">練：反應、軀幹控制</span>
+      </button>
+    </div>
+
+    <p class="privacy">鏡頭影像只在這台裝置上即時處理，不會上傳、也不會儲存。</p>
+  </section>
+
+  <!-- ===== 設定 ===== -->
+  <section id="screen-setup" class="hidden">
+    <div class="panel">
+      <h2 id="setupTitle"></h2>
+
+      <div class="field"><span>姿勢</span>
+        <div class="seg" id="segPosture">
+          <button data-v="sit" aria-pressed="true">坐姿<small>坐穩在椅子上</small></button>
+          <button data-v="stand" aria-pressed="false">站姿<small>站穩練重心轉移</small></button>
+        </div>
+      </div>
+
+      <div class="howto"><strong>怎麼玩</strong><ol id="setupHow"></ol></div>
+      <div class="posture-note hidden" id="postureSafety">
+        <strong>站姿安全提醒</strong>
+        <ul>
+          <li>只適合能站穩的個案，旁邊要有扶手或椅背可以扶，並有人陪同。</li>
+          <li>雙腳與肩同寬、腳掌貼地，移動重心就好，不要跨步或跳躍。</li>
+          <li>頭暈、站不穩或身體不舒服，立即停止並坐下休息。</li>
+        </ul>
+      </div>
+
+      <div class="field"><span>難度</span>
+        <div class="seg" id="segDiff">
+          <button data-v="easy" aria-pressed="true">簡單<small>速度慢</small></button>
+          <button data-v="mid" aria-pressed="false">普通<small>速度中等</small></button>
+          <button data-v="hard" aria-pressed="false">挑戰<small>速度快</small></button>
+        </div>
+      </div>
+
+      <div class="field"><span id="ampLabel">傾斜幅度</span>
+        <div class="seg" id="segAmp">
+          <button data-v="small" aria-pressed="true">小<small>輕輕傾就好</small></button>
+          <button data-v="mid" aria-pressed="false">中<small>傾多一點</small></button>
+          <button data-v="large" aria-pressed="false">大<small>要傾很多</small></button>
+        </div>
+      </div>
+
+      <div class="field"><span>時間</span>
+        <div class="seg" id="segTime">
+          <button data-v="30" aria-pressed="false">30 秒</button>
+          <button data-v="60" aria-pressed="true">60 秒</button>
+          <button data-v="90" aria-pressed="false">90 秒</button>
+        </div>
+      </div>
+
+      <div class="field"><span>聲音</span>
+        <div class="seg" id="segSound">
+          <button data-v="on" aria-pressed="true">開</button>
+          <button data-v="off" aria-pressed="false">關</button>
+        </div>
+      </div>
+
+      <p class="err hidden" id="setupErr"></p>
+      <button class="btn btn-ghost fs-toggle" type="button">⛶ 全螢幕顯示</button>
+      <button class="btn btn-primary" id="btnCamera">開鏡頭開始</button>
+      <button class="btn btn-ghost" id="btnTouch">沒有鏡頭，用手指玩</button>
+      <button class="btn btn-plain" id="btnBackHome">← 回首頁選別的遊戲</button>
+    </div>
+  </section>
+
+  <!-- ===== 遊戲舞台 ===== -->
+  <section id="stageWrap" class="hidden">
+    <div id="stage">
+      <video id="cam" playsinline muted></video>
+      <canvas id="game"></canvas>
+      <div id="timebar"></div>
+      <div id="hud">
+        <span id="hudScore">分數 0</span>
+        <span id="hudHearts"></span>
+        <span class="spacer"></span>
+        <span id="hudTime"></span>
+        <button id="btnPause" class="hidden">暫停</button>
+        <button class="fs-toggle" type="button" aria-label="全螢幕">⛶ 全螢幕</button>
+        <button id="btnQuit">結束</button>
+      </div>
+      <div id="poseHint" class="hidden"></div>
+      <div id="overlay" class="hidden"></div>
+    </div>
+    <p class="privacy" id="stageNote">鏡頭影像只在這台裝置上即時處理，不會上傳、也不會儲存。坐穩、慢慢來，不舒服就停下來休息。</p>
+  </section>
+
+  <!-- ===== 結算 ===== -->
+  <section id="screen-result" class="hidden">
+    <div class="panel" style="text-align:center">
+      <h2 id="resultTitle">練習完成</h2>
+      <div class="result-posture" id="resultPosture"></div>
+      <div class="result-big" id="resultScore">0 分</div>
+      <p id="resultMsg"></p>
+      <div class="result-grid" id="resultGrid"></div>
+      <button class="btn btn-primary" id="btnAgain">再玩一次</button>
+      <button class="btn btn-ghost" id="btnChange">換一種遊戲</button>
+      <button class="btn btn-plain" id="btnResultHome">回首頁</button>
+    </div>
+  </section>
+
+</main>
+<div id="fsHint" class="hidden" role="status"></div>
+<script>
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+
+var GAMES = {
+  apple: {
+    title: "左右傾斜接蘋果",
+    ampLabelSit: "傾斜幅度（身體要傾多少，籃子才移動）",
+    ampLabelStand: "重心轉移幅度（身體重心要移多少，籃子才移動）",
+    howSit: [
+      "坐正對著鏡頭，讓頭和肩膀都出現在畫面裡。",
+      "蘋果會從上面掉下來，身體往左傾，籃子就往左移；往右傾，籃子往右移。",
+      "接住紅蘋果得 10 分，金蘋果得 30 分。慢慢傾，不要用手去推喔。"
+    ],
+    howStand: [
+      "站穩對著鏡頭，雙腳與肩同寬，旁邊要有扶手或椅背；鏡頭拉遠一點，讓上半身和髖部都出現在畫面裡。",
+      "蘋果會從上面掉下來，身體重心往左移，籃子就往左移；重心往右移，籃子往右移。腳掌不要離地、不要跨步。",
+      "接住紅蘋果得 10 分，金蘋果得 30 分。慢慢移，不要用手去推喔。"
+    ]
+  },
+  star: {
+    title: "伸手摘星星",
+    ampLabelSit: "伸取距離（星星出現得多遠）",
+    ampLabelStand: "伸取距離（星星出現得多遠）",
+    howSit: [
+      "坐正對著鏡頭，讓頭、肩膀和雙手都出現在畫面裡。",
+      "星星會出現在畫面左右兩側邊緣、較高或較低的位置，不會出現在手邊；要身體往星星的方向側彎位移、加上伸手才摘得到，只伸手碰到不算，摘到得 10 分。星星旁的箭頭就是身體要移動的方向，圈圈變綠色代表身體移夠了。",
+      "金色大圈圈是「前傾星」，只能靠身體往前傾摘到，伸手碰不到。摘不到也沒關係，星星會自己換位置。"
+    ],
+    howStand: [
+      "站穩對著鏡頭，雙腳與肩同寬，旁邊要有扶手或椅背；鏡頭拉遠一點，讓頭、肩膀、雙手和髖部都出現在畫面裡。",
+      "星星會出現在畫面左右兩側邊緣、較高或較低的位置，不會出現在手邊；要移動重心往星星的方向位移、軀幹側彎加上伸手才摘得到，只伸手碰到不算，摘到得 10 分。星星旁的箭頭就是身體要移動的方向，圈圈變綠色代表身體移夠了。腳掌貼地，不要踮腳或跨步。",
+      "金色大圈圈是「前傾星」，只能靠身體往前傾摘到，伸手碰不到。摘不到也沒關係，星星會自己換位置。"
+    ]
+  },
+  dodge: {
+    title: "左右閃躲球",
+    ampLabelSit: "傾斜幅度（身體要傾多少，人物才移動）",
+    ampLabelStand: "重心轉移幅度（身體重心要移多少，人物才移動）",
+    howSit: [
+      "坐正對著鏡頭，讓頭和肩膀都出現在畫面裡。",
+      "球會朝你飛過來，身體往左、往右傾斜閃開它。",
+      "閃過一顆球得 10 分；被球碰到會少一顆愛心，愛心用完就結束。"
+    ],
+    howStand: [
+      "站穩對著鏡頭，雙腳與肩同寬，旁邊要有扶手或椅背；鏡頭拉遠一點，讓上半身和髖部都出現在畫面裡。",
+      "球會朝你飛過來，身體重心往左、往右移動閃開它。腳掌不要離地、不要跨步或跳躍。",
+      "閃過一顆球得 10 分；被球碰到會少一顆愛心，愛心用完就結束。"
+    ]
+  }
+};
+
+var settings = { game: "apple", posture: "sit", diff: "easy", amp: "small", time: 60, sound: true };
+function isStand(){ return settings.posture === "stand"; }
+function postureLabel(){ return isStand() ? "站姿" : "坐姿"; }
+var mode = "camera"; // camera | touch
+
+/* ---------------- 畫面切換 ---------------- */
+function show(id){
+  ["screen-home","screen-setup","stageWrap","screen-result"].forEach(function(s){
+    $(s).classList.toggle("hidden", s !== id);
+  });
+  window.scrollTo(0,0);
+}
+
+function refreshSetup(){
+  var g = GAMES[settings.game];
+  $("setupTitle").textContent = g.title;
+  $("ampLabel").textContent = isStand() ? g.ampLabelStand : g.ampLabelSit;
+  var how = isStand() ? g.howStand : g.howSit;
+  $("setupHow").innerHTML = how.map(function(t){ return "<li>"+t+"</li>"; }).join("");
+  $("postureSafety").classList.toggle("hidden", !isStand());
+  var ampTexts = settings.game === "star"
+    ? ["星星近一點", "星星遠一點", "星星最遠"]
+    : ["輕輕傾就好", "傾多一點", "要傾很多"];
+  $("segAmp").querySelectorAll("small").forEach(function(el, i){
+    el.textContent = ampTexts[i];
+  });
+  var diffTexts = settings.game === "star"
+    ? ["星星大、時間長", "星星中等、更分散", "星星小、時間短、最分散"]
+    : ["速度慢", "速度中等", "速度快"];
+  $("segDiff").querySelectorAll("small").forEach(function(el, i){
+    el.textContent = diffTexts[i];
+  });
+}
+document.querySelectorAll(".game-card").forEach(function(card){
+  card.addEventListener("click", function(){
+    settings.game = card.getAttribute("data-game");
+    refreshSetup();
+    $("setupErr").classList.add("hidden");
+    show("screen-setup");
+  });
+});
+
+function segWire(id, apply){
+  $(id).querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click", function(){
+      $(id).querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+      b.setAttribute("aria-pressed","true");
+      apply(b.getAttribute("data-v"));
+    });
+  });
+}
+segWire("segPosture", function(v){ settings.posture = v; refreshSetup(); });
+segWire("segDiff", function(v){ settings.diff = v; });
+segWire("segAmp",  function(v){ settings.amp = v; });
+segWire("segTime", function(v){ settings.time = parseInt(v,10); });
+segWire("segSound",function(v){ settings.sound = (v === "on"); });
+
+$("btnBackHome").addEventListener("click", function(){ show("screen-home"); });
+$("btnChange").addEventListener("click", function(){ stopCamera(); show("screen-home"); });
+$("btnResultHome").addEventListener("click", function(){ stopCamera(); show("screen-home"); });
+$("btnAgain").addEventListener("click", function(){ startFlow(mode); });
+$("btnCamera").addEventListener("click", function(){ startFlow("camera"); });
+$("btnTouch").addEventListener("click", function(){ startFlow("touch"); });
+
+/* ---------------- 音效 ---------------- */
+var audioCtx = null;
+function beep(freq, dur, type){
+  if(!settings.sound) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.18, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  }catch(e){}
+}
+function sndGood(){ beep(880,.15); setTimeout(function(){beep(1320,.2);},90); }
+function sndGold(){ [880,1100,1320,1760].forEach(function(f,i){ setTimeout(function(){beep(f,.18);},i*80); }); }
+function sndBad(){ beep(220,.3,"triangle"); }
+function sndMiss(){ beep(330,.18,"triangle"); }
+
+/* ---------------- 鏡頭與姿勢追蹤 ---------------- */
+var video = $("cam"), canvas = $("game"), ctx = canvas.getContext("2d");
+var stream = null, poseModel = null, poseBusy = false, poseLoopOn = false;
+
+/* 姿勢資料（顯示座標：x 已鏡像，0~1） */
+var P = { seen:false, lastSeen:0, cx:.5, cy:.4, w:.35, lean:0, fwd:0,
+          wristL:null, wristR:null, shL:null, shR:null, nose:null,
+          hipSeen:false, hipLastSeen:0, hipCx:.5, hipCy:.7, hipL:null, hipR:null };
+var neutral = null; // 校正後的中立位置
+
+function onPoseResults(res){
+  poseBusy = false;
+  if(!res.poseLandmarks){ return; }
+  var lm = res.poseLandmarks;
+  function pt(i){ return { x: 1 - lm[i].x, y: lm[i].y, v: lm[i].visibility }; }
+  var sL = pt(11), sR = pt(12), wL = pt(15), wR = pt(16), nose = pt(0);
+  var hL = pt(23), hR = pt(24);
+  if(sL.v < .4 || sR.v < .4) return;
+  var cx = (sL.x + sR.x)/2, cy = (sL.y + sR.y)/2;
+  var w = Math.max(Math.abs(sL.x - sR.x), .05);
+  /* 顯示座標下：左邊的肩膀 = 顯示 x 較小者 */
+  var leftSh = sL.x < sR.x ? sL : sR, rightSh = sL.x < sR.x ? sR : sL;
+  var tilt = (rightSh.y - leftSh.y) / w; /* 往右傾為正 */
+  var a = P.seen ? 0.45 : 1; /* 平滑 */
+  P.cx += (cx - P.cx)*a; P.cy += (cy - P.cy)*a; P.w += (w - P.w)*a;
+  P.shL = leftSh; P.shR = rightSh; P.nose = nose;
+  P.wristL = (wL.v > .35) ? smoothPt(P.wristL, wL) : null;
+  P.wristR = (wR.v > .35) ? smoothPt(P.wristR, wR) : null;
+  if(hL.v > .4 && hR.v > .4){
+    var hcx = (hL.x + hR.x)/2, hcy = (hL.y + hR.y)/2;
+    var ha = P.hipSeen ? 0.45 : 1;
+    P.hipCx += (hcx - P.hipCx)*ha; P.hipCy += (hcy - P.hipCy)*ha;
+    P.hipL = hL.x < hR.x ? hL : hR; P.hipR = hL.x < hR.x ? hR : hL;
+    P.hipSeen = true; P.hipLastSeen = performance.now();
+  }
+  P.seen = true; P.lastSeen = performance.now();
+  if(neutral){
+    var nw = Math.max(neutral.w, .08);
+    var shiftSh = (P.cx - neutral.cx) / nw;
+    if(isStand() && neutral.hipCx != null && P.hipSeen &&
+       performance.now() - P.hipLastSeen < 1200){
+      /* 站姿：以髖部與肩膀中心位移為主（重心轉移），肩膀傾斜只佔一小部分 */
+      var shiftHip = (P.hipCx - neutral.hipCx) / nw;
+      P.lean = shiftHip * 0.65 + shiftSh * 0.35 + (tilt - neutral.tilt) * 0.15;
+    } else if(isStand()){
+      P.lean = shiftSh + (tilt - neutral.tilt) * 0.2;
+    } else {
+      P.lean = shiftSh + (tilt - neutral.tilt) * 0.35;
+    }
+    P.fwd = (P.w / nw - 1) + (P.cy - neutral.cy) * 1.4;
+  } else {
+    P.lean = 0; P.fwd = 0;
+  }
+  P._tilt = tilt;
+}
+function smoothPt(old, p){
+  if(!old) return {x:p.x, y:p.y};
+  return { x: old.x + (p.x-old.x)*.55, y: old.y + (p.y-old.y)*.55 };
+}
+
+function poseLoop(){
+  if(!poseLoopOn) return;
+  requestAnimationFrame(poseLoop);
+  if(stream && poseModel && !poseBusy && video.readyState >= 2){
+    poseBusy = true;
+    poseModel.send({ image: video }).then(function(){}, function(){ poseBusy = false; });
+  }
+}
+
+function startCamera(){
+  return new Promise(function(resolve, reject){
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      reject("這個瀏覽器不支援鏡頭，請改用手指玩。"); return;
+    }
+    if(typeof Pose === "undefined"){
+      reject("姿勢感應程式載入失敗，請檢查網路，或改用手指玩。"); return;
+    }
+    if(stream && stream.active && poseModel){
+      poseLoopOn = true; poseLoop(); resolve(); return;
+    }
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } },
+      audio: false
+    }).then(function(s){
+      stream = s; video.srcObject = s;
+      return video.play();
+    }).then(function(){
+      if(!poseModel){
+        poseModel = new Pose({ locateFile: function(f){
+          return "https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/" + f;
+        }});
+        poseModel.setOptions({ modelComplexity: 0, smoothLandmarks: true,
+          minDetectionConfidence: .5, minTrackingConfidence: .5 });
+        poseModel.onResults(onPoseResults);
+      }
+      poseLoopOn = true; poseLoop();
+      resolve();
+    }).catch(function(err){
+      reject("鏡頭打不開（可能沒有允許使用鏡頭）。請允許鏡頭權限後再試，或改用手指玩。");
+    });
+  });
+}
+function stopCamera(){
+  poseLoopOn = false;
+  if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
+  video.srcObject = null;
+  P.seen = false; P.hipSeen = false;
+}
+
+/* ---------------- 舞台尺寸與座標 ---------------- */
+var W = 800, H = 600, DPR = 1;
+function resizeStage(){
+  var r = $("stage").getBoundingClientRect();
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = Math.max(r.width, 280); H = Math.max(r.height, 320);
+  canvas.width = W * DPR; canvas.height = H * DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener("resize", function(){ if(!$("stageWrap").classList.contains("hidden")) resizeStage(); });
+
+/* 影像座標(0~1) → 舞台像素（配合 object-fit:cover 裁切） */
+function mapPt(p){
+  var vw = video.videoWidth || 4, vh = video.videoHeight || 3;
+  var scale = Math.max(W/vw, H/vh);
+  var dw = vw*scale, dh = vh*scale;
+  return { x: p.x*dw - (dw-W)/2, y: p.y*dh - (dh-H)/2 };
+}
+
+/* ---------------- 遊戲狀態 ---------------- */
+var G = null; /* 目前這一局 */
+var rafId = null, lastT = 0;
+var touch = { active:false, x:.5, y:.5 };
+var keys = {};
+
+var DIFF = {
+  easy: { appleSpeed:.26, appleEvery:1500, basket:118, starR:50, starLife:4500,
+          ballEvery:1700, ballTime:2800 },
+  mid:  { appleSpeed:.36, appleEvery:1150, basket:102, starR:42, starLife:3600,
+          ballEvery:1300, ballTime:2200 },
+  hard: { appleSpeed:.48, appleEvery:900,  basket:88,  starR:34, starLife:2900,
+          ballEvery:1000, ballTime:1750 }
+};
+var AMP_LEAN = { small:.16, mid:.27, large:.40 };      /* 躲球：傾到邊緣需要的傾斜量（維持原設定） */
+/* 接蘋果籃子專用：需要的位移量比以前大，籃子才不會太敏感；
+   「傾斜幅度」小／中／大真的改變籃子移到邊緣需要的身體位移 */
+var APPLE_AMP_LEAN = { small:.23, mid:.34, large:.46 };
+/* 摘星星：星星離肩膀中心的目標距離，以肩寬為單位。站姿比坐姿更遠，
+   「伸取距離」與難度都會放大分散範圍，迫使伸手加軀幹側彎／重心轉移 */
+var STAR_REACH = {
+  sit:   { small:1.60, mid:1.82, large:2.05 },
+  stand: { small:1.78, mid:2.00, large:2.20 }
+};
+var STAR_DIFF_MULT = { easy:.94, mid:1, hard:1.05 };
+/* 星星與玩家目前手腕的最小距離（肩寬倍數），避免星星生在手邊 */
+var STAR_MIN_HAND = {
+  sit:   { small:1.15, mid:1.35, large:1.55 },
+  stand: { small:1.30, mid:1.50, large:1.70 }
+};
+/* 摘星星需要的身體位移量：手碰到星星時，身體也要往星星方向
+   位移至少這麼多（以肩寬為單位）才算摘到，只伸手不算 */
+var STAR_LEAN_NEED = {
+  sit:   { small:.05, mid:.07, large:.09 },
+  stand: { small:.06, mid:.08, large:.10 }
+};
+/* 前傾星需要的前傾量（只能靠前傾觸發，伸手碰不到） */
+var STAR_FWD_NEED = {
+  sit:   { small:.14, mid:.17, large:.20 },
+  stand: { small:.15, mid:.18, large:.21 }
+};
+
+function newGame(){
+  return {
+    phase: "calib", /* calib | count | play | pause | done */
+    tLeft: settings.time, score: 0, hearts: 3,
+    items: [], spawnT: 0, star: null, starWait: 0, starCount: 0,
+    lastStarSide: 0, lastStarPos: null, starBandIdx: 0,
+    caught: 0, missed: 0, dodged: 0, hit: 0, streak: 0, bestStreak: 0,
+    playerX: .5, basketLean: 0, starHintT: 0, flash: 0, flashColor: "255,255,255", popups: [], countT: 0
+  };
+}
+
+function startFlow(m){
+  mode = m;
+  $("setupErr").classList.add("hidden");
+  show("stageWrap");
+  resizeStage();
+  G = newGame();
+  neutral = null; P.seen = false; P.hipSeen = false;
+  $("stageNote").textContent = "鏡頭影像只在這台裝置上即時處理，不會上傳、也不會儲存。" +
+    (isStand()
+      ? "站穩、扶好扶手或椅背，頭暈或站不穩就立即停止並坐下休息。"
+      : "坐穩、慢慢來，不舒服就停下來休息。");
+  updateHud();
+  if(mode === "touch"){
+    stopCamera();
+    video.style.display = "none";
+    showOverlay(
+      "<h2>" + GAMES[settings.game].title + "</h2>" +
+      "<p>" + (settings.game === "star"
+        ? "用手指在畫面上滑動，碰到星星得分。"
+        : "用手指在畫面上左右滑動來移動。") + "</p>" +
+      "<button class='btn btn-primary' id='ovStart'>開始</button>" +
+      "<button class='btn btn-ghost' id='ovBack'>回設定</button>"
+    );
+    $("ovStart").addEventListener("click", beginCountdown);
+    $("ovBack").addEventListener("click", backToSetup);
+    startLoop();
+  } else {
+    video.style.display = "";
+    showOverlay("<h2>正在開啟鏡頭…</h2><p>如果瀏覽器跳出詢問，請按「允許」使用鏡頭。</p>");
+    startLoop();
+    startCamera().then(function(){
+      if(!G || G.phase !== "calib") return;
+      showOverlay(isStand()
+        ? "<h2>先校正一下（站姿）</h2>" +
+          "<p>請站穩對著鏡頭，<b>雙腳與肩同寬</b>，旁邊要有扶手或椅背、有人陪同。<br>" +
+          "鏡頭距離拉遠一點，讓<b>上半身和髖部</b>都出現在畫面裡，身體放鬆站直。<br>準備好之後，按下面的按鈕。</p>" +
+          "<button class='btn btn-primary' id='ovCalib'>我站好了，開始</button>" +
+          "<button class='btn btn-ghost' id='ovTouch'>改用手指玩</button>"
+        : "<h2>先校正一下</h2>" +
+          "<p>請坐正對著鏡頭，讓<b>頭和肩膀</b>都出現在畫面裡，身體放鬆坐直。<br>準備好之後，按下面的按鈕。</p>" +
+          "<button class='btn btn-primary' id='ovCalib'>我坐好了，開始</button>" +
+          "<button class='btn btn-ghost' id='ovTouch'>改用手指玩</button>"
+      );
+      $("ovCalib").addEventListener("click", doCalibrate);
+      $("ovTouch").addEventListener("click", function(){ startFlow("touch"); });
+    }).catch(function(msg){
+      showOverlay(
+        "<h2>鏡頭打不開</h2><p>" + msg + "</p>" +
+        "<button class='btn btn-primary' id='ovTouch2'>用手指玩</button>" +
+        "<button class='btn btn-ghost' id='ovBack2'>回設定</button>"
+      );
+      $("ovTouch2").addEventListener("click", function(){ startFlow("touch"); });
+      $("ovBack2").addEventListener("click", backToSetup);
+    });
+  }
+}
+
+function backToSetup(){
+  cancelLoop(); stopCamera(); G = null;
+  show("screen-setup");
+}
+
+function doCalibrate(){
+  var readyBtn = isStand() ? "我站好了，開始" : "我坐好了，開始";
+  if(!P.seen || performance.now() - P.lastSeen > 1500){
+    showOverlay(
+      "<h2>還沒看到你</h2>" +
+      "<p>請確認" + (isStand() ? "上半身和髖部" : "頭和肩膀") +
+      "都在畫面裡、光線夠亮，然後再按一次。</p>" +
+      "<button class='btn btn-primary' id='ovCalib2'>" + readyBtn + "</button>" +
+      "<button class='btn btn-ghost' id='ovTouch3'>改用手指玩</button>"
+    );
+    $("ovCalib2").addEventListener("click", doCalibrate);
+    $("ovTouch3").addEventListener("click", function(){ startFlow("touch"); });
+    return;
+  }
+  if(isStand() && (!P.hipSeen || performance.now() - P.hipLastSeen > 1500)){
+    showOverlay(
+      "<h2>還沒拍到髖部</h2>" +
+      "<p>站姿需要拍到髖部才能感應重心轉移。請把鏡頭拉遠一點，或往後退一小步（旁邊扶手或椅背要扶得到），讓上半身和髖部都進到畫面裡，再按一次。</p>" +
+      "<button class='btn btn-primary' id='ovCalib2'>" + readyBtn + "</button>" +
+      "<button class='btn btn-ghost' id='ovTouch3'>改用手指玩</button>"
+    );
+    $("ovCalib2").addEventListener("click", doCalibrate);
+    $("ovTouch3").addEventListener("click", function(){ startFlow("touch"); });
+    return;
+  }
+  neutral = { cx: P.cx, cy: P.cy, w: P.w, tilt: P._tilt || 0,
+              hipCx: (isStand() && P.hipSeen) ? P.hipCx : null };
+  beginCountdown();
+}
+
+function beginCountdown(){
+  G.phase = "count"; G.countT = 3.2;
+  showOverlay("<div id='countNum'>3</div><p>" +
+    (mode === "camera" ? (isStand() ? "站穩、扶好，準備開始" : "坐穩，準備開始") : "準備開始") + "</p>");
+  beep(660,.15);
+}
+
+function showOverlay(html){
+  var o = $("overlay");
+  o.innerHTML = html;
+  o.classList.remove("hidden");
+}
+function hideOverlay(){ $("overlay").classList.add("hidden"); }
+
+/* ---------------- 主迴圈 ---------------- */
+function startLoop(){
+  cancelLoop();
+  lastT = performance.now();
+  rafId = requestAnimationFrame(frame);
+}
+function cancelLoop(){ if(rafId) cancelAnimationFrame(rafId); rafId = null; }
+
+function frame(now){
+  rafId = requestAnimationFrame(frame);
+  var dt = Math.min((now - lastT)/1000, .05);
+  lastT = now;
+  if(!G) return;
+  update(dt);
+  draw();
+}
+
+function controlX(){
+  /* 回傳目標位置 0~1（籃子 / 人物） */
+  if(mode === "touch"){
+    if(keys.left) return Math.max(0, G.playerX - .02);
+    if(keys.right) return Math.min(1, G.playerX + .02);
+    return touch.x;
+  }
+  if(!P.seen || performance.now() - P.lastSeen > 1200) return G.playerX;
+  if(settings.game === "apple"){
+    /* 籃子用濾波後的位移（見 update），增益降低，並加死區與
+       非線性曲線：小晃動幾乎不動籃子，真的位移才穩定跟隨 */
+    var av = G.basketLean / (APPLE_AMP_LEAN[settings.amp] * (isStand() ? 1.2 : 1));
+    av = Math.max(-1, Math.min(1, av));
+    var dead = .07, mag = Math.abs(av);
+    mag = mag <= dead ? 0 : Math.pow((mag - dead) / (1 - dead), 1.3);
+    return .5 + (av < 0 ? -mag : mag) * .44;
+  }
+  var v = P.lean / (AMP_LEAN[settings.amp] * (isStand() ? 1.35 : 1));
+  v = Math.max(-1, Math.min(1, v));
+  return .5 + v * .44;
+}
+
+function update(dt){
+  if(G.phase === "count"){
+    G.countT -= dt;
+    var n = Math.ceil(G.countT - .2);
+    var el = $("countNum");
+    if(el && n >= 1 && el.textContent != n){ el.textContent = n; beep(660,.15); }
+    if(G.countT <= .2){
+      G.phase = "play"; hideOverlay(); beep(990,.25);
+      $("btnPause").classList.remove("hidden");
+    }
+    return;
+  }
+  if(G.phase !== "play") return;
+
+  G.tLeft -= dt;
+  if(G.tLeft <= 0){ G.tLeft = 0; endGame(); return; }
+
+  /* 接蘋果：先對身體位移做低通濾波，濾掉姿勢偵測的抖動 */
+  if(settings.game === "apple" && mode === "camera" &&
+     P.seen && performance.now() - P.lastSeen < 1200){
+    G.basketLean += (P.lean - G.basketLean) * (1 - Math.exp(-dt / .22));
+  }
+  /* 玩家位置平滑移動 */
+  var tx = controlX();
+  if(settings.game === "apple"){
+    /* 籃子緩慢穩定跟隨，並限制最大移動速度，不會瞬間亂跑 */
+    var rate = mode === "camera" ? 3.0 : 7;
+    var maxStep = (mode === "camera" ? .50 : 1.1) * dt; /* 每秒最多移動的畫面寬度比例 */
+    var step = (tx - G.playerX) * (1 - Math.exp(-rate * dt));
+    step = Math.max(-maxStep, Math.min(maxStep, step));
+    G.playerX += step;
+  } else {
+    G.playerX += (tx - G.playerX) * Math.min(1, dt*10);
+  }
+
+  var d = DIFF[settings.diff];
+  if(settings.game === "apple") updateApple(dt, d);
+  else if(settings.game === "star") updateStar(dt, d);
+  else updateDodge(dt, d);
+
+  G.popups = G.popups.filter(function(p){ p.t -= dt; p.y -= dt*46; return p.t > 0; });
+  if(G.flash > 0) G.flash -= dt*2.2;
+  updateHud();
+}
+
+function popup(x, y, text, color){
+  G.popups.push({ x:x, y:y, text:text, color:color || "#fff", t:1 });
+}
+function addScore(n, x, y){
+  G.score += n;
+  popup(x, y, "+" + n, n >= 30 ? "#ffd34d" : "#ffffff");
+}
+
+/* ---- 接蘋果 ---- */
+function updateApple(dt, d){
+  G.spawnT -= dt*1000;
+  if(G.spawnT <= 0){
+    G.spawnT = d.appleEvery * (0.8 + Math.random()*0.45);
+    G.items.push({
+      x: .08 + Math.random()*.84, y: -0.05,
+      vy: d.appleSpeed * (0.9 + Math.random()*0.25),
+      gold: Math.random() < .12, r: 26
+    });
+  }
+  var basketY = H - 64, bw = d.basket;
+  G.items = G.items.filter(function(a){
+    a.y += a.vy * dt;
+    var ax = a.x * W, ay = a.y * H;
+    if(ay > basketY - 18 && ay < basketY + 30 && Math.abs(ax - G.playerX*W) < bw/2 + 8){
+      G.caught++; G.streak++; G.bestStreak = Math.max(G.bestStreak, G.streak);
+      addScore(a.gold ? 30 : 10, ax, basketY - 40);
+      if(a.gold) sndGold(); else sndGood();
+      return false;
+    }
+    if(ay > H + 30){
+      G.missed++; G.streak = 0; sndMiss();
+      return false;
+    }
+    return true;
+  });
+}
+
+/* ---- 摘星星 ---- */
+/* 玩家身體在舞台上的位置（像素）：肩膀中心、肩寬、肩膀與手腕位置 */
+function starGeom(){
+  if(mode === "camera" && P.seen && P.shL && P.shR){
+    var l = mapPt(P.shL), r = mapPt(P.shR);
+    var sw = Math.hypot(r.x - l.x, r.y - l.y);
+    var wrists = [];
+    if(P.wristL) wrists.push(mapPt(P.wristL));
+    if(P.wristR) wrists.push(mapPt(P.wristR));
+    return {
+      cx: (l.x + r.x)/2, cy: (l.y + r.y)/2,
+      /* 肩寬設上限：人站得很近時星星也不會被推到畫面外 */
+      sw: Math.min(Math.max(sw, 40), Math.max(W, H) * .42),
+      shoulders: [l, r], wrists: wrists,
+      nose: P.nose ? mapPt(P.nose) : null
+    };
+  }
+  var sw2 = Math.min(W, H) * .36;
+  var g = {
+    cx: W * .5, cy: H * .42, sw: sw2,
+    shoulders: [{ x: W*.5 - sw2/2, y: H*.42 }, { x: W*.5 + sw2/2, y: H*.42 }],
+    wrists: [], nose: null
+  };
+  if(mode === "touch" && touch.seen) g.wrists.push({ x: touch.x*W, y: touch.y*H });
+  return g;
+}
+
+function spawnStar(d){
+  G.starCount++;
+  var fwdStar = (G.starCount % 4 === 0); /* 每 4 顆是前傾星 */
+  var g = starGeom();
+  var marginX = d.starR + 16;
+  var topY = Math.max(d.starR + 26, 78); /* 避開上方 HUD */
+  var botY = H - d.starR - 16;
+  var px, py;
+  if(fwdStar){
+    /* 前傾星放在頭頂上方，只靠前傾觸發（見 updateStar） */
+    px = Math.max(marginX, Math.min(W - marginX, g.cx));
+    py = Math.max(topY, Math.min(botY, g.cy - g.sw * .95));
+  } else {
+    var posture = isStand() ? "stand" : "sit";
+    /* 伸取距離與難度真的放大分散範圍；手指模式沒有身體位移，距離縮小保持可玩 */
+    var reachScale = mode === "touch" ? .72 : 1;
+    var targetR = g.sw * STAR_REACH[posture][settings.amp] *
+                  STAR_DIFF_MULT[settings.diff] * reachScale;
+    var minHand = Math.max(d.starR + 70,
+      g.sw * STAR_MIN_HAND[posture][settings.amp] * (mode === "touch" ? .6 : 1));
+    /* 盡量左右交替，迫使重心來回轉移 */
+    var desiredSide = G.lastStarSide ? -G.lastStarSide : (Math.random() < .5 ? -1 : 1);
+    /* 高／中／低位置輪替，避免星星老是出現在同一個高度 */
+    var bandSeq = ["high", "low", "mid", "low", "high", "mid"];
+    var desiredBand = bandSeq[G.starBandIdx % bandSeq.length];
+    G.starBandIdx++;
+    var candidates = [];
+    var zones = [-62, -42, -18, 8, 30]; /* 右側方向角：高→低（度） */
+    for(var i = 0; i < 130; i++){
+      var side = Math.random() < .85 ? desiredSide : -desiredSide;
+      var deg = zones[Math.floor(Math.random() * zones.length)] + (Math.random()*18 - 9);
+      var ang = (side > 0 ? deg : 180 - deg) * Math.PI / 180;
+      var rad = targetR * (0.96 + Math.random() * 0.14);
+      candidates.push({ x: g.cx + Math.cos(ang)*rad, y: g.cy + Math.sin(ang)*rad });
+    }
+    /* 兩側邊緣候選點：星星要跑到畫面外側，而不是停在身體附近 */
+    [-1, 1].forEach(function(sd){
+      [marginX, marginX + W*.05, W*.15].forEach(function(off){
+        var ex = sd < 0 ? off : W - off;
+        for(var k = 0; k <= 12; k++){
+          candidates.push({ x: ex, y: topY + (botY - topY) * k / 12 });
+        }
+      });
+    });
+    /* 上下邊緣候選點：高處與低處也要夠分散 */
+    for(var gx = 0; gx <= 12; gx++){
+      candidates.push({ x: marginX + (W - 2*marginX) * gx / 12, y: topY });
+      candidates.push({ x: marginX + (W - 2*marginX) * gx / 12,
+                        y: Math.min(botY, H * .85) });
+    }
+    /* 網格候選點：窄畫面（直式手機）極座標候選多半出界時，靠它找角落 */
+    for(var nx = 0; nx <= 10; nx++){
+      for(var ny = 0; ny <= 8; ny++){
+        candidates.push({
+          x: marginX + (W - 2*marginX) * nx / 10,
+          y: topY + (botY - topY) * ny / 8
+        });
+      }
+    }
+    /* 第一遍：算每個候選點的距離，並找出每個高度帶實際可達的最大距離。
+       畫面窄（直式手機）或人站得近時，硬性門檻會依可達範圍放寬，
+       星星仍選該高度帶裡離身體與雙手最遠的位置，不會縮回手邊；
+       畫面夠大時門檻不變，星星維持在兩側邊緣。 */
+    var metrics = [], bandMax = {};
+    candidates.forEach(function(c){
+      if(c.x < marginX || c.x > W - marginX || c.y < topY || c.y > botY) return;
+      if(c.y > Math.min(g.cy + g.sw * 1.55, H * .85)) return; /* 不要低到要彎腰撿 */
+      var dCenter = Math.hypot(c.x - g.cx, c.y - g.cy);
+      var dHand = 1e9;
+      g.wrists.forEach(function(w){
+        dHand = Math.min(dHand, Math.hypot(c.x - w.x, c.y - w.y));
+      });
+      var dSh = 1e9;
+      g.shoulders.forEach(function(sh){
+        dSh = Math.min(dSh, Math.hypot(c.x - sh.x, c.y - sh.y));
+      });
+      var dNose = g.nose ? Math.hypot(c.x - g.nose.x, c.y - g.nose.y) : 1e9;
+      var cSide = Math.abs(c.x - g.cx) < g.sw * .25 ? 0 : (c.x > g.cx ? 1 : -1);
+      var dLast = G.lastStarPos
+        ? Math.hypot(c.x - G.lastStarPos.x, c.y - G.lastStarPos.y) : g.sw;
+      var dySw = (c.y - g.cy) / g.sw;
+      var band = dySw < -.30 ? "high" : (dySw > .55 ? "low" : "mid");
+      metrics.push({ c:c, dCenter:dCenter, dHand:dHand, dSh:dSh, dNose:dNose,
+                     cSide:cSide, dLast:dLast, band:band });
+      if(cSide === desiredSide && dCenter <= targetR * 1.22){
+        var bm = bandMax[band] || (bandMax[band] = { center:0, hand:0, sh:0, nose:0 });
+        bm.center = Math.max(bm.center, dCenter);
+        bm.hand = Math.max(bm.hand, Math.min(dHand, 1e8));
+        bm.sh = Math.max(bm.sh, dSh);
+        bm.nose = Math.max(bm.nose, Math.min(dNose, 1e8));
+      }
+    });
+    var best = null, bestScore = -1e9, fallback = null, fallbackScore = -1e9;
+    metrics.forEach(function(m){
+      var c = m.c, dCenter = m.dCenter, dHand = m.dHand, dSh = m.dSh,
+          dNose = m.dNose, cSide = m.cSide, dLast = m.dLast, band = m.band;
+      var bm2 = bandMax[band];
+      /* 離左右邊緣越近越好（星星跑到外面） */
+      var edgeProx = 1 - Math.min(c.x - marginX, W - marginX - c.x) / (W * .5);
+      /* 後備選擇：萬一沒有候選點通過硬性條件，選離雙手與身體最遠、
+         最靠邊緣的點，絕不退回身體附近 */
+      var fbScore = Math.min(dHand, minHand*1.8) * 1.2 + dCenter +
+        edgeProx * g.sw * .8 + (cSide === desiredSide ? g.sw * 1.2 : (cSide === 0 ? 0 : -g.sw)) +
+        (band === desiredBand ? g.sw * 1.0 : 0) + Math.random() * g.sw * .25;
+      if(dHand > d.starR + 50 && fbScore > fallbackScore){
+        fallbackScore = fbScore; fallback = c;
+      }
+      /* 低處星星要彎身才摘得到，與手腕的距離要求可稍放寬，但仍須離手夠遠 */
+      var needHand = band === "low"
+        ? Math.max(d.starR + 60, minHand * .85) : minHand;
+      /* 硬性條件：離雙手夠遠、離肩膀與頭夠遠、離身體中心夠遠
+         （不用位移就碰不到），但不超過伸手加位移搆得到的範圍；
+         畫面受限時門檻依該高度帶可達最大值放寬（見上方說明） */
+      var needCenter = targetR * .80, needSh = g.sw * .85, needNose = g.sw * .90;
+      if(bm2){
+        needCenter = Math.min(needCenter, bm2.center * .94);
+        needHand = Math.min(needHand, bm2.hand * .94);
+        needSh = Math.min(needSh, bm2.sh * .94);
+        needNose = Math.min(needNose, bm2.nose * .94);
+      }
+      if(dHand < needHand * .95 || dSh < needSh || dNose < needNose) return;
+      if(dCenter < needCenter || dCenter > targetR * 1.22) return;
+      var score = -Math.abs(dCenter - targetR) / targetR * 2
+        + Math.min(dHand, minHand * 1.6) / minHand * .5
+        + edgeProx * 1.2
+        + (cSide === desiredSide ? 1.4 : (cSide === 0 ? 0 : -1.0))
+        + (band === desiredBand ? 1.6 : 0)
+        + Math.min(dLast, g.sw) / g.sw * .35
+        + Math.random() * .35;
+      if(score > bestScore){ bestScore = score; best = c; }
+    });
+    var pick = best || fallback ||
+      { x: desiredSide < 0 ? marginX : W - marginX, y: topY };
+    px = pick.x; py = pick.y;
+    if(Math.abs(px - g.cx) >= g.sw * .25) G.lastStarSide = px > g.cx ? 1 : -1;
+    else G.lastStarSide = desiredSide;
+  }
+  G.lastStarPos = { x: px, y: py };
+  G.star = { x: px/W, y: py/H, r: d.starR, life: d.starLife,
+             maxLife: d.starLife, fwd: fwdStar, born: performance.now(),
+             side: fwdStar ? 0 : (px >= g.cx ? 1 : -1) };
+}
+function handPoints(){
+  var pts = [];
+  if(mode === "touch"){
+    if(touch.active) pts.push({ x: touch.x*W, y: touch.y*H });
+  } else {
+    if(P.wristL) pts.push(mapPt(P.wristL));
+    if(P.wristR) pts.push(mapPt(P.wristR));
+  }
+  return pts;
+}
+function updateStar(dt, d){
+  if(!G.star){
+    G.starWait -= dt;
+    if(G.starWait <= 0) spawnStar(d);
+    return;
+  }
+  var s = G.star;
+  s.life -= dt*1000;
+  if(G.starHintT > 0) G.starHintT -= dt;
+  var sx = s.x*W, sy = s.y*H;
+  var got = false;
+  if(s.fwd && mode === "camera"){
+    /* 前傾星只能靠身體前傾觸發，伸手碰不到；伸取距離越大要傾越多 */
+    var need = STAR_FWD_NEED[isStand() ? "stand" : "sit"][settings.amp];
+    if(P.seen && P.fwd > need) got = true;
+  } else {
+    var pts = handPoints();
+    var touched = false;
+    for(var i=0;i<pts.length;i++){
+      var dx = pts[i].x - sx, dy = pts[i].y - sy;
+      if(dx*dx + dy*dy < Math.pow(s.r + 10, 2)){ touched = true; break; }
+    }
+    if(touched && mode === "camera"){
+      /* 只伸手碰到不算：身體也要往星星方向位移，迫使軀幹側彎／重心轉移 */
+      var leanNeed = STAR_LEAN_NEED[isStand() ? "stand" : "sit"][settings.amp];
+      if(P.seen && P.lean * s.side >= leanNeed){
+        got = true;
+      } else if(G.starHintT <= 0){
+        G.starHintT = 1.2;
+        popup(sx, sy - s.r - 14,
+          s.side < 0 ? "身體再往左移一點！" : "身體再往右移一點！", "#ffe89a");
+      }
+    } else if(touched){
+      got = true;
+    }
+  }
+  if(got){
+    G.caught++; G.streak++; G.bestStreak = Math.max(G.bestStreak, G.streak);
+    addScore(s.fwd ? 20 : 10, sx, sy - s.r - 6);
+    if(s.fwd) sndGold(); else sndGood();
+    G.flash = .5; G.flashColor = "255,211,77";
+    G.star = null; G.starWait = .45;
+  } else if(s.life <= 0){
+    G.missed++; G.streak = 0; sndMiss();
+    popup(sx, sy, "換一顆", "#cfe8e2");
+    G.star = null; G.starWait = .45;
+  }
+}
+
+/* ---- 躲球 ---- */
+function updateDodge(dt, d){
+  G.spawnT -= dt*1000;
+  if(G.spawnT <= 0){
+    G.spawnT = d.ballEvery * (0.85 + Math.random()*0.4);
+    var aim = Math.random() < .55;
+    var tx = aim
+      ? Math.max(.07, Math.min(.93, G.playerX + (Math.random()-.5)*.22))
+      : .08 + Math.random()*.84;
+    G.items.push({
+      x0: .2 + Math.random()*.6, y0: .10 + Math.random()*.12,
+      tx: tx, p: 0, dur: d.ballTime/1000 * (0.9 + Math.random()*0.25),
+      hue: [210, 16, 150, 265][Math.floor(Math.random()*4)]
+    });
+  }
+  G.items = G.items.filter(function(b){
+    b.p += dt / b.dur;
+    if(b.p >= 1){
+      if(Math.abs(b.tx - G.playerX) < .105){
+        G.hit++; G.hearts--; G.streak = 0;
+        G.flash = .8; G.flashColor = "231,76,60";
+        popup(G.playerX*W, H-170, "碰到了！", "#ffb3a7");
+        sndBad(); updateHud();
+        if(G.hearts <= 0){ endGame(); }
+      } else {
+        G.dodged++; G.streak++; G.bestStreak = Math.max(G.bestStreak, G.streak);
+        addScore(10, b.tx*W, H-150);
+        sndGood();
+      }
+      return false;
+    }
+    return true;
+  });
+}
+
+/* ---------------- 繪圖 ---------------- */
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  if(mode === "touch"){
+    var grad = ctx.createLinearGradient(0,0,0,H);
+    if(settings.game === "star"){ grad.addColorStop(0,"#22355e"); grad.addColorStop(1,"#3c5a8f"); }
+    else if(settings.game === "dodge"){ grad.addColorStop(0,"#f6d9b8"); grad.addColorStop(1,"#fdeedd"); }
+    else { grad.addColorStop(0,"#bfe6f2"); grad.addColorStop(1,"#e8f7ee"); }
+    ctx.fillStyle = grad; ctx.fillRect(0,0,W,H);
+  } else {
+    ctx.fillStyle = "rgba(10,40,35,0.25)"; ctx.fillRect(0,0,W,H);
+  }
+  if(!G) return;
+
+  if(mode === "camera" && P.seen && performance.now() - P.lastSeen < 1200) drawSkeleton();
+
+  if(settings.game === "apple") drawAppleGame();
+  else if(settings.game === "star") drawStarGame();
+  else drawDodgeGame();
+
+  /* 得分跳字 */
+  ctx.textAlign = "center"; ctx.font = "900 34px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  G.popups.forEach(function(p){
+    ctx.globalAlpha = Math.min(1, p.t*1.6);
+    ctx.fillStyle = p.color;
+    ctx.strokeStyle = "rgba(0,0,0,.45)"; ctx.lineWidth = 5;
+    ctx.strokeText(p.text, p.x, p.y);
+    ctx.fillText(p.text, p.x, p.y);
+  });
+  ctx.globalAlpha = 1;
+
+  if(G.flash > 0){
+    ctx.fillStyle = "rgba(" + G.flashColor + "," + (G.flash*.35) + ")";
+    ctx.fillRect(0,0,W,H);
+  }
+
+  /* 鏡頭遺失提示 */
+  var hint = $("poseHint");
+  if(mode === "camera" && G.phase === "play" &&
+     (!P.seen || performance.now() - P.lastSeen > 1500)){
+    hint.textContent = isStand() ? "看不到你了，請站回畫面裡（扶好扶手）" : "看不到你了，請坐回畫面裡";
+    hint.classList.remove("hidden");
+  } else if(mode === "camera" && G.phase === "calib" && P.seen){
+    hint.textContent = isStand()
+      ? (P.hipSeen && performance.now() - P.hipLastSeen < 1500
+          ? "有看到你了，站直後按開始" : "有看到你了，鏡頭再拉遠一點拍到髖部")
+      : "有看到你了，坐直後按開始";
+    hint.classList.remove("hidden");
+  } else {
+    hint.classList.add("hidden");
+  }
+}
+
+function drawSkeleton(){
+  var l = mapPt(P.shL), r = mapPt(P.shR);
+  ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 5; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(l.x,l.y); ctx.lineTo(r.x,r.y); ctx.stroke();
+  [l,r].forEach(function(p){
+    ctx.fillStyle = "#ffd34d";
+    ctx.beginPath(); ctx.arc(p.x,p.y,9,0,Math.PI*2); ctx.fill();
+  });
+  if(isStand() && P.hipSeen && P.hipL && P.hipR &&
+     performance.now() - P.hipLastSeen < 1200){
+    var hl = mapPt(P.hipL), hr = mapPt(P.hipR);
+    ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(l.x,l.y); ctx.lineTo(hl.x,hl.y);
+    ctx.moveTo(r.x,r.y); ctx.lineTo(hr.x,hr.y);
+    ctx.moveTo(hl.x,hl.y); ctx.lineTo(hr.x,hr.y);
+    ctx.stroke();
+    [hl,hr].forEach(function(p){
+      ctx.fillStyle = "#2bb39b";
+      ctx.beginPath(); ctx.arc(p.x,p.y,9,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.stroke();
+    });
+  }
+  [P.wristL, P.wristR].forEach(function(w){
+    if(!w) return;
+    var p = mapPt(w);
+    ctx.fillStyle = "rgba(255,211,77,.35)";
+    ctx.beginPath(); ctx.arc(p.x,p.y,30,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#ffd34d";
+    ctx.beginPath(); ctx.arc(p.x,p.y,11,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.stroke();
+  });
+}
+
+function drawApple(x, y, r, gold){
+  ctx.fillStyle = gold ? "#e9a13b" : "#d93b2b";
+  ctx.beginPath();
+  ctx.arc(x - r*.38, y, r*.72, 0, Math.PI*2);
+  ctx.arc(x + r*.38, y, r*.72, 0, Math.PI*2);
+  ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y + r*.28, r*.78, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#6b4423"; ctx.lineWidth = 4; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x, y - r*.55); ctx.quadraticCurveTo(x+3, y-r*.95, x+r*.3, y-r*1.05); ctx.stroke();
+  ctx.fillStyle = "#3d9970";
+  ctx.beginPath(); ctx.ellipse(x + r*.5, y - r*.85, r*.42, r*.2, -.5, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.5)";
+  ctx.beginPath(); ctx.ellipse(x - r*.42, y - r*.3, r*.2, r*.34, .4, 0, Math.PI*2); ctx.fill();
+}
+
+function drawAppleGame(){
+  var d = DIFF[settings.diff];
+  G.items.forEach(function(a){ drawApple(a.x*W, a.y*H, a.r, a.gold); });
+  /* 籃子 */
+  var bx = G.playerX*W, by = H - 64, bw = d.basket;
+  ctx.fillStyle = "rgba(0,0,0,.18)";
+  ctx.beginPath(); ctx.ellipse(bx, by + 46, bw*.42, 9, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#b07a3f";
+  ctx.beginPath();
+  ctx.moveTo(bx - bw/2, by); ctx.lineTo(bx + bw/2, by);
+  ctx.lineTo(bx + bw/2 - 14, by + 44); ctx.lineTo(bx - bw/2 + 14, by + 44);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "#8a5a28"; ctx.lineWidth = 4;
+  [14, 28].forEach(function(off){
+    ctx.beginPath();
+    ctx.moveTo(bx - bw/2 + off*.32, by + off);
+    ctx.lineTo(bx + bw/2 - off*.32, by + off);
+    ctx.stroke();
+  });
+  ctx.fillStyle = "#8a5a28";
+  ctx.fillRect(bx - bw/2 - 4, by - 8, bw + 8, 12);
+  /* 傾斜方向提示箭頭 */
+  if(G.phase === "play"){
+    ctx.fillStyle = "rgba(255,255,255,.75)";
+    ctx.font = "900 30px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("◀", 34, H - 30);
+    ctx.fillText("▶", W - 34, H - 30);
+  }
+}
+
+function starPath(x, y, r){
+  ctx.beginPath();
+  for(var i=0;i<10;i++){
+    var ang = -Math.PI/2 + i*Math.PI/5;
+    var rad = (i % 2 === 0) ? r : r*.48;
+    var px = x + Math.cos(ang)*rad, py = y + Math.sin(ang)*rad;
+    if(i === 0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  }
+  ctx.closePath();
+}
+
+function drawStarGame(){
+  var s = G.star;
+  if(s){
+    var sx = s.x*W, sy = s.y*H;
+    var pulse = 1 + Math.sin(performance.now()/220)*.07;
+    if(s.fwd){
+      ctx.strokeStyle = "#ffd34d"; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(sx, sy, s.r*1.55*pulse, 0, Math.PI*2); ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.textAlign = "center";
+      ctx.font = "900 26px 'PingFang TC','Microsoft JhengHei',sans-serif";
+      ctx.strokeStyle = "rgba(0,0,0,.5)"; ctx.lineWidth = 5;
+      var label = mode === "camera" ? "身體前傾！" : "碰這顆星星！";
+      ctx.strokeText(label, sx, sy + s.r*1.55 + 36);
+      ctx.fillText(label, sx, sy + s.r*1.55 + 36);
+    }
+    if(!s.fwd && mode === "camera"){
+      /* 圈圈：身體位移夠了變綠色；箭頭指示身體要移動的方向 */
+      var leanNeed2 = STAR_LEAN_NEED[isStand() ? "stand" : "sit"][settings.amp];
+      var leanOk = P.seen && P.lean * s.side >= leanNeed2;
+      ctx.strokeStyle = leanOk ? "#7be495" : "rgba(255,255,255,.55)";
+      ctx.lineWidth = leanOk ? 7 : 4;
+      ctx.beginPath(); ctx.arc(sx, sy, s.r*1.48*pulse, 0, Math.PI*2); ctx.stroke();
+      var arrowX = sx - s.side * (s.r*1.48 + 34);
+      if(arrowX > 30 && arrowX < W - 30){
+        ctx.fillStyle = leanOk ? "#7be495" : "#ffffff";
+        ctx.textAlign = "center";
+        ctx.font = "900 34px sans-serif";
+        ctx.strokeStyle = "rgba(0,0,0,.5)"; ctx.lineWidth = 5;
+        var arrow = s.side < 0 ? "◀◀" : "▶▶";
+        ctx.strokeText(arrow, arrowX, sy + 12);
+        ctx.fillText(arrow, arrowX, sy + 12);
+      }
+    }
+    /* 剩餘時間圈 */
+    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(sx, sy, s.r*1.28, -Math.PI/2, -Math.PI/2 + Math.PI*2*(s.life/s.maxLife));
+    ctx.stroke();
+    ctx.fillStyle = s.fwd ? "#ffb703" : "#ffd34d";
+    starPath(sx, sy, s.r*pulse); ctx.fill();
+    ctx.strokeStyle = "#c47f12"; ctx.lineWidth = 3; ctx.stroke();
+  }
+  if(mode === "touch" && touch.seen){
+    ctx.fillStyle = "rgba(255,211,77,.4)";
+    ctx.beginPath(); ctx.arc(touch.x*W, touch.y*H, 34, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#ffd34d";
+    ctx.beginPath(); ctx.arc(touch.x*W, touch.y*H, 13, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.stroke();
+  }
+}
+
+function drawDodgeGame(){
+  /* 地面與危險區 */
+  var groundY = H - 56;
+  ctx.fillStyle = mode === "touch" ? "rgba(176,122,63,.35)" : "rgba(0,0,0,.30)";
+  ctx.fillRect(0, groundY, W, H - groundY);
+  /* 球 */
+  G.items.forEach(function(b){
+    var e = b.p*b.p*(3-2*b.p); /* smoothstep */
+    var x = (b.x0 + (b.tx - b.x0)*e) * W;
+    var y = (b.y0 + ((groundY-46)/H - b.y0)*e) * H;
+    var r = 13 + e*36;
+    ctx.fillStyle = "hsl(" + b.hue + ",65%,52%)";
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = Math.max(2, r*.1);
+    ctx.beginPath(); ctx.moveTo(x-r,y); ctx.lineTo(x+r,y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x,y-r); ctx.lineTo(x,y+r); ctx.stroke();
+    /* 落點影子 */
+    ctx.fillStyle = "rgba(0,0,0," + (.08 + e*.22) + ")";
+    ctx.beginPath(); ctx.ellipse(b.tx*W, groundY + 16, 16 + e*30, 6 + e*7, 0, 0, Math.PI*2); ctx.fill();
+  });
+  /* 人物 */
+  var px = G.playerX*W, py = groundY;
+  ctx.fillStyle = "rgba(0,0,0,.2)";
+  ctx.beginPath(); ctx.ellipse(px, py + 34, 44, 9, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#0e7c6b";
+  ctx.beginPath(); /* 身體 */
+  ctx.moveTo(px - 40, py + 34);
+  ctx.quadraticCurveTo(px - 40, py - 44, px, py - 48);
+  ctx.quadraticCurveTo(px + 40, py - 44, px + 40, py + 34);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#f2c49b"; /* 頭 */
+  ctx.beginPath(); ctx.arc(px, py - 72, 26, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#5b4636"; /* 頭髮 */
+  ctx.beginPath(); ctx.arc(px, py - 80, 26, Math.PI, Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#17332e"; /* 眼睛 */
+  ctx.beginPath(); ctx.arc(px-9, py-72, 3.2, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(px+9, py-72, 3.2, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#17332e"; ctx.lineWidth = 3; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.arc(px, py-64, 9, .15*Math.PI, .85*Math.PI); ctx.stroke();
+}
+
+/* ---------------- HUD / 結束 ---------------- */
+function updateHud(){
+  if(!G) return;
+  $("hudScore").textContent = "分數 " + G.score;
+  $("hudTime").textContent = G.phase === "play" || G.phase === "pause"
+    ? Math.ceil(G.tLeft) + " 秒" : "";
+  $("hudHearts").textContent = settings.game === "dodge"
+    ? "♥".repeat(Math.max(G.hearts,0)) + "♡".repeat(Math.max(3-G.hearts,0)) : "";
+  $("hudHearts").style.color = "#ff8f7a";
+  $("timebar").style.width = Math.max(0, G.tLeft/settings.time*100) + "%";
+}
+
+function endGame(){
+  if(!G || G.phase === "done") return;
+  G.phase = "done";
+  cancelLoop();
+  $("btnPause").classList.add("hidden");
+  sndGold();
+  var title = GAMES[settings.game].title;
+  $("resultTitle").textContent = title + " — 練習完成";
+  $("resultPosture").textContent = "本次姿勢：" + postureLabel();
+  $("resultScore").textContent = G.score + " 分";
+  var cells = [], msg = "";
+  if(settings.game === "apple"){
+    var total = G.caught + G.missed;
+    cells = [[G.caught,"接住蘋果"],[G.missed,"沒接住"],
+             [total ? Math.round(G.caught/total*100)+"%" : "—","接住率"],
+             [G.bestStreak,"連續接住最多"]];
+    msg = G.caught >= 15 ? "太厲害了，左右傾斜很穩！" :
+          G.caught >= 8 ? "做得很好，重心轉移越來越順。" : "慢慢來，休息一下再試一次。";
+  } else if(settings.game === "star"){
+    var t2 = G.caught + G.missed;
+    cells = [[G.caught,"摘到星星"],[G.missed,"沒摘到"],
+             [t2 ? Math.round(G.caught/t2*100)+"%" : "—","成功率"],
+             [G.bestStreak,"連續摘到最多"]];
+    msg = G.caught >= 12 ? "伸手很穩，平衡進步很多！" :
+          G.caught >= 6 ? "做得很好，伸取範圍越來越大。" : "慢慢來，休息一下再試一次。";
+  } else {
+    cells = [[G.dodged,"閃過的球"],[G.hit,"被碰到"],
+             [Math.max(G.hearts,0),"剩下愛心"],[G.bestStreak,"連續閃過最多"]];
+    msg = G.hearts > 0 && G.dodged >= 12 ? "反應很快，閃得漂亮！" :
+          G.dodged >= 6 ? "做得很好，軀幹控制越來越穩。" : "慢慢來，休息一下再試一次。";
+  }
+  $("resultMsg").textContent = msg;
+  $("resultGrid").innerHTML = cells.map(function(c){
+    return "<div><b>" + c[0] + "</b><span>" + c[1] + "</span></div>";
+  }).join("");
+  show("screen-result");
+}
+
+$("btnQuit").addEventListener("click", function(){
+  if(G && (G.phase === "play" || G.phase === "pause")){ endGame(); }
+  else backToSetup();
+});
+$("btnPause").addEventListener("click", function(){
+  if(!G) return;
+  if(G.phase === "play"){
+    G.phase = "pause";
+    $("btnPause").textContent = "繼續";
+    showOverlay("<h2>休息一下</h2><p>" +
+      (isStand() ? "扶好扶手或椅背站穩，頭暈就先坐下休息，準備好再繼續。"
+                 : "坐穩、喘口氣，準備好再繼續。") + "</p>" +
+      "<button class='btn btn-primary' id='ovResume'>繼續玩</button>");
+    $("ovResume").addEventListener("click", resumeGame);
+  } else if(G.phase === "pause"){
+    resumeGame();
+  }
+});
+function resumeGame(){
+  if(!G || G.phase !== "pause") return;
+  G.phase = "play";
+  $("btnPause").textContent = "暫停";
+  hideOverlay();
+  lastT = performance.now();
+}
+
+/* ---------------- 觸控 / 滑鼠 / 鍵盤 ---------------- */
+function stagePos(e){
+  var r = $("stage").getBoundingClientRect();
+  touch.x = Math.max(0, Math.min(1, (e.clientX - r.left)/r.width));
+  touch.y = Math.max(0, Math.min(1, (e.clientY - r.top)/r.height));
+}
+$("stage").addEventListener("pointerdown", function(e){
+  if(e.target.closest("button")) return;
+  touch.active = true; touch.seen = true; stagePos(e);
+});
+$("stage").addEventListener("pointermove", function(e){
+  if(touch.active || e.pointerType === "mouse"){ touch.seen = true; stagePos(e); }
+});
+window.addEventListener("pointerup", function(){ touch.active = false; });
+window.addEventListener("keydown", function(e){
+  if(e.key === "ArrowLeft") keys.left = true;
+  if(e.key === "ArrowRight") keys.right = true;
+});
+window.addEventListener("keyup", function(e){
+  if(e.key === "ArrowLeft") keys.left = false;
+  if(e.key === "ArrowRight") keys.right = false;
+});
+
+/* ---------------- 全螢幕 ---------------- */
+var fsHintTimer = null;
+function isFullscreen(){
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function showFsHint(){
+  var hint = $("fsHint");
+  hint.textContent = "這個瀏覽器無法進入全螢幕，請將手機橫放，畫面會更大；用平板或電腦開也會更清楚。";
+  hint.classList.remove("hidden");
+  clearTimeout(fsHintTimer);
+  fsHintTimer = setTimeout(function(){ hint.classList.add("hidden"); }, 5000);
+}
+function syncFsButtons(){
+  var on = isFullscreen();
+  document.querySelectorAll(".fs-toggle").forEach(function(b){
+    b.textContent = on ? "⛶ 退出全螢幕" : "⛶ 全螢幕" +
+      (b.classList.contains("btn") ? "顯示" : "");
+    b.setAttribute("aria-label", on ? "退出全螢幕" : "全螢幕");
+  });
+  if(!$("stageWrap").classList.contains("hidden")){
+    resizeStage();
+    setTimeout(resizeStage, 80);
+    setTimeout(resizeStage, 350);
+  }
+}
+function toggleFullscreen(){
+  if(isFullscreen()){
+    var exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if(exit){
+      try{
+        var p = exit.call(document);
+        if(p && p.catch) p.catch(function(){});
+      }catch(e){}
+    }
+    return;
+  }
+  var el = document.documentElement;
+  var req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if(!req){ showFsHint(); return; }
+  try{
+    var result = req.call(el);
+    if(result && result.catch) result.catch(showFsHint);
+  }catch(e){ showFsHint(); }
+}
+document.querySelectorAll(".fs-toggle").forEach(function(b){
+  b.addEventListener("click", toggleFullscreen);
+});
+document.addEventListener("fullscreenchange", syncFsButtons);
+document.addEventListener("webkitfullscreenchange", syncFsButtons);
+window.addEventListener("orientationchange", function(){
+  setTimeout(function(){
+    if(!$("stageWrap").classList.contains("hidden")) resizeStage();
+  }, 120);
+});
+</script>
+</body>
+</html>

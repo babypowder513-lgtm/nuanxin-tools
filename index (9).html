@@ -1,0 +1,1150 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="吞嚥練習" />
+<meta name="theme-color" content="#0e7c6b" />
+<link rel="icon" href="data:," />
+<title>吞嚥練習教具</title>
+<style>
+  :root{
+    --bg:#eef6f3; --card:#ffffff; --ink:#12312b; --muted:#4c6a63;
+    --teal:#0e7c6b; --teal-dark:#0a5f52; --teal-soft:#d8efe8;
+    --amber:#b45309; --amber-bg:#fef3c7; --amber-line:#f59e0b;
+    --coral:#c2410c; --coral-bg:#ffedd5;
+    --line:#cfe3dc; --shadow:0 10px 30px rgba(10,70,58,.12);
+    --radius:24px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c1a17; --card:#152824; --ink:#eaf6f2; --muted:#a8c4bb;
+      --teal:#2dd4bf; --teal-dark:#5eead4; --teal-soft:#123b34;
+      --amber:#fbbf24; --amber-bg:#3a2c07; --amber-line:#b45309;
+      --coral:#fdba74; --coral-bg:#3d2008;
+      --line:#27473f; --shadow:0 10px 30px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  .illus svg,.illus-lg svg{display:block;width:100%;height:auto}
+  html{font-size:18px}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    line-height:1.5;
+  }
+  button{font-family:inherit;cursor:pointer}
+  button:focus-visible{outline:4px solid var(--amber-line);outline-offset:2px}
+  .wrap{max-width:860px;margin:0 auto;padding:14px 16px 40px}
+
+  /* ---------- top controls ---------- */
+  .topbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;position:sticky;top:0;z-index:40;background:var(--bg);padding:8px 0}
+  .ctl-fs{background:var(--teal);border-color:var(--teal);color:#fff;min-height:56px;font-size:1.12rem}
+  @media (prefers-color-scheme: dark){ .ctl-fs{color:#06231e} }
+  .fs-cta{
+    display:flex;align-items:center;gap:16px;width:100%;text-align:left;
+    background:var(--teal);color:#fff;border:3px solid var(--teal);border-radius:24px;
+    padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow);min-height:88px;
+  }
+  @media (prefers-color-scheme: dark){ .fs-cta{color:#06231e} }
+  .fs-cta svg{width:40px;height:40px;flex:none}
+  .fs-cta strong{display:block;font-size:1.55rem;line-height:1.25}
+  .fs-cta span{display:block;font-size:1.05rem;opacity:.88;margin-top:2px}
+  .fs-cta:active{transform:scale(.99)}
+  /* native fullscreen + iPhone fallback (pseudo fullscreen) */
+  html:fullscreen,html:-webkit-full-screen{background:var(--bg);overflow-y:auto;font-size:20px}
+  html:fullscreen .wrap,html:-webkit-full-screen .wrap{max-width:960px;min-height:100dvh;padding-top:18px}
+  html.pseudo-fs{font-size:20px}
+  html.pseudo-fs body{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  html.pseudo-fs .wrap{max-width:960px;min-height:100dvh;padding-top:18px}
+  html:fullscreen .fs-cta,html:-webkit-full-screen .fs-cta,html.pseudo-fs .fs-cta{display:none}
+  body{touch-action:manipulation}
+  .topbar .spacer{flex:1}
+  .ctl{
+    min-height:52px;padding:10px 18px;border-radius:999px;border:2px solid var(--line);
+    background:var(--card);color:var(--ink);font-size:1.05rem;font-weight:700;
+    display:inline-flex;align-items:center;gap:8px;white-space:nowrap;
+  }
+  @media (max-width:520px){
+    .ctl{padding:10px 12px;font-size:.98rem;gap:5px}
+    .ctl svg{width:19px;height:19px}
+    .topbar{gap:7px}
+  }
+  .ctl[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+  @media (prefers-color-scheme: dark){ .ctl[aria-pressed="true"]{color:#06231e} }
+  .ctl svg{width:22px;height:22px;flex:none}
+
+  /* ---------- safety ---------- */
+  .safety{
+    display:flex;gap:14px;align-items:flex-start;background:var(--amber-bg);
+    border:3px solid var(--amber-line);border-radius:var(--radius);
+    padding:16px 18px;margin-bottom:18px;
+  }
+  .safety svg{width:40px;height:40px;flex:none;color:var(--amber);margin-top:2px}
+  .safety p{margin:0;font-size:1.12rem;font-weight:600}
+  .safety strong{color:var(--amber)}
+
+  /* ---------- home menu ---------- */
+  .menu{display:grid;gap:16px}
+  .menu-btn{
+    display:flex;align-items:center;gap:20px;text-align:left;width:100%;
+    background:var(--card);border:3px solid var(--line);border-radius:28px;
+    padding:22px;box-shadow:var(--shadow);color:var(--ink);min-height:132px;
+  }
+  .menu-btn:active{transform:scale(.99)}
+  .menu-btn .illus{width:96px;height:96px;flex:none}
+  .menu-btn h2{margin:0 0 4px;font-size:clamp(1.7rem,6vw,2.3rem);line-height:1.2}
+  .menu-btn p{margin:0;color:var(--muted);font-size:1.1rem}
+  .menu-btn .arrow{margin-left:auto;font-size:2.2rem;color:var(--teal);flex:none}
+  .menu-btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+  @media (prefers-color-scheme: dark){ .menu-btn.primary{color:#06231e} }
+  .menu-btn.primary p{color:inherit;opacity:.85}
+  .menu-btn.primary .arrow{color:inherit}
+
+  .today{
+    margin-top:18px;background:var(--card);border:3px solid var(--line);
+    border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);
+  }
+  .today h2{margin:0 0 10px;font-size:1.4rem}
+  .today-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
+  .today-grid .num{font-size:2.6rem;font-weight:800;color:var(--teal);line-height:1.1;font-variant-numeric:tabular-nums}
+  .today-grid .lbl{color:var(--muted);font-size:1rem}
+  .link-btn{
+    margin-top:14px;width:100%;min-height:56px;border-radius:16px;border:2px solid var(--teal);
+    background:transparent;color:var(--teal-dark);font-size:1.15rem;font-weight:700;
+  }
+
+  /* ---------- generic view ---------- */
+  .view{display:none}
+  .view.active{display:block}
+  .card{background:var(--card);border:3px solid var(--line);border-radius:28px;padding:24px 20px;box-shadow:var(--shadow)}
+  .big-q{font-size:clamp(1.7rem,6vw,2.4rem);font-weight:800;text-align:center;margin:6px 0 18px;line-height:1.3}
+  .sub{text-align:center;color:var(--muted);font-size:1.15rem;margin:-8px 0 18px}
+  .illus-lg{width:min(300px,70vw);height:auto;display:block;margin:0 auto}
+  .btn{
+    display:block;width:100%;min-height:76px;border-radius:20px;border:none;
+    font-size:1.5rem;font-weight:800;padding:16px;margin-top:14px;
+  }
+  .btn-main{background:var(--teal);color:#fff}
+  @media (prefers-color-scheme: dark){ .btn-main{color:#06231e} }
+  .btn-sub{background:var(--teal-soft);color:var(--teal-dark);border:2px solid var(--teal)}
+  .btn-ghost{background:transparent;color:var(--muted);border:2px solid var(--line);font-size:1.2rem;min-height:60px}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .btn-row .btn{margin-top:14px}
+
+  /* interval chips */
+  .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:8px}
+  .chip{
+    min-height:84px;border-radius:20px;border:3px solid var(--line);background:var(--card);
+    color:var(--ink);font-size:1.5rem;font-weight:800;line-height:1.2;padding:8px 4px;
+  }
+  .chip small{display:block;font-size:1rem;font-weight:600;color:var(--muted)}
+  .chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+  .chip[aria-pressed="true"] small{color:inherit;opacity:.85}
+  @media (prefers-color-scheme: dark){ .chip[aria-pressed="true"]{color:#06231e} }
+  @media (max-width:520px){
+    .chips{grid-template-columns:repeat(2,1fr)} .menu-btn .illus{width:72px;height:72px}
+    .ex-item{gap:12px;padding:14px}
+    .ex-item .illus{width:62px;height:62px}
+    .ex-item h3{font-size:1.32rem}
+    .ex-item .badge{padding:5px 10px;font-size:.95rem}
+  }
+
+  /* countdown */
+  .countdown{font-size:clamp(4rem,18vw,7rem);font-weight:800;text-align:center;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--teal-dark)}
+  .bar{height:22px;border-radius:999px;background:var(--teal-soft);overflow:hidden;margin:14px 0 6px}
+  .bar>i{display:block;height:100%;width:0;background:var(--teal);border-radius:999px}
+  .done-count{text-align:center;font-size:1.3rem;font-weight:700;margin-top:10px}
+  .note{text-align:center;color:var(--muted);font-size:1.05rem;margin-top:12px}
+
+  /* alert */
+  .alert-card{background:var(--coral-bg);border:4px solid var(--amber-line);border-radius:28px;padding:26px 20px;text-align:center;box-shadow:var(--shadow)}
+  .alert-card .big-q{font-size:clamp(2.4rem,10vw,3.6rem);margin:10px 0 6px}
+  .steps3{display:grid;gap:10px;margin:18px auto 4px;max-width:480px;text-align:left}
+  .steps3 div{
+    display:flex;gap:14px;align-items:center;background:var(--card);border-radius:16px;
+    padding:12px 16px;font-size:1.35rem;font-weight:700;
+  }
+  .steps3 b{
+    flex:none;width:44px;height:44px;border-radius:50%;background:var(--teal);color:#fff;
+    display:grid;place-items:center;font-size:1.3rem;
+  }
+  @media (prefers-color-scheme: dark){ .steps3 b{color:#06231e} }
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+  .pulse{animation:pulse 1.6s ease-in-out 4}
+  @media (prefers-reduced-motion: reduce){ .pulse{animation:none} }
+
+  /* exercise list */
+  .ex-item{
+    display:flex;align-items:center;gap:16px;width:100%;text-align:left;
+    background:var(--card);border:3px solid var(--line);border-radius:22px;
+    padding:16px 18px;margin-bottom:12px;color:var(--ink);min-height:104px;box-shadow:var(--shadow);
+  }
+  .ex-item .illus{width:76px;height:76px;flex:none}
+  .ex-item>span:nth-child(2),.menu-btn>span:nth-child(2){flex:1;min-width:0}
+  .ex-item h3{margin:0;font-size:1.45rem}
+  .ex-item p{margin:2px 0 0;color:var(--muted);font-size:1.02rem}
+  .ex-item .badge{
+    margin-left:auto;flex:none;background:var(--teal-soft);color:var(--teal-dark);
+    font-weight:800;border-radius:999px;padding:6px 14px;font-size:1rem;white-space:nowrap;
+  }
+  .ex-item .badge.done{background:var(--teal);color:#fff}
+  @media (prefers-color-scheme: dark){ .ex-item .badge.done{color:#06231e} }
+
+  /* player */
+  .rep-label{text-align:center;font-size:1.25rem;font-weight:700;color:var(--muted)}
+  .instruction{font-size:clamp(2rem,8.5vw,3.2rem);font-weight:800;text-align:center;line-height:1.3;margin:8px 0 4px;min-height:1.3em}
+  .instruction-sub{text-align:center;color:var(--muted);font-size:1.25rem;min-height:1.5em;margin:0}
+  .dots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0 4px}
+  .dots i{width:20px;height:20px;border-radius:50%;background:var(--teal-soft);border:2px solid var(--teal)}
+  .dots i.on{background:var(--teal)}
+  .phase-num{text-align:center;font-size:2rem;font-weight:800;color:var(--teal-dark);min-height:1.4em;font-variant-numeric:tabular-nums}
+
+  /* records */
+  .rec-sec{margin-bottom:20px}
+  .rec-sec h3{font-size:1.35rem;margin:0 0 8px}
+  .rec-sec ul{margin:0;padding:0;list-style:none}
+  .rec-sec li{
+    display:flex;justify-content:space-between;gap:12px;padding:12px 4px;
+    border-bottom:2px solid var(--line);font-size:1.15rem;
+  }
+  .rec-sec .empty{color:var(--muted);font-size:1.1rem}
+  .toast{
+    position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);
+    padding:14px 22px;border-radius:16px;font-size:1.1rem;font-weight:700;opacity:0;
+    pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;max-width:90vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (max-width:520px){
+    .ex-item{gap:12px;padding:14px}
+    .ex-item .illus{width:60px;height:60px}
+    .ex-item h3{font-size:1.3rem;white-space:nowrap}
+    .ex-item .badge{padding:5px 10px;font-size:.95rem}
+  }
+  svg .skin{fill:#f6cfa8;stroke:#8a5a33;stroke-width:3}
+  svg .hair{fill:#5b4636}
+  svg .cloth{fill:var(--teal)}
+  svg .line{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+  svg .accent{fill:none;stroke:var(--coral);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+  svg .accent-fill{fill:var(--coral)}
+  svg .teal-line{fill:none;stroke:var(--teal);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+  svg .teal-fill{fill:var(--teal)}
+  svg .soft{fill:var(--teal-soft)}
+  svg .eye{fill:var(--ink)}
+  svg .teeth{fill:#ffffff;stroke:var(--ink);stroke-width:3}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <button class="ctl" id="btn-home" type="button" hidden>← 回首頁</button>
+    <div class="spacer"></div>
+    <button class="ctl" id="btn-voice" type="button" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      語音
+    </button>
+    <button class="ctl ctl-fs" id="btn-fs" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <span id="fs-label">全螢幕</span>
+    </button>
+  </div>
+
+  <!-- ================= HOME ================= -->
+  <section class="view active" id="view-home">
+    <button class="fs-cta" id="btn-fs-big" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <span><strong>先按這裡：全螢幕</strong><span>字會放大，練習時不會被其他按鈕干擾</span></span>
+    </button>
+    <div class="safety" role="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>
+      <p>本教具是<strong>輔助練習</strong>，不能取代語言治療師的吞嚥評估。練習時請<strong>坐正、保持清醒</strong>，照顧者在旁陪同。若<strong>嗆咳頻繁、發燒或呼吸喘</strong>，請儘快就醫。</p>
+    </div>
+
+    <div class="menu">
+      <button class="menu-btn primary" type="button" data-go="reminder">
+        <span class="illus" data-illus="chin"></span>
+        <span><h2>吞口水提醒</h2><p>定時提醒，養成主動吞口水的習慣</p></span>
+        <span class="arrow">›</span>
+      </button>
+      <button class="menu-btn" type="button" data-go="exercises">
+        <span class="illus" data-illus="swallow"></span>
+        <span><h2>吞嚥運動</h2><p>一項一項慢慢做，有語音帶著做</p></span>
+        <span class="arrow">›</span>
+      </button>
+      <button class="menu-btn" type="button" data-go="oral">
+        <span class="illus" data-illus="brush"></span>
+        <span><h2>口腔清潔</h2><p>刷牙、清舌苔、漱口，一步一步來</p></span>
+        <span class="arrow">›</span>
+      </button>
+    </div>
+
+    <div class="today">
+      <h2>今日記錄</h2>
+      <div class="today-grid">
+        <div><div class="num" id="sum-swallow">0</div><div class="lbl">吞口水完成（次）</div></div>
+        <div><div class="num" id="sum-ex">0</div><div class="lbl">運動完成（項）</div></div>
+        <div><div class="num" id="sum-oral">0</div><div class="lbl">口腔清潔（次）</div></div>
+      </div>
+      <button class="link-btn" type="button" data-go="records">看詳細記錄</button>
+    </div>
+  </section>
+
+  <!-- ================= REMINDER SETUP / RUNNING ================= -->
+  <section class="view" id="view-reminder">
+    <div class="card" id="reminder-setup">
+      <div class="big-q">多久提醒一次<br>吞口水？</div>
+      <div class="chips" id="chips" role="group" aria-label="提醒間隔">
+        <button class="chip" type="button" data-min="5" aria-pressed="false">5<small>分鐘</small></button>
+        <button class="chip" type="button" data-min="10" aria-pressed="true">10<small>分鐘</small></button>
+        <button class="chip" type="button" data-min="15" aria-pressed="false">15<small>分鐘</small></button>
+        <button class="chip" type="button" data-min="30" aria-pressed="false">30<small>分鐘</small></button>
+      </div>
+      <button class="btn btn-main" id="btn-reminder-start" type="button">開始提醒</button>
+      <button class="btn btn-sub" id="btn-reminder-now" type="button">現在先提醒一次</button>
+      <p class="note">提醒期間請保持這個畫面開著，不要關掉。</p>
+    </div>
+
+    <div class="card" id="reminder-running" hidden>
+      <div class="big-q" style="margin-bottom:2px">下一次提醒</div>
+      <div class="countdown" id="countdown">10:00</div>
+      <div class="bar"><i id="countdown-bar"></i></div>
+      <p class="done-count" id="reminder-done">今天已完成 0 次</p>
+      <button class="btn btn-sub" id="btn-reminder-now2" type="button">現在先吞一次</button>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="btn-reminder-pause" type="button">暫停</button>
+        <button class="btn btn-ghost" id="btn-reminder-stop" type="button">停止提醒</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ALERT ================= -->
+  <section class="view" id="view-alert">
+    <div class="alert-card pulse" id="alert-card">
+      <div class="illus-lg" data-illus="chin"></div>
+      <div class="big-q" aria-live="assertive">吞一下口水</div>
+      <div class="steps3">
+        <div><b>1</b>坐正，身體挺直</div>
+        <div><b>2</b>低頭，下巴輕輕收</div>
+        <div><b>3</b>用力吞一下口水</div>
+      </div>
+      <button class="btn btn-main" id="btn-alert-done" type="button">吞好了 ✓</button>
+      <div class="btn-row">
+        <button class="btn btn-sub" id="btn-alert-repeat" type="button">再聽一次</button>
+        <button class="btn btn-ghost" id="btn-alert-snooze" type="button">等一下（1 分鐘）</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= EXERCISE LIST ================= -->
+  <section class="view" id="view-exercises">
+    <div class="big-q">選一項運動</div>
+    <p class="sub">坐正、清醒的時候做，照顧者在旁陪同</p>
+    <div id="ex-list"></div>
+    <button class="btn btn-main" id="btn-ex-all" type="button">依序做全部五項</button>
+  </section>
+
+  <!-- ================= PLAYER ================= -->
+  <section class="view" id="view-player">
+    <div class="card">
+      <div class="rep-label" id="player-title">用力吞嚥</div>
+      <div class="illus-lg" id="player-illus"></div>
+      <div class="instruction" id="player-text" aria-live="polite">準備</div>
+      <p class="instruction-sub" id="player-sub"></p>
+      <div class="phase-num" id="player-num"></div>
+      <div class="bar"><i id="player-bar"></i></div>
+      <div class="dots" id="player-dots"></div>
+      <p class="rep-label" id="player-rep"></p>
+      <button class="btn btn-main" id="btn-player-toggle" type="button">開始</button>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="btn-player-skip" type="button">跳過這一步</button>
+        <button class="btn btn-ghost" id="btn-player-end" type="button">結束運動</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= EXERCISE DONE ================= -->
+  <section class="view" id="view-exdone">
+    <div class="card" style="text-align:center">
+      <div class="illus-lg" data-illus="check"></div>
+      <div class="big-q" id="exdone-title">做得好！</div>
+      <p class="sub" id="exdone-sub"></p>
+      <button class="btn btn-main" id="btn-exdone-next" type="button" hidden>做下一項</button>
+      <button class="btn btn-sub" type="button" data-go="exercises">回運動清單</button>
+      <button class="btn btn-ghost" type="button" data-go="home">回首頁</button>
+    </div>
+  </section>
+
+  <!-- ================= ORAL CARE ================= -->
+  <section class="view" id="view-oral">
+    <div class="card">
+      <div class="rep-label" id="oral-progress">第 1 步，共 6 步</div>
+      <div class="illus-lg" id="oral-illus"></div>
+      <div class="instruction" id="oral-title" aria-live="polite"></div>
+      <p class="instruction-sub" id="oral-sub" style="font-size:1.35rem;color:var(--ink)"></p>
+      <div class="dots" id="oral-dots"></div>
+      <button class="btn btn-main" id="btn-oral-next" type="button">做好了，下一步</button>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="btn-oral-prev" type="button">上一步</button>
+        <button class="btn btn-ghost" id="btn-oral-speak" type="button">再聽一次</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RECORDS ================= -->
+  <section class="view" id="view-records">
+    <div class="card">
+      <div class="big-q">今日記錄</div>
+      <div class="rec-sec">
+        <h3>吞口水提醒</h3>
+        <ul id="rec-swallow"></ul>
+      </div>
+      <div class="rec-sec">
+        <h3>吞嚥運動</h3>
+        <ul id="rec-ex"></ul>
+      </div>
+      <div class="rec-sec">
+        <h3>口腔清潔</h3>
+        <ul id="rec-oral"></ul>
+      </div>
+      <p class="note">記錄只留在這次開啟的畫面，重新開啟後會重新計算。</p>
+      <button class="btn btn-ghost" id="btn-rec-reset" type="button">清除記錄</button>
+    </div>
+  </section>
+
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= illustrations (inline SVG) ================= */
+var ILLUS = {
+  chin: '<svg viewBox="0 0 200 200" role="img" aria-label="低頭收下巴姿勢">'
+    + '<path class="cloth" d="M55 200c0-34 22-52 50-52s50 18 50 52z"/>'
+    + '<path class="skin" d="M88 148c-4-14-3-24 2-34l-6-4c-14-10-20-26-17-44 3-20 18-34 38-36 22-2 40 12 44 32 2 12-1 24-8 32l10 8c3 2 2 7-2 8l-12 1c1 6-1 10-6 12l-8 3c-2 8-1 14 3 22z"/>'
+    + '<path class="hair" d="M67 66c3-20 18-34 38-36 20-2 37 10 43 28-10-8-22-12-35-11-18 1-34 8-46 19z"/>'
+    + '<circle class="eye" cx="118" cy="82" r="4"/>'
+    + '<path class="line" d="M126 104q8 4 16 1"/>'
+    + '<path class="accent" d="M168 46q14 22 6 46"/><path class="accent" d="M160 84l14 10 4-16"/>'
+    + '<path class="teal-line" d="M132 128q-14 10-30 8"/><path class="teal-line" d="M112 126l-12 10 16 4"/>'
+    + '</svg>',
+  swallow: '<svg viewBox="0 0 200 200" role="img" aria-label="用力吞嚥，喉結上提">'
+    + '<path class="cloth" d="M40 200c4-30 28-44 60-44s56 14 60 44z"/>'
+    + '<path class="skin" d="M78 156v-26c-14-6-22-20-22-38V70c0-24 20-42 44-42s44 18 44 42v22c0 18-8 32-22 38v26c0 8-10 14-22 14s-22-6-22-14z"/>'
+    + '<path class="hair" d="M56 72c0-26 20-44 44-44s44 18 44 44c-8-16-24-24-44-24s-36 8-44 24z"/>'
+    + '<circle class="eye" cx="82" cy="86" r="4.5"/><circle class="eye" cx="118" cy="86" r="4.5"/>'
+    + '<path class="line" d="M88 112q12 7 24 0"/>'
+    + '<circle class="soft" cx="100" cy="146" r="13"/><path class="accent" d="M100 156V138"/><path class="accent" d="M90 146l10-11 10 11"/>'
+    + '</svg>',
+  tongueL: '<svg viewBox="0 0 200 200" role="img" aria-label="舌頭推左臉頰">'
+    + '<path class="cloth" d="M40 200c4-30 28-44 60-44s56 14 60 44z"/>'
+    + '<path class="skin" d="M56 92c0-36 20-64 44-64s44 28 44 64c0 34-20 60-44 60s-44-26-44-60z"/>'
+    + '<circle class="soft" cx="62" cy="112" r="17"/>'
+    + '<path class="hair" d="M56 78c2-30 22-50 44-50s42 20 44 50c-10-18-26-26-44-26s-34 8-44 26z"/>'
+    + '<circle class="eye" cx="82" cy="88" r="4.5"/><circle class="eye" cx="118" cy="88" r="4.5"/>'
+    + '<path class="line" d="M86 122h28"/>'
+    + '<path class="accent" d="M96 112H70"/><path class="accent" d="M80 102l-12 10 12 10"/>'
+    + '</svg>',
+  tongueR: '<svg viewBox="0 0 200 200" role="img" aria-label="舌頭推右臉頰">'
+    + '<path class="cloth" d="M40 200c4-30 28-44 60-44s56 14 60 44z"/>'
+    + '<path class="skin" d="M56 92c0-36 20-64 44-64s44 28 44 64c0 34-20 60-44 60s-44-26-44-60z"/>'
+    + '<circle class="soft" cx="138" cy="112" r="17"/>'
+    + '<path class="hair" d="M56 78c2-30 22-50 44-50s42 20 44 50c-10-18-26-26-44-26s-34 8-44 26z"/>'
+    + '<circle class="eye" cx="82" cy="88" r="4.5"/><circle class="eye" cx="118" cy="88" r="4.5"/>'
+    + '<path class="line" d="M86 122h28"/>'
+    + '<path class="accent" d="M104 112h26"/><path class="accent" d="M120 102l12 10-12 10"/>'
+    + '</svg>',
+  lips: '<svg viewBox="0 0 200 200" role="img" aria-label="抿緊嘴唇">'
+    + '<path class="cloth" d="M40 200c4-30 28-44 60-44s56 14 60 44z"/>'
+    + '<path class="skin" d="M56 92c0-36 20-64 44-64s44 28 44 64c0 34-20 60-44 60s-44-26-44-60z"/>'
+    + '<path class="hair" d="M56 78c2-30 22-50 44-50s42 20 44 50c-10-18-26-26-44-26s-34 8-44 26z"/>'
+    + '<circle class="eye" cx="82" cy="88" r="4.5"/><circle class="eye" cx="118" cy="88" r="4.5"/>'
+    + '<path class="accent" d="M76 124h48"/><path class="line" d="M84 114q16-6 32 0"/><path class="line" d="M84 134q16 6 32 0"/>'
+    + '<path class="teal-line" d="M52 124h12M136 124h12"/>'
+    + '</svg>',
+  puff: '<svg viewBox="0 0 200 200" role="img" aria-label="鼓起臉頰">'
+    + '<path class="cloth" d="M40 200c4-30 28-44 60-44s56 14 60 44z"/>'
+    + '<path class="skin" d="M56 92c0-36 20-64 44-64s44 28 44 64c0 34-20 60-44 60s-44-26-44-60z"/>'
+    + '<circle class="soft" cx="64" cy="114" r="19"/><circle class="soft" cx="136" cy="114" r="19"/>'
+    + '<path class="hair" d="M56 78c2-30 22-50 44-50s42 20 44 50c-10-18-26-26-44-26s-34 8-44 26z"/>'
+    + '<circle class="eye" cx="82" cy="88" r="4.5"/><circle class="eye" cx="118" cy="88" r="4.5"/>'
+    + '<circle class="line" cx="100" cy="124" r="7"/>'
+    + '</svg>',
+  cough: '<svg viewBox="0 0 200 200" role="img" aria-label="用力咳嗽">'
+    + '<path class="cloth" d="M30 200c4-30 28-44 58-44s54 14 58 44z"/>'
+    + '<path class="skin" d="M46 92c0-36 19-64 42-64s42 28 42 64c0 34-19 60-42 60s-42-26-42-60z"/>'
+    + '<path class="hair" d="M46 78c2-30 21-50 42-50s40 20 42 50c-9-18-25-26-42-26s-33 8-42 26z"/>'
+    + '<path class="line" d="M62 88q7-6 14 0M100 88q7-6 14 0"/>'
+    + '<ellipse class="accent-fill" cx="88" cy="122" rx="11" ry="14"/>'
+    + '<path class="accent" d="M118 104h34M124 124h44M118 144h34"/>'
+    + '</svg>',
+  brush: '<svg viewBox="0 0 200 200" role="img" aria-label="刷牙">'
+    + '<rect class="teeth" x="34" y="52" width="104" height="76" rx="34"/>'
+    + '<path class="line" d="M52 90h68M69 64v52M86 64v52M103 64v52"/>'
+    + '<path class="teal-line" d="M118 138 172 84"/><path class="teal-fill" d="M158 66l22-6-6 22-16 4z"/>'
+    + '<path class="line" d="M160 70l8 8M168 66l8 8"/>'
+    + '<circle class="soft" cx="58" cy="150" r="10"/><circle class="soft" cx="84" cy="162" r="7"/><circle class="soft" cx="40" cy="166" r="6"/>'
+    + '</svg>',
+  tongueClean: '<svg viewBox="0 0 200 200" role="img" aria-label="輕刷舌苔">'
+    + '<path class="soft" d="M40 66c14 34 34 84 60 84s46-50 60-84c-18 10-38 14-60 14s-42-4-60-14z"/>'
+    + '<path class="accent" d="M64 108q36 22 72 0"/>'
+    + '<path class="teal-line" d="M126 52l44-26"/><path class="teal-fill" d="M112 44l24-8-4 24-20 4z"/>'
+    + '<path class="line" d="M52 60q48 20 96 0"/>'
+    + '</svg>',
+  rinse: '<svg viewBox="0 0 200 200" role="img" aria-label="漱口吐出">'
+    + '<path class="line" d="M62 44h76l-8 116a10 10 0 0 1-10 9H80a10 10 0 0 1-10-9z"/>'
+    + '<path class="soft" d="M66 84h68l-5 74H71z"/>'
+    + '<path class="teal-line" d="M70 104q15-10 30 0t30 0"/>'
+    + '<path class="accent" d="M158 60q16 14 4 30"/><path class="accent" d="M150 78l12 14 8-16"/>'
+    + '</svg>',
+  prepare: '<svg viewBox="0 0 200 200" role="img" aria-label="準備用品，坐正">'
+    + '<path class="cloth" d="M34 200c4-30 26-44 54-44s50 14 54 44z"/>'
+    + '<path class="skin" d="M48 92c0-34 18-60 40-60s40 26 40 60c0 32-18 56-40 56s-40-24-40-56z"/>'
+    + '<path class="hair" d="M48 78c2-28 20-46 40-46s38 18 40 46c-9-16-24-24-40-24s-31 8-40 24z"/>'
+    + '<circle class="eye" cx="74" cy="88" r="4.5"/><circle class="eye" cx="102" cy="88" r="4.5"/>'
+    + '<path class="line" d="M78 112q10 6 20 0"/>'
+    + '<path class="line" d="M146 92h34l-4 62a8 8 0 0 1-8 7h-10a8 8 0 0 1-8-7z"/>'
+    + '<path class="teal-line" d="M158 92l14-34"/><path class="teal-fill" d="M166 44l16-6-2 18-14 2z"/>'
+    + '</svg>',
+  check: '<svg viewBox="0 0 200 200" role="img" aria-label="完成">'
+    + '<circle class="soft" cx="100" cy="100" r="72"/>'
+    + '<path class="teal-line" d="M62 104l26 26 50-56" stroke-width="12"/>'
+    + '</svg>'
+};
+document.querySelectorAll("[data-illus]").forEach(function(el){
+  el.innerHTML = ILLUS[el.getAttribute("data-illus")] || "";
+});
+
+/* ================= state ================= */
+var state = {
+  voiceOn: true,
+  swallowTimes: [],
+  exerciseDone: {},      /* id -> {count, last} */
+  oralTimes: []
+};
+var $ = function(id){ return document.getElementById(id); };
+function nowTime(){
+  var d = new Date();
+  return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+}
+var toastTimer = null;
+function toast(msg, ms){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, ms || 3200);
+}
+
+/* ================= voice ================= */
+var zhVoice = null;
+function pickVoice(){
+  if (!("speechSynthesis" in window)) return;
+  var vs = speechSynthesis.getVoices();
+  zhVoice = vs.filter(function(v){ return /zh[-_]TW/i.test(v.lang); })[0]
+         || vs.filter(function(v){ return /^zh/i.test(v.lang); })[0] || null;
+}
+if ("speechSynthesis" in window){
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
+function speak(text){
+  if (!state.voiceOn || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(text);
+  u.lang = "zh-TW"; u.rate = 0.85; u.pitch = 1;
+  if (zhVoice) u.voice = zhVoice;
+  speechSynthesis.speak(u);
+}
+function stopSpeak(){
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+}
+$("btn-voice").addEventListener("click", function(){
+  state.voiceOn = !state.voiceOn;
+  this.setAttribute("aria-pressed", String(state.voiceOn));
+  if (state.voiceOn) speak("語音提示已開啟");
+  else { stopSpeak(); toast("語音提示已關閉"); }
+});
+
+/* gentle chime */
+var audioCtx = null;
+function chime(){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    [0, 0.45].forEach(function(delay, i){
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.value = i === 0 ? 880 : 1174;
+      g.gain.setValueAtTime(0.0001, audioCtx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.25, audioCtx.currentTime + delay + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + delay + 0.9);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(audioCtx.currentTime + delay);
+      o.stop(audioCtx.currentTime + delay + 1);
+    });
+  }catch(e){}
+}
+
+/* ================= navigation ================= */
+var currentView = "home";
+function show(name){
+  currentView = name;
+  document.querySelectorAll(".view").forEach(function(v){
+    v.classList.toggle("active", v.id === "view-" + name);
+  });
+  $("btn-home").hidden = (name === "home");
+  window.scrollTo(0, 0);
+}
+$("btn-home").addEventListener("click", function(){
+  stopSpeak(); stopPlayer(); clearAlertRepeat();
+  show("home"); renderSummary();
+});
+document.querySelectorAll("[data-go]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var go = btn.getAttribute("data-go");
+    stopSpeak();
+    if (go === "oral") startOral();
+    if (go === "records") renderRecords();
+    if (go === "exercises") renderExList();
+    if (go === "home") renderSummary();
+    show(go);
+  });
+});
+
+/* fullscreen: native where supported, enlarged pseudo-fullscreen on iPhone */
+function isNativeFs(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function isPseudoFs(){ return document.documentElement.classList.contains("pseudo-fs"); }
+function syncFsUI(){
+  var on = isNativeFs() || isPseudoFs();
+  $("fs-label").textContent = on ? "離開全螢幕" : "全螢幕";
+  $("btn-fs").setAttribute("aria-pressed", String(on));
+}
+function enterPseudoFs(){
+  document.documentElement.classList.add("pseudo-fs");
+  window.scrollTo(0, 0);
+  syncFsUI();
+  toast("已放大顯示。iPhone 若要完全全螢幕：用 Safari 開啟後點「分享 → 加入主畫面」，再從主畫面圖示開啟。", 7000);
+}
+function exitPseudoFs(){
+  document.documentElement.classList.remove("pseudo-fs");
+  syncFsUI();
+}
+function toggleFullscreen(){
+  if (isNativeFs()){
+    var exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (exit) { var r = exit.call(document); if (r && r.catch) r.catch(function(){}); }
+    return;
+  }
+  if (isPseudoFs()){ exitPseudoFs(); return; }
+  var el = document.documentElement;
+  var req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req){ enterPseudoFs(); return; }
+  try{
+    var p = el.requestFullscreen ? el.requestFullscreen({ navigationUI: "hide" }) : req.call(el);
+    if (p && p.catch) p.catch(function(){
+      /* some browsers reject the options form; retry plain, then fall back */
+      try{
+        var p2 = el.requestFullscreen();
+        if (p2 && p2.catch) p2.catch(function(){ enterPseudoFs(); });
+      }catch(e){ enterPseudoFs(); }
+    });
+  }catch(e){
+    try{
+      var p3 = req.call(el);
+      if (p3 && p3.catch) p3.catch(function(){ enterPseudoFs(); });
+    }catch(e2){ enterPseudoFs(); }
+  }
+}
+$("btn-fs").addEventListener("click", toggleFullscreen);
+$("btn-fs-big").addEventListener("click", toggleFullscreen);
+document.addEventListener("fullscreenchange", syncFsUI);
+document.addEventListener("webkitfullscreenchange", syncFsUI);
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && isPseudoFs()) exitPseudoFs();
+});
+syncFsUI();
+
+/* ================= reminder ================= */
+var reminder = {
+  minutes: 10, running: false, paused: false,
+  endAt: 0, remainMs: 0, totalMs: 0, tickId: null, wakeLock: null
+};
+$("chips").addEventListener("click", function(e){
+  var chip = e.target.closest(".chip");
+  if (!chip) return;
+  reminder.minutes = parseInt(chip.getAttribute("data-min"), 10);
+  document.querySelectorAll(".chip").forEach(function(c){
+    c.setAttribute("aria-pressed", String(c === chip));
+  });
+});
+function fmtClock(ms){
+  var s = Math.max(0, Math.ceil(ms / 1000));
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+function requestWakeLock(){
+  if ("wakeLock" in navigator){
+    navigator.wakeLock.request("screen").then(function(wl){
+      reminder.wakeLock = wl;
+    }).catch(function(){});
+  }
+}
+function releaseWakeLock(){
+  if (reminder.wakeLock){ reminder.wakeLock.release().catch(function(){}); reminder.wakeLock = null; }
+}
+function startCountdown(ms){
+  reminder.running = true; reminder.paused = false;
+  reminder.totalMs = ms; reminder.endAt = Date.now() + ms;
+  $("reminder-setup").hidden = true;
+  $("reminder-running").hidden = false;
+  $("btn-reminder-pause").textContent = "暫停";
+  updateReminderUI();
+  clearInterval(reminder.tickId);
+  reminder.tickId = setInterval(tickReminder, 250);
+  requestWakeLock();
+}
+function tickReminder(){
+  if (!reminder.running || reminder.paused) return;
+  var remain = reminder.endAt - Date.now();
+  if (remain <= 0){
+    clearInterval(reminder.tickId);
+    fireAlert();
+    return;
+  }
+  updateReminderUI(remain);
+}
+function updateReminderUI(remain){
+  if (remain === undefined) remain = reminder.endAt - Date.now();
+  $("countdown").textContent = fmtClock(remain);
+  var pct = reminder.totalMs > 0 ? (1 - remain / reminder.totalMs) * 100 : 0;
+  $("countdown-bar").style.width = Math.min(100, Math.max(0, pct)) + "%";
+  $("reminder-done").textContent = "今天已完成 " + state.swallowTimes.length + " 次";
+}
+$("btn-reminder-start").addEventListener("click", function(){
+  chime(); /* unlock audio on user tap */
+  speak("開始提醒，每 " + reminder.minutes + " 分鐘提醒吞一次口水");
+  startCountdown(reminder.minutes * 60 * 1000);
+});
+$("btn-reminder-now").addEventListener("click", function(){ chime(); fireAlert(); });
+$("btn-reminder-now2").addEventListener("click", function(){ chime(); clearInterval(reminder.tickId); fireAlert(); });
+$("btn-reminder-pause").addEventListener("click", function(){
+  if (!reminder.running) return;
+  if (reminder.paused){
+    reminder.paused = false;
+    reminder.endAt = Date.now() + reminder.remainMs;
+    this.textContent = "暫停";
+    speak("繼續提醒");
+  } else {
+    reminder.paused = true;
+    reminder.remainMs = Math.max(0, reminder.endAt - Date.now());
+    this.textContent = "繼續";
+    speak("提醒已暫停");
+  }
+});
+$("btn-reminder-stop").addEventListener("click", function(){
+  stopReminder();
+  speak("提醒已停止");
+  toast("提醒已停止");
+});
+function stopReminder(){
+  reminder.running = false; reminder.paused = false;
+  clearInterval(reminder.tickId);
+  releaseWakeLock();
+  $("reminder-setup").hidden = false;
+  $("reminder-running").hidden = true;
+}
+
+/* alert */
+var alertRepeatId = null;
+function fireAlert(){
+  show("alert");
+  chime();
+  if (navigator.vibrate) navigator.vibrate([250, 120, 250]);
+  speak("吞一下口水。坐正，低頭收下巴，用力吞一下。");
+  clearAlertRepeat();
+  alertRepeatId = setInterval(function(){
+    if (currentView !== "alert"){ clearAlertRepeat(); return; }
+    chime();
+    speak("吞一下口水。坐正，低頭收下巴，用力吞一下。");
+  }, 30000);
+}
+function clearAlertRepeat(){
+  if (alertRepeatId){ clearInterval(alertRepeatId); alertRepeatId = null; }
+}
+$("btn-alert-repeat").addEventListener("click", function(){
+  chime();
+  speak("吞一下口水。坐正，低頭收下巴，用力吞一下。");
+});
+$("btn-alert-done").addEventListener("click", function(){
+  clearAlertRepeat(); stopSpeak();
+  state.swallowTimes.push(nowTime());
+  renderSummary();
+  speak("做得好");
+  if (reminder.running){
+    startCountdown(reminder.minutes * 60 * 1000);
+    show("reminder");
+  } else {
+    show("reminder");
+    toast("已記錄完成 1 次");
+  }
+});
+$("btn-alert-snooze").addEventListener("click", function(){
+  clearAlertRepeat(); stopSpeak();
+  reminder.running = true;
+  startCountdown(60 * 1000);
+  show("reminder");
+  speak("好，一分鐘後再提醒");
+});
+
+/* ================= exercises ================= */
+function repSteps(reps, make){
+  var steps = [];
+  for (var i = 1; i <= reps; i++){
+    make(i, reps).forEach(function(s){ s.rep = i; s.reps = reps; steps.push(s); });
+  }
+  return steps;
+}
+var EXERCISES = [
+  {
+    id: "swallow", name: "用力吞嚥", illus: "swallow",
+    desc: "喉結上提，停住一下", badge: "5 次",
+    steps: function(){
+      return repSteps(5, function(){
+        return [
+          { illus:"chin", text:"低頭，收下巴", sub:"坐正，頭輕輕低下", sec:3, say:"低頭，收下巴" },
+          { illus:"swallow", text:"用力吞口水", sub:"喉結往上提，停住", sec:3, say:"用力吞口水，喉結上提，停住", count:true },
+          { illus:"swallow", text:"放鬆", sub:"慢慢呼吸，休息一下", sec:3, say:"放鬆" }
+        ];
+      });
+    }
+  },
+  {
+    id: "tongue", name: "舌頭推臉頰", illus: "tongueL",
+    desc: "維持口腔控制", badge: "各 5 次",
+    steps: function(){
+      var steps = [];
+      for (var i = 1; i <= 5; i++){
+        steps.push({ illus:"tongueL", text:"舌頭推左臉頰", sub:"用力推，停住", sec:3, say:"舌頭推左邊臉頰，停住", count:true, rep:i, reps:5 });
+        steps.push({ illus:"tongueR", text:"舌頭推右臉頰", sub:"用力推，停住", sec:3, say:"舌頭推右邊臉頰，停住", count:true, rep:i, reps:5 });
+        steps.push({ illus:"lips", text:"放鬆", sub:"嘴巴休息一下", sec:2, say:"放鬆", rep:i, reps:5 });
+      }
+      return steps;
+    }
+  },
+  {
+    id: "lips", name: "抿緊嘴唇", illus: "lips",
+    desc: "嘴唇抿緊，減少口水外流", badge: "8 次",
+    steps: function(){
+      return repSteps(8, function(){
+        return [
+          { illus:"lips", text:"抿緊嘴唇", sub:"用力抿，停住", sec:3, say:"抿緊嘴唇，停住", count:true },
+          { illus:"lips", text:"放鬆", sub:"嘴唇鬆開", sec:2, say:"放鬆" }
+        ];
+      });
+    }
+  },
+  {
+    id: "puff", name: "鼓起臉頰", illus: "puff",
+    desc: "鼓頰停住，再慢慢吐氣", badge: "5 次",
+    steps: function(){
+      return repSteps(5, function(){
+        return [
+          { illus:"puff", text:"鼓起臉頰", sub:"嘴巴閉緊，臉頰鼓起來", sec:3, say:"鼓起臉頰，停住", count:true },
+          { illus:"puff", text:"慢慢吐氣", sub:"嘴唇小口，慢慢吐", sec:3, say:"慢慢吐氣" },
+          { illus:"lips", text:"放鬆", sub:"休息一下", sec:2, say:"放鬆" }
+        ];
+      });
+    }
+  },
+  {
+    id: "cough", name: "用力咳嗽", illus: "cough",
+    desc: "深吸氣，用力咳，保護氣道", badge: "5 次",
+    steps: function(){
+      return repSteps(5, function(){
+        return [
+          { illus:"cough", text:"深深吸一口氣", sub:"慢慢吸，吸飽", sec:3, say:"深深吸一口氣" },
+          { illus:"cough", text:"用力咳兩聲", sub:"咳！咳！", sec:3, say:"用力咳兩聲。咳，咳" },
+          { illus:"swallow", text:"吞一下口水", sub:"咳完吞一下，清清喉嚨", sec:3, say:"吞一下口水" },
+          { illus:"lips", text:"放鬆呼吸", sub:"休息一下", sec:3, say:"放鬆呼吸" }
+        ];
+      });
+    }
+  }
+];
+function exById(id){
+  return EXERCISES.filter(function(e){ return e.id === id; })[0];
+}
+function renderExList(){
+  var html = "";
+  EXERCISES.forEach(function(ex){
+    var done = state.exerciseDone[ex.id];
+    html += '<button class="ex-item" type="button" data-ex="' + ex.id + '">'
+      + '<span class="illus">' + ILLUS[ex.illus] + '</span>'
+      + '<span><h3>' + ex.name + '</h3><p>' + ex.desc + '</p></span>'
+      + '<span class="badge' + (done ? ' done' : '') + '">' + (done ? '已完成 ✓' : ex.badge) + '</span>'
+      + '</button>';
+  });
+  $("ex-list").innerHTML = html;
+  $("ex-list").querySelectorAll("[data-ex]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      startExerciseQueue([btn.getAttribute("data-ex")]);
+    });
+  });
+}
+$("btn-ex-all").addEventListener("click", function(){
+  startExerciseQueue(EXERCISES.map(function(e){ return e.id; }));
+});
+
+/* player engine */
+var player = {
+  queue: [], ex: null, steps: [], idx: 0,
+  playing: false, started: false,
+  timerId: null, countId: null, phaseEndAt: 0, remainMs: 0
+};
+function startExerciseQueue(ids){
+  player.queue = ids.slice();
+  nextExercise();
+}
+function nextExercise(){
+  var id = player.queue.shift();
+  if (!id){ show("exercises"); renderExList(); return; }
+  player.ex = exById(id);
+  player.steps = player.ex.steps();
+  player.idx = 0; player.playing = false; player.started = false;
+  player.skippedMain = 0;
+  $("player-title").textContent = player.ex.name;
+  $("btn-player-toggle").textContent = "開始";
+  displayStep();
+  show("player");
+  speak(player.ex.name + "。坐正，準備好按開始。");
+}
+function displayStep(){
+  var s = player.steps[player.idx];
+  if (!s) return;
+  $("player-illus").innerHTML = ILLUS[s.illus] || "";
+  $("player-text").textContent = s.text;
+  $("player-sub").textContent = s.sub || "";
+  $("player-num").textContent = "";
+  $("player-rep").textContent = "第 " + s.rep + " 次，共 " + s.reps + " 次";
+  var dots = "";
+  for (var i = 1; i <= s.reps; i++){
+    dots += '<i class="' + (i < s.rep ? "on" : "") + '"></i>';
+  }
+  $("player-dots").innerHTML = dots;
+  var bar = $("player-bar");
+  bar.style.transition = "none"; bar.style.width = "0%";
+}
+function runStep(){
+  var s = player.steps[player.idx];
+  if (!s){ finishExercise(); return; }
+  displayStep();
+  player.playing = true; player.started = true;
+  $("btn-player-toggle").textContent = "暫停";
+  speak(s.say || s.text);
+  var ms = s.sec * 1000;
+  player.phaseEndAt = Date.now() + ms;
+  player.remainMs = ms;
+  animateBar(ms);
+  startPhaseTimer(ms, s);
+}
+function animateBar(ms){
+  var bar = $("player-bar");
+  bar.style.transition = "none"; bar.style.width = "0%";
+  void bar.offsetWidth;
+  bar.style.transition = "width " + ms + "ms linear";
+  bar.style.width = "100%";
+}
+function startPhaseTimer(ms, s){
+  clearTimeout(player.timerId);
+  clearInterval(player.countId);
+  if (s && s.count){
+    var update = function(){
+      var left = Math.ceil((player.phaseEndAt - Date.now()) / 1000);
+      $("player-num").textContent = left > 0 ? left : "";
+    };
+    update();
+    player.countId = setInterval(update, 200);
+  }
+  player.timerId = setTimeout(function(){
+    clearInterval(player.countId);
+    player.idx++;
+    if (player.idx >= player.steps.length) finishExercise();
+    else runStep();
+  }, ms);
+}
+function pausePlayer(){
+  player.playing = false;
+  player.remainMs = Math.max(0, player.phaseEndAt - Date.now());
+  clearTimeout(player.timerId);
+  clearInterval(player.countId);
+  var bar = $("player-bar");
+  var w = getComputedStyle(bar).width;
+  bar.style.transition = "none"; bar.style.width = w;
+  stopSpeak();
+  $("btn-player-toggle").textContent = "繼續";
+}
+function resumePlayer(){
+  player.playing = true;
+  player.phaseEndAt = Date.now() + player.remainMs;
+  var bar = $("player-bar");
+  void bar.offsetWidth;
+  bar.style.transition = "width " + player.remainMs + "ms linear";
+  bar.style.width = "100%";
+  $("btn-player-toggle").textContent = "暫停";
+  startPhaseTimer(player.remainMs, player.steps[player.idx]);
+}
+function stopPlayer(){
+  clearTimeout(player.timerId);
+  clearInterval(player.countId);
+  player.playing = false; player.started = false;
+}
+$("btn-player-toggle").addEventListener("click", function(){
+  if (!player.started) runStep();
+  else if (player.playing) pausePlayer();
+  else resumePlayer();
+});
+function isMainStep(s){
+  return !!s && (!!s.count || /咳|吞|吐氣|吸一口氣/.test(s.text));
+}
+$("btn-player-skip").addEventListener("click", function(){
+  stopPlayer(); stopSpeak();
+  if (isMainStep(player.steps[player.idx])) player.skippedMain = (player.skippedMain || 0) + 1;
+  player.idx++;
+  if (player.idx >= player.steps.length) finishExercise();
+  else runStep();
+});
+$("btn-player-end").addEventListener("click", function(){
+  stopPlayer(); stopSpeak();
+  player.queue = [];
+  renderExList(); show("exercises");
+});
+function finishExercise(){
+  stopPlayer(); stopSpeak();
+  var ex = player.ex;
+  var skipped = player.skippedMain || 0;
+  if (!skipped){
+    var rec = state.exerciseDone[ex.id] || { count: 0, last: "" };
+    rec.count++; rec.last = nowTime();
+    state.exerciseDone[ex.id] = rec;
+    renderSummary();
+  }
+  chime();
+  $("exdone-title").textContent = skipped ? "這一項先到這裡" : "做得好！";
+  $("exdone-sub").textContent = skipped
+    ? ex.name + "有 " + skipped + " 個主要步驟跳過，沒有計入完成記錄。休息一下，可以再做一次。"
+    : ex.name + "完成了，休息一下，吞一下口水。";
+  var hasNext = player.queue.length > 0;
+  $("btn-exdone-next").hidden = !hasNext;
+  if (hasNext){
+    $("btn-exdone-next").textContent = "做下一項：" + exById(player.queue[0]).name;
+  }
+  show("exdone");
+  speak(skipped
+    ? "這一項先到這裡。休息一下，吞一下口水。"
+    : "做得好，" + ex.name + "完成了。休息一下，吞一下口水。");
+}
+$("btn-exdone-next").addEventListener("click", function(){ nextExercise(); });
+
+/* ================= oral care ================= */
+var ORAL_STEPS = [
+  { illus:"prepare", title:"坐正，準備好", sub:"牙刷、牙膏、一杯水、毛巾放在面前", say:"坐正，準備好。牙刷、牙膏、一杯水、毛巾放在面前。" },
+  { illus:"brush", title:"刷牙齒外側", sub:"上下左右，慢慢刷，每顆都刷到", say:"刷牙齒外側。上下左右，慢慢刷，每顆都刷到。" },
+  { illus:"brush", title:"刷內側和咬合面", sub:"牙齒裡面和上面也要刷乾淨", say:"刷牙齒內側和咬合面。裡面和上面也要刷乾淨。" },
+  { illus:"tongueClean", title:"輕輕刷舌苔", sub:"由裡往外輕刷，不要太深；想吐就停下", say:"輕輕刷舌苔。由裡往外輕刷，不要太深。想吐就停下。" },
+  { illus:"rinse", title:"小口水漱口，吐出來", sub:"含一小口水漱一漱，吐掉，不要吞下去", say:"小口水漱口，吐出來。含一小口水，漱一漱，吐掉，不要吞下去。" },
+  { illus:"check", title:"擦乾嘴巴，檢查一下", sub:"看看嘴裡有沒有食物殘渣，清乾淨", say:"擦乾嘴巴，檢查一下。看看嘴裡有沒有食物殘渣，清乾淨。" }
+];
+var oralIdx = 0;
+function startOral(){
+  oralIdx = 0;
+  displayOral(true);
+}
+function displayOral(speakIt){
+  var s = ORAL_STEPS[oralIdx];
+  $("oral-progress").textContent = "第 " + (oralIdx + 1) + " 步，共 " + ORAL_STEPS.length + " 步";
+  $("oral-illus").innerHTML = ILLUS[s.illus] || "";
+  $("oral-title").textContent = s.title;
+  $("oral-sub").textContent = s.sub;
+  var dots = "";
+  for (var i = 0; i < ORAL_STEPS.length; i++){
+    dots += '<i class="' + (i < oralIdx ? "on" : "") + '"></i>';
+  }
+  $("oral-dots").innerHTML = dots;
+  $("btn-oral-next").textContent = oralIdx === ORAL_STEPS.length - 1 ? "全部完成了 ✓" : "做好了，下一步";
+  $("btn-oral-prev").disabled = oralIdx === 0;
+  $("btn-oral-prev").style.opacity = oralIdx === 0 ? ".4" : "1";
+  if (speakIt) speak(s.say);
+}
+$("btn-oral-next").addEventListener("click", function(){
+  if (oralIdx < ORAL_STEPS.length - 1){
+    oralIdx++; displayOral(true);
+  } else {
+    state.oralTimes.push(nowTime());
+    renderSummary();
+    chime();
+    speak("口腔清潔完成了，做得好。");
+    toast("口腔清潔完成，已記錄");
+    show("home");
+  }
+});
+$("btn-oral-prev").addEventListener("click", function(){
+  if (oralIdx > 0){ oralIdx--; displayOral(true); }
+});
+$("btn-oral-speak").addEventListener("click", function(){
+  speak(ORAL_STEPS[oralIdx].say);
+});
+
+/* ================= records / summary ================= */
+function renderSummary(){
+  $("sum-swallow").textContent = state.swallowTimes.length;
+  $("sum-ex").textContent = Object.keys(state.exerciseDone).length;
+  $("sum-oral").textContent = state.oralTimes.length;
+}
+function renderRecords(){
+  var sw = $("rec-swallow");
+  sw.innerHTML = state.swallowTimes.length
+    ? state.swallowTimes.map(function(t, i){
+        return "<li><span>第 " + (i + 1) + " 次</span><span>" + t + "</span></li>";
+      }).join("")
+    : '<li class="empty">還沒有記錄</li>';
+  var exHtml = EXERCISES.map(function(ex){
+    var rec = state.exerciseDone[ex.id];
+    return "<li><span>" + ex.name + "</span><span>"
+      + (rec ? "完成 " + rec.count + " 次（" + rec.last + "）" : "尚未完成")
+      + "</span></li>";
+  }).join("");
+  $("rec-ex").innerHTML = exHtml;
+  var or = $("rec-oral");
+  or.innerHTML = state.oralTimes.length
+    ? state.oralTimes.map(function(t, i){
+        return "<li><span>第 " + (i + 1) + " 次</span><span>" + t + "</span></li>";
+      }).join("")
+    : '<li class="empty">還沒有記錄</li>';
+}
+var resetArmed = false, resetTimer = null;
+$("btn-rec-reset").addEventListener("click", function(){
+  if (!resetArmed){
+    resetArmed = true;
+    this.textContent = "確定要清除全部記錄嗎？再按一次";
+    resetTimer = setTimeout(function(){
+      resetArmed = false;
+      $("btn-rec-reset").textContent = "清除記錄";
+    }, 4000);
+    return;
+  }
+  clearTimeout(resetTimer); resetArmed = false;
+  this.textContent = "清除記錄";
+  state.swallowTimes = []; state.exerciseDone = {}; state.oralTimes = [];
+  renderSummary(); renderRecords();
+  toast("記錄已清除");
+});
+
+renderSummary();
+renderExList();
+</script>
+</body>
+</html>
