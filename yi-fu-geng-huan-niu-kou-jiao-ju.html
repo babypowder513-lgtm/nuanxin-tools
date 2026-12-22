@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<!-- Color matching needs true colors, so this tool stays in light mode. -->
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>衣服更換鈕扣教具</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    color: #1e3448;
+    background-color: #e9f1f6;
+    background-image: radial-gradient(#d3e2ec 1.6px, transparent 1.7px);
+    background-size: 26px 26px;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button { font-family: inherit; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #f2a03d; outline-offset: 2px; }
+
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 16px 16px 40px; }
+
+  /* ---------- mode tabs ---------- */
+  .tabs {
+    display: flex; gap: 6px; padding: 6px;
+    background: #ffffff; border: 1px solid #d7e5ee; border-radius: 18px;
+    box-shadow: 0 4px 18px rgba(30, 70, 100, .08);
+  }
+  .tabs button {
+    flex: 1; min-height: 58px; border: 0; border-radius: 13px;
+    background: transparent; color: #4a657c;
+    font-size: 1.12rem; font-weight: 700; line-height: 1.25; padding: 8px 6px;
+  }
+  .tabs button small { display: block; font-size: .8rem; font-weight: 500; opacity: .85; margin-top: 2px; }
+  .tabs button[aria-pressed="true"] { background: #17556e; color: #fff; }
+
+  .layout { display: grid; gap: 16px; margin-top: 16px; }
+  @media (min-width: 920px) {
+    .layout { grid-template-columns: minmax(0, 1.05fr) minmax(350px, .95fr); align-items: start; }
+    .stage-card { position: sticky; top: 16px; }
+  }
+
+  .card {
+    background: #ffffff; border: 1px solid #d7e5ee; border-radius: 24px;
+    box-shadow: 0 6px 24px rgba(30, 70, 100, .09);
+    padding: 20px;
+  }
+  .instruction {
+    margin: 0 0 6px; text-align: center;
+    font-size: 1.18rem; font-weight: 700; color: #17556e; line-height: 1.45;
+  }
+  .shirt-box { position: relative; width: min(340px, 82vw); margin: 4px auto 0; aspect-ratio: 4 / 5; }
+  @media (min-width: 620px) { .shirt-box { width: min(460px, 60vw); } }
+  /* On a phone in practice mode, shrink the shirt so the target,
+     the shirt and the color palette share one screen. */
+  @media (max-width: 919px) {
+    .instruction { font-size: 1.05rem; }
+    body.practice .shirt-box { width: min(215px, 56vw); }
+    body.practice .seq-label { margin-top: 8px; }
+    body.practice .seq li { padding: 4px 11px 4px 5px; font-size: .92rem; }
+    body.practice .seq .num, body.practice .seq .dot { width: 22px; height: 22px; }
+  }
+  .shirt-box svg { display: block; width: 100%; height: 100%; }
+  .pos-btn {
+    position: absolute; transform: translate(-50%, -50%);
+    border-radius: 50%; border: 0; background: transparent; padding: 0;
+    min-width: 48px; min-height: 48px;
+  }
+  .pos-btn:focus-visible { outline: 3px solid #f2a03d; outline-offset: 3px; }
+
+  /* ---------- sequence chips ---------- */
+  .seq-label { margin: 14px 0 8px; text-align: center; font-size: .95rem; font-weight: 700; color: #5b7488; letter-spacing: .04em; }
+  .seq { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .seq li {
+    display: flex; align-items: center; gap: 7px;
+    background: #f2f7fb; border: 1px solid #dde9f1; border-radius: 999px;
+    padding: 6px 14px 6px 7px; font-weight: 700; font-size: 1rem;
+  }
+  .seq .num {
+    width: 26px; height: 26px; border-radius: 50%; flex: none;
+    background: #17556e; color: #fff; font-size: .88rem;
+    display: grid; place-items: center;
+  }
+  .seq .dot { width: 26px; height: 26px; border-radius: 50%; flex: none; border: 2px solid rgba(30,52,72,.18); }
+
+  /* ---------- side panel ---------- */
+  .panel h2 { margin: 0 0 12px; font-size: 1.05rem; color: #17556e; }
+  .panel section + section { margin-top: 24px; padding-top: 20px; border-top: 1px solid #e3edf4; }
+
+  .btn-new {
+    width: 100%; min-height: 64px; border: 0; border-radius: 16px;
+    background: #e8641f; color: #fff; font-size: 1.35rem; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    box-shadow: 0 6px 16px rgba(232, 100, 31, .35);
+  }
+  .btn-new:active { transform: translateY(1px); }
+  .btn-row { display: flex; gap: 10px; margin-top: 10px; }
+  .btn-sub {
+    flex: 1; min-height: 54px; border-radius: 14px; padding: 8px 6px;
+    background: #fff; border: 2px solid #b9d2e2; color: #17556e;
+    font-size: 1rem; font-weight: 700; line-height: 1.3;
+  }
+  .status { min-height: 1.5em; margin: 10px 2px 0; font-size: .92rem; color: #5b7488; text-align: center; }
+
+  .setting { margin-bottom: 18px; }
+  .setting:last-child { margin-bottom: 0; }
+  .setting > p { margin: 0 0 8px; font-weight: 700; font-size: 1rem; }
+  .setting .hint { margin: 8px 2px 0; font-size: .88rem; color: #68808f; line-height: 1.5; font-weight: 400; }
+  .seg { display: flex; gap: 6px; background: #eef4f9; border-radius: 14px; padding: 5px; }
+  .seg button {
+    flex: 1; min-height: 52px; border: 0; border-radius: 10px; padding: 6px 4px;
+    background: transparent; color: #4a657c; font-size: 1.05rem; font-weight: 700; line-height: 1.3;
+  }
+  .seg button small { display: block; font-size: .78rem; font-weight: 500; opacity: .85; }
+  .seg button[aria-pressed="true"] { background: #17556e; color: #fff; box-shadow: 0 3px 10px rgba(23,85,110,.3); }
+
+  .toggle-row { display: flex; gap: 10px; }
+  .toggle {
+    flex: 1; min-height: 56px; border-radius: 14px; padding: 8px;
+    background: #fff; border: 2px solid #cfdfeb; color: #68808f;
+    font-size: 1rem; font-weight: 700; line-height: 1.35;
+  }
+  .toggle .state { display: block; font-size: .85rem; font-weight: 500; }
+  .toggle[aria-pressed="true"] { border-color: #17556e; color: #17556e; background: #eaf3f9; }
+
+  /* ---------- practice palette ---------- */
+  #practice-panel[hidden] { display: none; }
+  .pick-label { margin: 0 0 10px; font-weight: 700; font-size: 1.02rem; }
+  .pick-label strong { color: #e8641f; }
+  .palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 8px; }
+  .palette button {
+    min-height: 76px; border-radius: 14px; padding: 8px 2px 6px;
+    background: #f7fafc; border: 2px solid #e0ebf2;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    font-size: .86rem; font-weight: 700; color: #33506a;
+  }
+  .palette button:active { border-color: #17556e; background: #eaf3f9; }
+  .palette .cap {
+    width: 44px; height: 44px; border-radius: 50%; flex: none;
+    border: 3px solid rgba(30,52,72,.22);
+    box-shadow: inset 0 0 0 5px rgba(255,255,255,.28), 0 2px 5px rgba(30,52,72,.18);
+  }
+  .feedback { min-height: 1.6em; margin: 14px 0 0; font-size: 1.12rem; font-weight: 900; text-align: center; line-height: 1.5; }
+  .feedback.good { color: #1e7d3c; }
+  .feedback.part { color: #b35c00; }
+  .stats { margin: 6px 0 0; text-align: center; color: #68808f; font-size: .95rem; font-weight: 500; }
+  .btn-check {
+    flex: 1.4; min-height: 58px; border: 0; border-radius: 14px;
+    background: #1e7d3c; color: #fff; font-size: 1.18rem; font-weight: 900;
+  }
+  .btn-check:disabled { background: #b9cdd8; cursor: not-allowed; }
+  .btn-clear {
+    flex: 1; min-height: 58px; border-radius: 14px;
+    background: #fff; border: 2px solid #b9d2e2; color: #17556e;
+    font-size: 1.05rem; font-weight: 700;
+  }
+
+  @keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+  .btn-pop { transform-origin: center; transform-box: fill-box; animation: pop .35s ease; }
+  @media (prefers-reduced-motion: reduce) {
+    .btn-pop { animation: none; }
+    .btn-new:active { transform: none; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <div class="tabs" role="group" aria-label="模式選擇">
+    <button id="tab-show" aria-pressed="true">出題給個案<small>看螢幕，用實體鈕扣配對</small></button>
+    <button id="tab-practice" aria-pressed="false">螢幕上練習<small>直接在手機 / 平板點選</small></button>
+  </div>
+
+  <div class="layout">
+    <!-- shirt stage -->
+    <div class="card stage-card">
+      <p class="instruction" id="instruction">請由上到下，找出相同顏色的鈕扣放上去</p>
+      <div class="shirt-box" id="shirt-box"></div>
+      <p class="seq-label" id="seq-label">鈕扣順序（由上到下）</p>
+      <ol class="seq" id="seq"></ol>
+    </div>
+
+    <div>
+      <!-- practice palette -->
+      <div class="card panel" id="practice-panel" hidden>
+        <p class="pick-label" id="pick-label"></p>
+        <div class="palette" id="palette"></div>
+        <p class="feedback" id="feedback" aria-live="polite"></p>
+        <div class="btn-row">
+          <button class="btn-clear" id="btn-clear">清除重填</button>
+          <button class="btn-check" id="btn-check">檢查答案</button>
+        </div>
+        <p class="stats" id="stats"></p>
+      </div>
+
+      <!-- actions + settings -->
+      <div class="card panel" style="margin-top:16px">
+        <section aria-label="出題">
+          <button class="btn-new" id="btn-new">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+            換一題
+          </button>
+          <div class="btn-row">
+            <button class="btn-sub" id="btn-dl-one">下載這題圖片</button>
+            <button class="btn-sub" id="btn-dl-sheet">下載 6 題題卡</button>
+          </div>
+          <p class="status" id="status" aria-live="polite"></p>
+        </section>
+
+        <section aria-label="題目設定">
+          <h2>題目設定</h2>
+
+          <div class="setting">
+            <p>鈕扣數量</p>
+            <div class="seg" id="seg-count" role="group" aria-label="鈕扣數量">
+              <button data-count="3" aria-pressed="true">3 顆</button>
+              <button data-count="4" aria-pressed="false">4 顆</button>
+              <button data-count="5" aria-pressed="false">5 顆</button>
+              <button data-count="6" aria-pressed="false">6 顆</button>
+            </div>
+          </div>
+
+          <div class="setting">
+            <p>顏色難度</p>
+            <div class="seg" id="seg-level" role="group" aria-label="顏色難度">
+              <button data-level="basic" aria-pressed="true">入門<small>9 種基本色</small></button>
+              <button data-level="all" aria-pressed="false">進階<small>16 種，含相近色</small></button>
+            </div>
+            <p class="hint">進階會再加入桃紅、淺藍、淺綠、淺紫、金黃、青綠、灰色等與基本色相近的顏色，訓練顏色辨別。</p>
+          </div>
+
+          <div class="setting">
+            <div class="toggle-row">
+              <button class="toggle" id="tgl-repeat" aria-pressed="true">顏色可重複<span class="state">目前：開</span></button>
+              <button class="toggle" id="tgl-names" aria-pressed="true">顯示顏色名稱<span class="state">目前：開</span></button>
+            </div>
+            <p class="hint">黑色、灰色每題最多出現 1 顆，配合手邊瓶蓋的數量。</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* Colors match the bottle caps in the therapist's photo.
+     max = how many caps of that color are on hand (approx. from the photo). */
+  var COLORS = [
+    { id: "red",         name: "紅色",   hex: "#e23b30", dark: "#b3261e", basic: true,  max: 8 },
+    { id: "orange",      name: "橘色",   hex: "#f96d2b", dark: "#d14e12", basic: true,  max: 13 },
+    { id: "mustard",     name: "金黃色", hex: "#e9b10c", dark: "#b98600", basic: false, max: 6, light: true },
+    { id: "yellow",      name: "黃色",   hex: "#f6d90b", dark: "#c7a900", basic: true,  max: 3, light: true },
+    { id: "lightgreen",  name: "淺綠色", hex: "#a6e86b", dark: "#6fb83e", basic: false, max: 6, light: true },
+    { id: "green",       name: "綠色",   hex: "#2f9e4f", dark: "#1f7a39", basic: true,  max: 4 },
+    { id: "teal",        name: "青綠色", hex: "#35b5c2", dark: "#1e8a96", basic: false, max: 10 },
+    { id: "blue",        name: "藍色",   hex: "#2e8fe0", dark: "#1b6db4", basic: true,  max: 13 },
+    { id: "lightblue",   name: "淺藍色", hex: "#8fc7f2", dark: "#5e9bd6", basic: false, max: 5, light: true },
+    { id: "magenta",     name: "桃紅色", hex: "#f22fa2", dark: "#c2187a", basic: false, max: 9 },
+    { id: "pink",        name: "粉紅色", hex: "#f58fbc", dark: "#d65f93", basic: true,  max: 11, light: true },
+    { id: "lightpurple", name: "淺紫色", hex: "#9b7ede", dark: "#7556b8", basic: false, max: 3 },
+    { id: "purple",      name: "紫色",   hex: "#4e2e85", dark: "#37205f", basic: true,  max: 3 },
+    { id: "white",       name: "白色",   hex: "#ffffff", dark: "#aeb9c4", basic: true,  max: 5, light: true },
+    { id: "gray",        name: "灰色",   hex: "#9aa3ad", dark: "#707a85", basic: false, max: 1 },
+    { id: "black",       name: "黑色",   hex: "#26282b", dark: "#000000", basic: true,  max: 1 }
+  ];
+  var byId = {};
+  COLORS.forEach(function (c) { byId[c.id] = c; });
+
+  var state = {
+    mode: "show",        // "show" | "practice"
+    count: 3,
+    level: "basic",      // "basic" | "all"
+    repeat: true,
+    showNames: true,
+    target: [],          // color ids, top to bottom
+    answers: [],         // color ids or null (practice)
+    selected: 0,         // button position being filled
+    results: null,       // bool per position after checking
+    counted: false,      // stats already counted for this question
+    done: 0,
+    perfect: 0,
+    justPlaced: -1
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var shirtBox = $("shirt-box"), seqEl = $("seq"), seqLabel = $("seq-label"),
+      instruction = $("instruction"), statusEl = $("status"),
+      practicePanel = $("practice-panel"), paletteEl = $("palette"),
+      pickLabel = $("pick-label"), feedbackEl = $("feedback"),
+      checkBtn = $("btn-check"), statsEl = $("stats");
+
+  function pool() {
+    return COLORS.filter(function (c) { return state.level === "all" || c.basic; });
+  }
+
+  function generate(previous) {
+    var colors = pool(), n = state.count, pattern, tries = 0;
+    do {
+      pattern = [];
+      var used = {};
+      for (var i = 0; i < n; i++) {
+        var options = colors.filter(function (c) {
+          var cap = state.repeat ? Math.min(c.max, n <= 3 ? 2 : 3) : 1;
+          return (used[c.id] || 0) < cap;
+        });
+        var pick = options[Math.floor(Math.random() * options.length)];
+        pattern.push(pick.id);
+        used[pick.id] = (used[pick.id] || 0) + 1;
+      }
+      tries++;
+    } while (previous && pattern.join(",") === previous.join(",") && tries < 20);
+    return pattern;
+  }
+
+  function newQuestion() {
+    state.target = generate(state.target.length ? state.target : null);
+    state.answers = state.target.map(function () { return null; });
+    state.selected = 0;
+    state.results = null;
+    state.counted = false;
+    state.justPlaced = -1;
+    feedbackEl.textContent = "";
+    feedbackEl.className = "feedback";
+    render();
+  }
+
+  /* ---------- shirt drawing (shared by screen + exported images) ---------- */
+  function buttonYs(n) {
+    var top = 172, bottom = 422, ys = [];
+    for (var i = 0; i < n; i++) ys.push(n === 1 ? (top + bottom) / 2 : top + (bottom - top) * i / (n - 1));
+    return ys;
+  }
+  function buttonR(n) { return n <= 4 ? 27 : (n === 5 ? 24 : 21); }
+
+  function buttonSVG(colorId, x, y, r, opts) {
+    opts = opts || {};
+    var s = "";
+    if (opts.selected) {
+      s += '<circle cx="' + x + '" cy="' + y + '" r="' + (r + 8) + '" fill="none" stroke="#e8641f" stroke-width="4" stroke-dasharray="7 6"/>';
+    }
+    if (!colorId) {
+      s += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#ffffff" stroke="#94a9bb" stroke-width="3" stroke-dasharray="6 5"/>';
+      s += '<text x="' + x + '" y="' + (y + 7) + '" text-anchor="middle" font-size="20" font-weight="700" fill="#5b7488" font-family="sans-serif">' + (opts.number || "") + "</text>";
+      return s;
+    }
+    var c = byId[colorId];
+    var inner = c.light ? "rgba(30,52,72,.30)" : "rgba(255,255,255,.55)";
+    s += '<g' + (opts.pop ? ' class="btn-pop"' : "") + ">";
+    s += '<circle cx="' + x + '" cy="' + (y + 3) + '" r="' + r + '" fill="rgba(30,52,72,.18)"/>';
+    s += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c.hex + '" stroke="' + c.dark + '" stroke-width="3"/>';
+    s += '<circle cx="' + x + '" cy="' + y + '" r="' + (r - 3) + '" fill="none" stroke="' + c.dark + '" stroke-width="5" stroke-dasharray="3 4" opacity=".35"/>';
+    s += '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.66) + '" fill="none" stroke="' + inner + '" stroke-width="2.5"/>';
+    s += '<ellipse cx="' + (x - r * 0.34) + '" cy="' + (y - r * 0.42) + '" rx="' + (r * 0.36) + '" ry="' + (r * 0.2) + '" fill="#ffffff" opacity=".45" transform="rotate(-25 ' + (x - r * 0.34) + " " + (y - r * 0.42) + ')"/>';
+    s += "</g>";
+    if (opts.result !== undefined && opts.result !== null) {
+      var bx = x + r * 0.85, by = y - r * 0.85;
+      s += '<circle cx="' + bx + '" cy="' + by + '" r="14" fill="' + (opts.result ? "#1e7d3c" : "#d63a2f") + '" stroke="#ffffff" stroke-width="3"/>';
+      s += '<text x="' + bx + '" y="' + (by + 6) + '" text-anchor="middle" font-size="17" font-weight="900" fill="#ffffff" font-family="sans-serif">' + (opts.result ? "✓" : "✕") + "</text>";
+    }
+    return s;
+  }
+
+  var uidCounter = 0;
+  /* pattern: array of color ids or nulls. opts: {selected, results, popIndex} */
+  function shirtInner(pattern, opts) {
+    opts = opts || {};
+    var uid = "clip" + (++uidCounter);
+    var body = "M118 66 L282 66 L304 112 L296 452 Q295 464 283 464 L117 464 Q105 464 104 452 L96 112 Z";
+    var s = "";
+    s += '<defs><clipPath id="' + uid + '"><path d="' + body + '"/></clipPath></defs>';
+    /* sleeves */
+    s += '<path d="M124 68 L44 118 L57 416 Q58 430 72 430 L104 430 Q117 430 117 417 L110 206 Z" fill="#d9e8f3" stroke="#7e97ad" stroke-width="3.5" stroke-linejoin="round"/>';
+    s += '<path d="M276 68 L356 118 L343 416 Q342 430 328 430 L296 430 Q283 430 283 417 L290 206 Z" fill="#d9e8f3" stroke="#7e97ad" stroke-width="3.5" stroke-linejoin="round"/>';
+    s += '<path d="M54 388 L116 388" stroke="#7e97ad" stroke-width="3"/>';
+    s += '<path d="M346 388 L284 388" stroke="#7e97ad" stroke-width="3"/>';
+    /* body */
+    s += '<path d="' + body + '" fill="#f4f9fd" stroke="#7e97ad" stroke-width="3.5" stroke-linejoin="round"/>';
+    s += '<g clip-path="url(#' + uid + ')">';
+    [138, 166, 234, 262].forEach(function (x) {
+      s += '<rect x="' + x + '" y="60" width="11" height="410" fill="#dcebf6"/>';
+    });
+    s += '<rect x="187" y="110" width="26" height="360" fill="#e8f1f8"/>';
+    s += "</g>";
+    s += '<path d="M187 112 L187 464 M213 112 L213 464" stroke="#b7cbdc" stroke-width="2.5"/>';
+    s += '<path d="M108 440 L292 440" stroke="#b7cbdc" stroke-width="2.5" stroke-dasharray="6 5"/>';
+    /* chest pocket */
+    s += '<rect x="232" y="202" width="46" height="50" rx="7" fill="#eef5fa" stroke="#a9c2d6" stroke-width="2.5"/>';
+    s += '<path d="M232 220 L278 220" stroke="#a9c2d6" stroke-width="2.5"/>';
+    /* collar */
+    s += '<path d="M148 58 Q200 80 252 58 L252 78 Q200 100 148 78 Z" fill="#cfe1ef" stroke="#7e97ad" stroke-width="3" stroke-linejoin="round"/>';
+    s += '<path d="M150 62 L250 62 L200 120 Z" fill="#fdebd7"/>';
+    s += '<path d="M150 60 L200 120 L170 142 L130 78 Z" fill="#e8f1f8" stroke="#7e97ad" stroke-width="3.5" stroke-linejoin="round"/>';
+    s += '<path d="M250 60 L200 120 L230 142 L270 78 Z" fill="#e8f1f8" stroke="#7e97ad" stroke-width="3.5" stroke-linejoin="round"/>';
+    /* buttons */
+    var ys = buttonYs(pattern.length), r = buttonR(pattern.length);
+    pattern.forEach(function (colorId, i) {
+      s += buttonSVG(colorId, 200, ys[i], r, {
+        number: i + 1,
+        selected: opts.selected === i,
+        result: opts.results ? opts.results[i] : null,
+        pop: opts.popIndex === i
+      });
+    });
+    return s;
+  }
+
+  /* ---------- rendering ---------- */
+  function render() {
+    var practice = state.mode === "practice";
+    document.body.classList.toggle("practice", practice);
+    instruction.textContent = practice
+      ? "看目標順序，點選鈕扣位置，再選相同顏色"
+      : "請由上到下，找出相同顏色的鈕扣放上去";
+    seqLabel.textContent = practice ? "目標順序（由上到下）" : "鈕扣順序（由上到下）";
+
+    var shown = practice ? state.answers : state.target;
+    var svg = '<svg viewBox="0 0 400 500" role="img" aria-label="襯衫，鈕扣顏色由上到下：' +
+      state.target.map(function (id) { return byId[id].name; }).join("、") + '">' +
+      shirtInner(shown, {
+        selected: practice ? state.selected : -1,
+        results: practice ? state.results : null,
+        popIndex: state.justPlaced
+      }) + "</svg>";
+
+    var overlays = "";
+    if (practice) {
+      var ys = buttonYs(state.count), r = buttonR(state.count);
+      state.answers.forEach(function (a, i) {
+        var size = Math.max(r * 2 + 18, 52);
+        overlays += '<button class="pos-btn" data-pos="' + i + '" aria-label="第 ' + (i + 1) + " 顆鈕扣" +
+          (a ? "，目前是" + byId[a].name : "，尚未填色") + '" style="left:50%;top:' + (ys[i] / 5) +
+          '%;width:' + (size / 4) + '%;aspect-ratio:1"></button>';
+      });
+    }
+    shirtBox.innerHTML = svg + overlays;
+    state.justPlaced = -1;
+
+    if (practice) {
+      Array.prototype.forEach.call(shirtBox.querySelectorAll(".pos-btn"), function (btn) {
+        btn.addEventListener("click", function () {
+          state.selected = parseInt(btn.getAttribute("data-pos"), 10);
+          render();
+        });
+      });
+    }
+
+    seqEl.innerHTML = state.target.map(function (id, i) {
+      var c = byId[id];
+      return '<li><span class="num">' + (i + 1) + '</span><span class="dot" style="background:' +
+        c.hex + '"></span>' + (state.showNames ? c.name : "") + "</li>";
+    }).join("");
+
+    practicePanel.hidden = !practice;
+    if (practice) renderPractice();
+  }
+
+  function renderPractice() {
+    pickLabel.innerHTML = "現在填：<strong>第 " + (state.selected + 1) + " 顆</strong>（由上往下數）";
+    paletteEl.innerHTML = pool().map(function (c) {
+      return '<button data-color="' + c.id + '" aria-label="填入' + c.name + '">' +
+        '<span class="cap" style="background:' + c.hex + ';border-color:' + c.dark + '"></span>' +
+        (state.showNames ? c.name : "") + "</button>";
+    }).join("");
+    Array.prototype.forEach.call(paletteEl.querySelectorAll("button"), function (btn) {
+      btn.addEventListener("click", function () { placeColor(btn.getAttribute("data-color")); });
+    });
+
+    var filled = state.answers.filter(function (a) { return a; }).length;
+    checkBtn.disabled = filled < state.count;
+    checkBtn.textContent = filled < state.count ? "檢查答案（還差 " + (state.count - filled) + " 顆）" : "檢查答案";
+    statsEl.textContent = "已完成 " + state.done + " 題 · 全對 " + state.perfect + " 題";
+  }
+
+  function placeColor(colorId) {
+    state.answers[state.selected] = colorId;
+    state.justPlaced = state.selected;
+    if (state.results) state.results[state.selected] = null;
+    feedbackEl.textContent = "";
+    feedbackEl.className = "feedback";
+    /* advance to the next empty position */
+    for (var step = 1; step <= state.count; step++) {
+      var idx = (state.selected + step) % state.count;
+      if (!state.answers[idx]) { state.selected = idx; break; }
+    }
+    render();
+  }
+
+  function checkAnswers() {
+    state.results = state.answers.map(function (a, i) { return a === state.target[i]; });
+    var correct = state.results.filter(Boolean).length;
+    if (!state.counted) {
+      state.counted = true;
+      state.done++;
+      if (correct === state.count) state.perfect++;
+    }
+    if (correct === state.count) {
+      feedbackEl.textContent = "全部答對了，做得很好！";
+      feedbackEl.className = "feedback good";
+    } else {
+      feedbackEl.textContent = "答對 " + correct + " / " + state.count + " 顆，再看看打 ✕ 的位置";
+      feedbackEl.className = "feedback part";
+    }
+    render();
+    /* render() rebuilds the panel but feedback text is outside its reset path */
+    feedbackEl.textContent = correct === state.count
+      ? "全部答對了，做得很好！"
+      : "答對 " + correct + " / " + state.count + " 顆，再看看打 ✕ 的位置";
+    feedbackEl.className = "feedback " + (correct === state.count ? "good" : "part");
+  }
+
+  /* ---------- image export ---------- */
+  function svgToPng(svgString, width, height, filename) {
+    statusEl.textContent = "正在產生圖片…";
+    var blob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function () {
+      var canvas = document.createElement("canvas");
+      canvas.width = width; canvas.height = height;
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(img, 0, 0, width, height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(function (png) {
+        if (!png) { statusEl.textContent = "圖片產生失敗，請再試一次"; return; }
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(png);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        statusEl.textContent = "圖片已下載：" + filename;
+      }, "image/png");
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      statusEl.textContent = "圖片產生失敗，請再試一次";
+    };
+    img.src = url;
+  }
+
+  function exportOne() {
+    var n = state.count;
+    var seq = state.target.map(function (id, i) {
+      var c = byId[id];
+      var x = 450 + (i - (n - 1) / 2) * 118;
+      return '<circle cx="' + x + '" cy="905" r="36" fill="' + c.hex + '" stroke="' + c.dark + '" stroke-width="4"/>' +
+        '<text x="' + x + '" y="972" text-anchor="middle" font-size="30" font-weight="700" fill="#1e3448" font-family="sans-serif">' +
+        (i + 1) + ". " + c.name + "</text>";
+    }).join("");
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1080" width="900" height="1080">' +
+      '<rect width="900" height="1080" fill="#ffffff"/>' +
+      '<text x="450" y="78" text-anchor="middle" font-size="46" font-weight="900" fill="#17556e" font-family="sans-serif">鈕扣顏色配對</text>' +
+      '<g transform="translate(170 105) scale(1.4)">' + shirtInner(state.target, {}) + "</g>" +
+      seq +
+      '<text x="450" y="1040" text-anchor="middle" font-size="30" fill="#5b7488" font-family="sans-serif">請由上到下，找出相同顏色的鈕扣放上去</text>' +
+      "</svg>";
+    svgToPng(svg, 1350, 1620, "鈕扣配對題目.png");
+  }
+
+  function exportSheet() {
+    var patterns = [], prev = null, i;
+    for (i = 0; i < 6; i++) { prev = generate(prev); patterns.push(prev); }
+    var cells = patterns.map(function (pattern, idx) {
+      var col = idx % 2, row = Math.floor(idx / 2);
+      var x = 55 + col * 590, y = 140 + row * 525;
+      return '<rect x="' + x + '" y="' + y + '" width="540" height="505" rx="24" fill="#f7fafc" stroke="#d7e5ee" stroke-width="3"/>' +
+        '<text x="' + (x + 34) + '" y="' + (y + 52) + '" font-size="34" font-weight="900" fill="#17556e" font-family="sans-serif">第 ' + (idx + 1) + " 題</text>" +
+        '<g transform="translate(' + (x + 96) + " " + (y + 58) + ') scale(0.87)">' + shirtInner(pattern, {}) + "</g>";
+    }).join("");
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1754" width="1240" height="1754">' +
+      '<rect width="1240" height="1754" fill="#ffffff"/>' +
+      '<text x="620" y="88" text-anchor="middle" font-size="50" font-weight="900" fill="#17556e" font-family="sans-serif">鈕扣顏色配對題卡</text>' +
+      cells + "</svg>";
+    svgToPng(svg, 1240, 1754, "鈕扣配對題卡6題.png");
+  }
+
+  /* ---------- controls ---------- */
+  function setMode(mode) {
+    state.mode = mode;
+    $("tab-show").setAttribute("aria-pressed", mode === "show" ? "true" : "false");
+    $("tab-practice").setAttribute("aria-pressed", mode === "practice" ? "true" : "false");
+    render();
+  }
+  $("tab-show").addEventListener("click", function () { setMode("show"); });
+  $("tab-practice").addEventListener("click", function () { setMode("practice"); });
+
+  $("btn-new").addEventListener("click", function () {
+    statusEl.textContent = "";
+    newQuestion();
+  });
+  $("btn-dl-one").addEventListener("click", exportOne);
+  $("btn-dl-sheet").addEventListener("click", exportSheet);
+  $("btn-clear").addEventListener("click", function () {
+    state.answers = state.target.map(function () { return null; });
+    state.selected = 0;
+    state.results = null;
+    feedbackEl.textContent = "";
+    feedbackEl.className = "feedback";
+    render();
+  });
+  checkBtn.addEventListener("click", checkAnswers);
+
+  function segWire(id, attr, apply) {
+    var seg = $(id);
+    Array.prototype.forEach.call(seg.querySelectorAll("button"), function (btn) {
+      btn.addEventListener("click", function () {
+        Array.prototype.forEach.call(seg.querySelectorAll("button"), function (b) {
+          b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+        });
+        apply(btn.getAttribute(attr));
+      });
+    });
+  }
+  segWire("seg-count", "data-count", function (v) {
+    state.count = parseInt(v, 10);
+    newQuestion();
+  });
+  segWire("seg-level", "data-level", function (v) {
+    state.level = v;
+    newQuestion();
+  });
+
+  function toggleWire(id, apply) {
+    var btn = $(id);
+    btn.addEventListener("click", function () {
+      var on = btn.getAttribute("aria-pressed") !== "true";
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.querySelector(".state").textContent = "目前：" + (on ? "開" : "關");
+      apply(on);
+    });
+  }
+  toggleWire("tgl-repeat", function (on) { state.repeat = on; newQuestion(); });
+  toggleWire("tgl-names", function (on) { state.showNames = on; render(); });
+
+  newQuestion();
+})();
+</script>
+</body>
+</html>

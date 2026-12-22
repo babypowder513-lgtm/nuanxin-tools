@@ -1,0 +1,1103 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>溫和認知遊戲</title>
+<style>
+:root{
+  --bg:#eef6f1; --surface:#ffffff; --ink:#17352b; --muted:#46655a;
+  --accent:#1d7a5f; --accent-ink:#ffffff; --soft:#dcefe4; --line:#b9d6c7;
+  --warm:#f59e0b; --pink:#ec4899; --blue:#2563eb; --shadow:0 10px 28px rgba(23,53,43,.14);
+  --stage:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#10201b; --surface:#1a3029; --ink:#eefaf3; --muted:#b7d3c5;
+    --accent:#34c48d; --accent-ink:#0b2018; --soft:#24443a; --line:#386354;
+    --shadow:0 10px 28px rgba(0,0,0,.4); --stage:#f7fbf8; }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:28px; line-height:1.45;
+  padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  /* the page must always scroll by dragging, even starting on a big button */
+  overflow-x:hidden; overflow-y:auto;
+  -webkit-overflow-scrolling:touch; touch-action:pan-y;
+  overscroll-behavior-y:auto;
+}
+button{font-family:inherit; cursor:pointer; min-height:72px; font-size:28px; border-radius:20px;
+  touch-action:manipulation; -webkit-user-select:none; user-select:none}
+a{touch-action:manipulation}
+button:focus-visible{outline:5px solid var(--warm); outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 16px 40px}
+.topbar{display:flex;flex-wrap:nowrap;gap:10px;justify-content:flex-end;margin-bottom:8px}
+.tool-btn{background:var(--surface);color:var(--ink);border:3px solid var(--line);padding:8px 16px;font-weight:700;box-shadow:var(--shadow);white-space:nowrap}
+@media(max-width:560px){.topbar .tool-btn{flex:1;padding:8px 6px}}
+.tool-btn[aria-pressed="true"]{background:var(--soft)}
+h1{font-size:clamp(36px,6vw,54px);margin:10px 0 4px;line-height:1.2}
+.lead{font-size:clamp(26px,4vw,34px);color:var(--muted);margin:0 0 22px}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:980px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{
+  background:var(--surface);color:var(--ink);border:4px solid var(--line);border-radius:28px;
+  padding:24px 16px 20px;min-height:210px;text-align:center;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+}
+.card:active{transform:scale(.98)}
+.card .pic{font-size:84px;line-height:1.1}
+.card .name{font-size:34px;font-weight:800}
+.card .desc{font-size:28px;color:var(--muted)}
+footer{margin-top:30px;background:var(--surface);border:3px solid var(--line);border-radius:22px;padding:20px 22px;font-size:28px;color:var(--muted)}
+.hidden{display:none!important}
+/* game screen */
+.gamebar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.gamebar .spacer{display:none}
+.gamebar button{padding:8px 10px;white-space:nowrap}
+@media(min-width:760px){.gamebar{display:flex}.gamebar .spacer{display:block;flex:1}.gamebar button{padding:12px 24px}}
+.big-btn{background:var(--accent);color:var(--accent-ink);border:none;padding:12px 28px;font-weight:800;box-shadow:var(--shadow)}
+.ghost-btn{background:var(--surface);color:var(--ink);border:3px solid var(--line);padding:12px 24px;font-weight:700}
+h2.game-title{font-size:clamp(36px,6vw,52px);margin:6px 0 2px}
+.instruction{font-size:clamp(30px,5vw,42px);font-weight:700;margin:0 0 16px}
+.stage{background:var(--stage);color:#17352b;border:4px solid var(--line);border-radius:30px;box-shadow:var(--shadow);padding:18px 14px;position:relative;overflow:hidden}
+@media(max-width:560px){
+  h2.game-title{font-size:34px}
+  .instruction{font-size:28px;margin-bottom:10px}
+  .gamebar button{min-height:64px}
+  .feedback{min-height:44px;margin-top:10px}
+  .controls{margin-top:10px}
+}
+@media(min-width:760px){.stage{padding:22px}}
+.feedback{min-height:52px;font-size:32px;font-weight:800;text-align:center;margin:16px 0 4px;color:var(--accent)}
+@media (prefers-color-scheme: dark){.feedback{color:#5ee0ae}}
+.controls{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:16px}
+.controls button{padding:12px 30px;font-weight:800}
+.choice-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.choice{
+  background:#fff;color:#17352b;border:5px solid var(--line);border-radius:28px;min-height:230px;min-width:0;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 6px;
+}
+.choice .pic{font-size:min(26vw,120px);line-height:1.15}
+.choice .name{font-size:36px;font-weight:800}
+.choice:active{transform:scale(.98)}
+.choice.hint{border-color:var(--warm);outline:8px solid rgba(245,158,11,.55);animation:hintPulse 1.2s ease-in-out infinite}
+@keyframes hintPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.yesno{min-height:190px;min-width:0;font-size:64px;font-weight:900;color:#fff;border:none;padding:8px 4px}
+.yesno.yes{background:#1d9e6c}.yesno.no{background:#e07b2a}
+.big-pic{text-align:center;font-size:min(42vw,230px);line-height:1.2;padding:6px 0}
+.listen-btn{display:block;margin:4px auto 6px;background:var(--blue);color:#fff;border:none;padding:16px 40px;font-size:36px;font-weight:900;border-radius:999px;box-shadow:var(--shadow)}
+/* surprise */
+.surprise-stage{height:50vh;min-height:340px;border-radius:30px;position:relative;overflow:hidden;border:4px solid var(--line);box-shadow:var(--shadow);touch-action:manipulation;cursor:pointer}
+.bg-garden{background:linear-gradient(180deg,#bfe8ff 0%,#dff6e3 55%,#9fdcab 100%)}
+.bg-sky{background:linear-gradient(180deg,#8ec9ff 0%,#cfeaff 60%,#fff3d6 100%)}
+.bg-ocean{background:linear-gradient(180deg,#a5e3ff 0%,#5fc3e8 55%,#1d7fb8 100%)}
+.surprise-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(32px,6vw,48px);font-weight:900;color:#17352b;text-shadow:0 2px 0 rgba(255,255,255,.7);pointer-events:none;text-align:center;padding:20px}
+.pop{position:absolute;pointer-events:none;transform:translate(-50%,-50%);animation:floatUp 2.9s ease-out forwards}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}18%{opacity:1;transform:translate(-50%,-65%) scale(1.15)}35%{transform:translate(-50%,-80%) scale(1)}100%{opacity:0;transform:translate(-50%,-230%) scale(1.05) rotate(10deg)}}
+.count-line{text-align:center;font-size:30px;font-weight:700;color:var(--muted);margin-top:14px}
+/* color match */
+.target-blob{width:min(46vw,220px);height:min(46vw,220px);border-radius:50%;margin:8px auto 6px;border:6px solid rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-size:90px;position:relative}
+.color-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+.color-row.three{grid-template-columns:repeat(3,1fr)}
+.color-btn{min-height:170px;min-width:0;border:6px solid rgba(0,0,0,.18);border-radius:28px;font-size:40px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:8px 4px}
+.color-btn.hint{outline:8px solid var(--warm);animation:hintPulse 1.2s ease-in-out infinite}
+.bloom{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;animation:bloomIn .8s ease-out}
+@keyframes bloomIn{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.25);opacity:1}100%{transform:scale(1);opacity:1}}
+/* follow dot */
+.follow-stage{height:50vh;min-height:340px}
+.dot{position:absolute;width:150px;height:150px;border-radius:50%;border:6px solid rgba(255,255,255,.9);box-shadow:0 12px 30px rgba(0,0,0,.25);font-size:56px;font-weight:900;color:#fff;display:flex;align-items:center;justify-content:center;animation:hintPulse 1.8s ease-in-out infinite}
+.star-burst{position:absolute;pointer-events:none;font-size:64px;transform:translate(-50%,-50%);animation:floatUp 1.6s ease-out forwards;z-index:5}
+/* music */
+.music-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(min-width:820px){.music-grid{grid-template-columns:repeat(3,1fr)}}
+.music-card{background:#fff;color:#17352b;border:5px solid var(--line);border-radius:26px;min-height:190px;min-width:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 6px}
+.music-card .pic{font-size:min(20vw,78px);line-height:1.1}
+.music-card .name{font-size:34px;font-weight:800}
+.music-card.playing{border-color:var(--accent);background:#e4f6ec;outline:6px solid rgba(29,122,95,.4)}
+.now-playing{text-align:center;font-size:36px;font-weight:900;margin:18px 0 0;min-height:54px}
+
+.music-section{font-size:36px;font-weight:900;margin:18px 0 4px;color:#17352b}
+.music-section:first-child{margin-top:2px}
+.music-note{font-size:28px;color:#46655a;margin:0 0 10px}
+.music-card .sub{font-size:28px;color:#46655a;font-weight:700}
+@media(max-width:560px){
+  .music-card{min-height:158px}
+  .music-card .name{font-size:30px}
+  .play-link{min-height:104px;margin-top:14px}
+  .player-back{margin-top:12px;padding:12px 32px}
+}
+.player-title{text-align:center;font-size:clamp(36px,6vw,48px);font-weight:900;margin:16px 0 0;color:#17352b}
+.player-singer{text-align:center;font-size:32px;font-weight:700;color:#46655a;margin:2px 0 0}
+.player-note{text-align:center;font-size:28px;color:#46655a;margin:12px 0 0}
+.player-back{display:block;margin:16px auto 4px;background:var(--accent);color:var(--accent-ink);border:none;padding:16px 40px;font-size:36px;font-weight:900;border-radius:999px;box-shadow:var(--shadow)}
+.play-link{display:flex;align-items:center;justify-content:center;gap:14px;margin:20px auto 6px;max-width:640px;min-height:120px;padding:18px 28px;background:#d92323;color:#fff;font-size:clamp(36px,6vw,48px);font-weight:900;text-decoration:none;border-radius:999px;box-shadow:var(--shadow);text-align:center}
+.play-link:active{transform:scale(.98)}
+/* coloring */
+.color-stage{text-align:center}
+.color-stage svg{width:100%;max-width:560px;height:auto;max-height:52vh}
+.region{cursor:pointer;transition:fill .25s}
+.palette{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:18px}
+.swatch{width:92px;height:92px;min-height:92px;border-radius:50%;border:6px solid rgba(0,0,0,.2);padding:0}
+.swatch.selected{outline:7px solid var(--ink);outline-offset:3px;transform:scale(1.1)}
+/* drum */
+.drum-wrap{text-align:center;padding:10px 0 4px}
+.drum{
+  width:min(70vw,320px);height:min(70vw,320px);border-radius:50%;border:none;font-size:min(38vw,170px);
+  background:radial-gradient(circle at 50% 42%,#fff7e6,#ffd9a0 62%,#f0a856);box-shadow:0 18px 40px rgba(0,0,0,.22);
+  display:inline-flex;align-items:center;justify-content:center;position:relative;
+}
+.drum.beat{animation:drumBeat .32s ease-out}
+.drum.tapped{animation:drumTap .38s ease-out}
+@keyframes drumBeat{0%{transform:scale(1.045)}100%{transform:scale(1)}}
+@keyframes drumTap{0%{transform:scale(.9)}55%{transform:scale(1.09)}100%{transform:scale(1)}}
+.toggle-on{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important}
+.toast{
+  position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  transform:translateX(-50%);background:#17352b;color:#fff;font-size:28px;font-weight:700;
+  padding:16px 26px;border-radius:18px;box-shadow:var(--shadow);z-index:50;max-width:92vw;text-align:center;
+  pointer-events:none;
+}
+@media (prefers-reduced-motion: reduce){
+  .dot,.choice.hint,.music-card.playing{animation:none}
+  .pop{animation-duration:.6s}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar" id="topbar">
+    <button class="tool-btn" id="voiceBtn" aria-pressed="true">🔊 語音：開</button>
+    <button class="tool-btn" id="fsBtn">⛶ 全螢幕</button>
+  </div>
+
+  <main id="home">
+    <h1>想玩哪一個呢？</h1>
+    <p class="lead">慢慢來，點一點就好。沒有計時，也不會答錯扣分。</p>
+    <div class="grid" id="gameGrid"></div>
+    <footer>
+      本遊戲為輔助陪伴與練習，請由家屬或治療師陪同一起玩，不能取代專業評估。
+      個案疲累或不安時，請先休息。無登入、不儲存個人資料。
+    </footer>
+  </main>
+
+  <section id="gameScreen" class="hidden" aria-live="polite">
+    <div class="gamebar">
+      <button class="big-btn" id="homeBtn">🏠 回首頁</button>
+      <button class="ghost-btn" id="speakBtn">🗣️ 唸題目</button>
+      <div class="spacer"></div>
+      <button class="ghost-btn" id="voiceBtn2" aria-pressed="true">🔊 語音：開</button>
+      <button class="ghost-btn" id="fsBtn2">⛶ 全螢幕</button>
+    </div>
+    <h2 class="game-title" id="gameTitle"></h2>
+    <p class="instruction" id="gameInstruction"></p>
+    <div id="stageHost"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="controls" id="gameControls"></div>
+  </section>
+</div>
+<div class="toast hidden" id="toast"></div>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+function $(id){return document.getElementById(id)}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function rand(min,max){return min+Math.random()*(max-min)}
+var toastTimer=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.add("hidden")},3400)}
+
+/* ---------- voice ---------- */
+var voiceOn=true, zhVoice=null;
+function loadVoices(){
+  if(!("speechSynthesis" in window))return;
+  var vs=speechSynthesis.getVoices();
+  zhVoice=vs.filter(function(v){return /zh[-_]TW/i.test(v.lang)})[0]
+        || vs.filter(function(v){return /^zh/i.test(v.lang)})[0] || null;
+}
+if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+var speakTimer=null;
+function speak(text){
+  if(!voiceOn||!("speechSynthesis" in window))return;
+  /* let the tap finish and the screen update first, so speech can
+     never make the page feel frozen on iPad / iPhone */
+  clearTimeout(speakTimer);
+  speakTimer=setTimeout(function(){
+    if(!voiceOn)return;
+    try{
+      speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(text);
+      u.lang="zh-TW"; if(zhVoice)u.voice=zhVoice;
+      u.rate=0.85; u.pitch=1.1; u.volume=1;
+      speechSynthesis.speak(u);
+    }catch(e){}
+  },40);
+}
+function setVoice(on){
+  voiceOn=on;
+  [$("voiceBtn"),$("voiceBtn2")].forEach(function(b){
+    b.textContent=on?"🔊 語音：開":"🔇 語音：關";
+    b.setAttribute("aria-pressed",on?"true":"false");
+  });
+  if(!on&&"speechSynthesis" in window)speechSynthesis.cancel();
+  if(on)speak("語音打開了");
+}
+$("voiceBtn").onclick=function(){setVoice(!voiceOn)};
+$("voiceBtn2").onclick=function(){setVoice(!voiceOn)};
+
+/* ---------- audio ---------- */
+var AC=null;
+function audio(){
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(AC&&AC.state==="suspended"){
+    try{var p=AC.resume();if(p&&p.catch)p.catch(function(){})}catch(e){}
+  }
+  return AC;
+}
+function tone(freq,dur,type,vol,delay,slideTo){
+  var ac=audio(); if(!ac)return;
+  var t0=ac.currentTime+(delay||0);
+  var o=ac.createOscillator(),g=ac.createGain();
+  o.type=type||"sine"; o.frequency.setValueAtTime(freq,t0);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(30,slideTo),t0+dur);
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(vol||0.25,t0+0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+dur+0.05);
+}
+function noiseBurst(dur,filterFreq,vol,delay,filterType){
+  var ac=audio(); if(!ac)return null;
+  var t0=ac.currentTime+(delay||0);
+  var len=Math.max(1,Math.floor(ac.sampleRate*dur));
+  var buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=Math.random()*2-1;
+  var src=ac.createBufferSource();src.buffer=buf;
+  var f=ac.createBiquadFilter();f.type=filterType||"lowpass";f.frequency.value=filterFreq;
+  var g=ac.createGain();
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(vol,t0+0.08);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  src.connect(f);f.connect(g);g.connect(ac.destination);
+  src.start(t0);src.stop(t0+dur+0.05);
+  return src;
+}
+
+/* richer synthesis for recognizable everyday sounds */
+var sfxNodes=[],sfxTimers=[];
+function stopSfx(){
+  sfxTimers.forEach(function(id){clearTimeout(id)});sfxTimers=[];
+  sfxNodes.forEach(function(n){try{n.stop()}catch(e){}try{n.disconnect()}catch(e){}});
+  sfxNodes=[];
+}
+function synth(o){
+  var ac=audio();if(!ac)return;
+  var t0=ac.currentTime+(o.delay||0),dur=o.dur||0.5,vol=o.vol||0.25;
+  var filter=ac.createBiquadFilter();
+  filter.type=o.filterType||"lowpass";filter.frequency.value=o.filterFreq||4000;
+  if(o.q)filter.Q.value=o.q;
+  var g=ac.createGain();
+  var atk=(o.attack!=null?o.attack:0.03);
+  var rel=(o.release!=null?o.release:Math.min(0.18,dur*0.4));
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(vol,t0+atk);
+  if(dur-atk-rel>0.04){
+    g.gain.linearRampToValueAtTime(vol*(o.sustain!=null?o.sustain:0.85),t0+dur-rel);
+  }
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  filter.connect(g);g.connect(ac.destination);
+  function makeOsc(ratio,gainScale){
+    var osc=ac.createOscillator();osc.type=o.type||"sine";
+    var pts=o.points;
+    osc.frequency.setValueAtTime(Math.max(30,pts[0][1]*ratio),t0);
+    for(var i=1;i<pts.length;i++){
+      osc.frequency.exponentialRampToValueAtTime(Math.max(30,pts[i][1]*ratio),t0+pts[i][0]);
+    }
+    var og=ac.createGain();og.gain.value=gainScale;
+    osc.connect(og);og.connect(filter);
+    if(o.vibrato){
+      var lfo=ac.createOscillator(),lg=ac.createGain();
+      lfo.frequency.value=o.vibrato.rate;lg.gain.value=o.vibrato.depth*ratio;
+      lfo.connect(lg);lg.connect(osc.frequency);
+      lfo.start(t0);lfo.stop(t0+dur+0.05);sfxNodes.push(lfo);
+    }
+    osc.start(t0);osc.stop(t0+dur+0.05);sfxNodes.push(osc);
+  }
+  makeOsc(1,1);
+  if(o.harmonic)makeOsc(o.harmonicRatio||2,o.harmonic);
+}
+function sfxNoise(o){
+  var ac=audio();if(!ac)return;
+  var t0=ac.currentTime+(o.delay||0),dur=o.dur||0.15;
+  var len=Math.max(1,Math.floor(ac.sampleRate*dur));
+  var buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=Math.random()*2-1;
+  var src=ac.createBufferSource();src.buffer=buf;
+  var f=ac.createBiquadFilter();f.type=o.filterType||"bandpass";
+  f.frequency.value=o.filterFreq||1000;if(o.q)f.Q.value=o.q;
+  var g=ac.createGain();
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(o.vol||0.12,t0+0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  src.connect(f);f.connect(g);g.connect(ac.destination);
+  src.start(t0);src.stop(t0+dur+0.05);sfxNodes.push(src);
+}
+/* every sound plays two rounds so there is time to recognize it */
+function playTwice(once,dur){
+  stopSfx();once(0);
+  sfxTimers.push(setTimeout(function(){once(0)},Math.round((dur+0.55)*1000)));
+}
+
+var PENTA=[523.25,587.33,659.25,783.99,880,1046.5];
+function gentleChime(){tone(pick(PENTA),0.55,"sine",0.22)}
+function happyChime(){[659.25,783.99,1046.5].forEach(function(f,i){tone(f,0.6,"sine",0.2,i*0.13)})}
+
+/* encouragement: rich rotation, not dense (~half sound only) */
+var PRAISE=["很好喔","做得真好","你好棒","慢慢來，很好","有聽到喔","真不錯","好厲害","繼續喔，你可以的",
+"哇，很好","就是這樣","你做到了","好開心看到你玩","很專心喔","真棒，休息一下也可以","好，我們慢慢來",
+"有進步喔","你很用心","好聽的聲音","再一次也很好","你笑起來真好看","陪你一起玩真好","很穩喔","好，繼續","太好了"];
+var lastPraise="";
+function maybePraise(force){
+  if(!force&&Math.random()<0.5)return false;
+  var p=pick(PRAISE); if(p===lastPraise)p=pick(PRAISE);
+  lastPraise=p; speak(p); return true;
+}
+function setFeedback(text){$("feedback").textContent=text||""}
+
+/* ---------- fullscreen ---------- */
+function toggleFullscreen(){
+  try{
+    if(document.fullscreenElement){document.exitFullscreen()}
+    else{
+      var p=document.documentElement.requestFullscreen();
+      if(p&&p.catch)p.catch(function(){toast("這個瀏覽器不支援全螢幕，可以把平板橫放來玩")});
+    }
+  }catch(e){toast("這個瀏覽器不支援全螢幕，可以把平板橫放來玩")}
+}
+$("fsBtn").onclick=toggleFullscreen;
+$("fsBtn2").onclick=toggleFullscreen;
+
+/* Coming back from YouTube (or the app switching away and back) can
+   leave speech/audio half-started and the page feeling stuck.
+   Reset those so taps and scrolling work right away again. */
+function resetOnReturn(){
+  clearTimeout(speakTimer);
+  if("speechSynthesis" in window){try{speechSynthesis.cancel()}catch(e){}}
+  stopSfx(); stopMusic(); stopRhythm();
+  $("toast").classList.add("hidden");
+}
+window.addEventListener("pageshow",resetOnReturn);
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="visible")resetOnReturn();
+});
+
+/* ---------- game shell ---------- */
+var token=0, currentSpeak="", cleanupFns=[];
+function onCleanup(fn){cleanupFns.push(fn)}
+function runCleanup(){cleanupFns.forEach(function(f){try{f()}catch(e){}});cleanupFns=[]}
+function later(fn,ms){var tk=token;setTimeout(function(){if(tk===token)fn()},ms)}
+
+var GAMES=[
+ {id:"surprise",pic:"🌸",name:"點一點有驚喜",desc:"點任何地方都有花",instruction:"用手指點一點畫面，看看有什麼跑出來",render:renderSurprise},
+ {id:"sound",pic:"🐶",name:"聽聲音找圖片",desc:"聽一聽，選一張圖",instruction:"聽聽看，這是什麼聲音？再點一張圖片",render:renderSound},
+ {id:"color",pic:"🎨",name:"顏色配對",desc:"找一樣的顏色",instruction:"上面是什麼顏色？點下面一樣的顏色",render:renderColor},
+ {id:"follow",pic:"🔴",name:"跟著點",desc:"點亮亮的圓點",instruction:"看到亮亮的圓點，用手指點它",render:renderFollow},
+ {id:"music",pic:"🎵",name:"懷舊音樂點播",desc:"點一首來聽",instruction:"想聽哪一首？點大大的圖片",render:renderMusic},
+ {id:"naming",pic:"🍎",name:"大圖二選一",desc:"是，還是不是",instruction:"看大圖片，回答是，還是不是",render:renderNaming},
+ {id:"paint",pic:"🦋",name:"塗顏色",desc:"怎麼塗都好看",instruction:"先點一個顏色，再點圖案塗上去",render:renderPaint},
+ {id:"drum",pic:"🥁",name:"節奏拍拍",desc:"拍拍大鼓",instruction:"跟著鼓聲，拍一拍大鼓",render:renderDrum}
+];
+var grid=$("gameGrid");
+GAMES.forEach(function(g){
+  var b=document.createElement("button");b.className="card";
+  b.innerHTML='<span class="pic">'+g.pic+'</span><span class="name">'+g.name+'</span><span class="desc">'+g.desc+'</span>';
+  b.onclick=function(){openGame(g)};
+  grid.appendChild(b);
+});
+function openGame(g){
+  token++; runCleanup(); stopMusic(); stopRhythm();
+  audio();
+  $("home").classList.add("hidden");
+  $("topbar").classList.add("hidden");
+  $("gameScreen").classList.remove("hidden");
+  $("gameTitle").textContent=g.pic+" "+g.name;
+  $("gameInstruction").textContent=g.instruction;
+  currentSpeak=g.instruction;
+  setFeedback("");
+  $("stageHost").innerHTML=""; $("gameControls").innerHTML="";
+  window.scrollTo(0,0);
+  g.render($("stageHost"),$("gameControls"));
+  speak(g.instruction);
+}
+$("homeBtn").onclick=function(){
+  token++; runCleanup(); stopMusic(); stopRhythm();
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+  $("gameScreen").classList.add("hidden");
+  $("topbar").classList.remove("hidden");
+  $("home").classList.remove("hidden");
+  window.scrollTo(0,0);
+};
+$("speakBtn").onclick=function(){audio();speak(currentSpeak)};
+function ctrlBtn(parent,label,cls,fn){
+  var b=document.createElement("button");b.className=cls||"ghost-btn";b.textContent=label;b.onclick=fn;parent.appendChild(b);return b;
+}
+function starBurst(host,x,y){
+  var s=document.createElement("span");s.className="star-burst";s.textContent=pick(["⭐","🌟","✨","🌸"]);
+  s.style.left=x+"px";s.style.top=y+"px";host.appendChild(s);
+  setTimeout(function(){s.remove()},1700);
+}
+/* ---------- 1. 點一點有驚喜 ---------- */
+function renderSurprise(host,controls){
+  var bgs=[{cls:"bg-garden",label:"🌷 花園"},{cls:"bg-sky",label:"☁️ 天空"},{cls:"bg-ocean",label:"🌊 海洋"}];
+  var bgIdx=0,taps=0;
+  var stage=document.createElement("div");
+  stage.className="surprise-stage "+bgs[0].cls;
+  stage.innerHTML='<div class="surprise-hint">點一點這裡 🌸</div>';
+  host.appendChild(stage);
+  var count=document.createElement("div");count.className="count-line";
+  count.textContent="花園裡，慢慢點就好";host.appendChild(count);
+  var pics=["🌸","🌼","⭐","🦋","🌈","🌻","🎈","🌷","🐝","🍀","💛","🫧"];
+  stage.addEventListener("pointerdown",function(e){
+    audio();
+    var r=stage.getBoundingClientRect();
+    var x=e.clientX-r.left,y=e.clientY-r.top;
+    var hint=stage.querySelector(".surprise-hint");if(hint)hint.remove();
+    for(var i=0;i<3;i++){
+      var s=document.createElement("span");s.className="pop";
+      s.textContent=pick(pics);
+      s.style.left=(x+rand(-55,55))+"px";s.style.top=(y+rand(-35,35))+"px";
+      s.style.fontSize=rand(64,118)+"px";
+      stage.appendChild(s);
+      (function(el){setTimeout(function(){el.remove()},3000)})(s);
+    }
+    tone(pick(PENTA),0.7,"sine",0.22);
+    tone(pick(PENTA)*2,0.5,"sine",0.07,0.08);
+    taps++;
+    count.textContent=bgs[bgIdx].label+"　已經點了 "+taps+" 次，很好喔";
+    if(taps%9===0)maybePraise(true);
+  });
+  ctrlBtn(controls,"🖼️ 換背景","big-btn",function(){
+    bgIdx=(bgIdx+1)%bgs.length;
+    stage.className="surprise-stage "+bgs[bgIdx].cls;
+    count.textContent="換成"+bgs[bgIdx].label+"了，慢慢點就好";
+    gentleChime(); speak("換背景了");
+  });
+}
+
+/* ---------- 2. 聽聲音找圖片 ---------- */
+/* Only sounds with a very distinctive shape; rain/waves/rooster removed.
+   cat = pairing group: the two choices always come from different groups,
+   so similar sounds (dog vs cat, phone vs doorbell) never appear together. */
+var SOUNDS=[
+ {name:"小狗",pic:"🐶",cat:"animal",say:"這是小狗的叫聲，汪汪",dur:0.62,once:function(d){
+   [0,0.34].forEach(function(off){
+     synth({delay:d+off,dur:0.2,type:"sawtooth",points:[[0,340],[0.04,470],[0.13,260],[0.2,175]],
+       vol:0.3,filterType:"bandpass",filterFreq:850,q:0.9,harmonic:0.35,attack:0.012,release:0.07,sustain:0.7});
+     sfxNoise({delay:d+off,dur:0.13,vol:0.14,filterFreq:950,q:0.8});
+   });}},
+ {name:"小貓",pic:"🐱",cat:"animal",say:"這是小貓的叫聲，喵喵",dur:1.05,once:function(d){
+   synth({delay:d,dur:1.05,type:"sawtooth",points:[[0,540],[0.28,860],[0.55,900],[0.8,640],[1.02,430]],
+     vol:0.24,filterFreq:1500,harmonic:0.25,attack:0.09,release:0.25,sustain:0.9,
+     vibrato:{rate:20,depth:14}});}},
+ {name:"小鳥",pic:"🐦",cat:"animal",say:"這是小鳥的叫聲，啾啾啾",dur:0.62,once:function(d){
+   [2600,2850,3100].forEach(function(base,i){
+     synth({delay:d+i*0.21,dur:0.14,type:"sine",points:[[0,base],[0.07,base+900],[0.13,base+250]],
+       vol:0.2,attack:0.015,release:0.05});});}},
+ {name:"乳牛",pic:"🐮",cat:"animal",say:"這是乳牛的叫聲，哞",dur:1.25,once:function(d){
+   var pts=[[0,135],[0.3,172],[0.7,160],[1.05,128],[1.25,105]];
+   synth({delay:d,dur:1.25,type:"sawtooth",points:pts,vol:0.3,filterFreq:620,harmonic:0.4,
+     attack:0.12,release:0.3,sustain:0.9,vibrato:{rate:6,depth:7}});
+   synth({delay:d,dur:1.25,type:"sawtooth",points:pts,vol:0.12,filterType:"bandpass",
+     filterFreq:850,q:1,attack:0.12,release:0.3,sustain:0.9});}},
+ {name:"鴨子",pic:"🦆",cat:"animal",say:"這是鴨子的叫聲，呱呱",dur:0.62,once:function(d){
+   [0,0.34].forEach(function(off){
+     synth({delay:d+off,dur:0.22,type:"sawtooth",points:[[0,390],[0.06,330],[0.2,215]],
+       vol:0.27,filterType:"bandpass",filterFreq:1150,q:1.6,harmonic:0.3,attack:0.015,release:0.07});
+     sfxNoise({delay:d+off,dur:0.16,vol:0.08,filterFreq:1300,q:1});
+   });}},
+ {name:"青蛙",pic:"🐸",cat:"animal",say:"這是青蛙的叫聲，呱呱呱",dur:0.68,once:function(d){
+   [0,0.22,0.44].forEach(function(off){
+     synth({delay:d+off,dur:0.17,type:"square",points:[[0,128],[0.16,92]],
+       vol:0.28,filterFreq:520,harmonic:0.5,attack:0.02,release:0.06,sustain:0.85});});}},
+ {name:"電話",pic:"☎️",cat:"ring",say:"這是電話鈴聲，鈴鈴鈴",dur:1.0,once:function(d){
+   for(var i=0;i<14;i++){
+     synth({delay:d+i*0.07,dur:0.065,type:"triangle",points:[[0,i%2?1480:1180]],
+       vol:0.2,harmonic:0.3,attack:0.008,release:0.02});}}},
+ {name:"門鈴",pic:"🔔",cat:"ring",say:"這是門鈴聲，叮咚",dur:1.55,once:function(d){
+   [[880,0,0.75],[659,0.48,1.05]].forEach(function(n){
+     synth({delay:d+n[1],dur:n[2],type:"sine",points:[[0,n[0]]],vol:0.28,
+       harmonic:0.45,harmonicRatio:2.76,attack:0.01,release:n[2]*0.75,sustain:0.18});
+     sfxNoise({delay:d+n[1],dur:0.05,vol:0.03,filterType:"highpass",filterFreq:3000});});}},
+ {name:"鬧鐘",pic:"⏰",cat:"ring",say:"這是鬧鐘聲，嗶嗶嗶",dur:0.95,once:function(d){
+   [0,0.24,0.48,0.72].forEach(function(off){
+     synth({delay:d+off,dur:0.15,type:"square",points:[[0,1568]],vol:0.11,
+       filterFreq:3200,harmonic:0.2,attack:0.01,release:0.04});});}},
+ {name:"鐘聲",pic:"🛎️",cat:"ring",say:"這是鐘聲，噹",dur:1.9,once:function(d){
+   [[330,0.3,1.9],[660,0.16,1.5],[990,0.08,1.1],[1410,0.05,0.8]].forEach(function(p){
+     synth({delay:d,dur:p[2],type:"sine",points:[[0,p[0]]],vol:p[1],
+       attack:0.008,release:p[2]*0.6,sustain:0.12});});
+   sfxNoise({delay:d,dur:0.12,vol:0.12,filterType:"lowpass",filterFreq:900});}},
+ {name:"汽車喇叭",pic:"🚗",cat:"vehicle",say:"這是汽車喇叭聲，叭",dur:0.9,once:function(d){
+   [370,466].forEach(function(f){
+     synth({delay:d,dur:0.9,type:"square",points:[[0,f],[0.9,f]],vol:0.13,
+       filterFreq:1500,harmonic:0.2,attack:0.04,release:0.12,sustain:0.95});});}},
+ {name:"火車",pic:"🚂",cat:"vehicle",say:"這是火車汽笛聲，嘟嘟",dur:1.25,once:function(d){
+   [0,0.62].forEach(function(off){
+     [659,831].forEach(function(f){
+       synth({delay:d+off,dur:0.5,type:"triangle",points:[[0,f*0.97],[0.12,f],[0.5,f]],
+         vol:0.16,harmonic:0.15,attack:0.06,release:0.15,sustain:0.9,
+         vibrato:{rate:5,depth:4}});});});}}
+];
+SOUNDS.forEach(function(sd){sd.play=function(){playTwice(sd.once,sd.dur)}});
+function renderSound(host,controls){
+  var stage=document.createElement("div");stage.className="stage";host.appendChild(stage);
+  var deck=shuffle(SOUNDS),idx=0,current=null,wrong=0;
+  var first=true,done=false,qid=0,pending=null,autoTimer=null;
+  function clearPending(){if(pending){clearTimeout(pending);pending=null}}
+  function clearAuto(){if(autoTimer){clearTimeout(autoTimer);autoTimer=null}}
+  function schedule(ms,fn){
+    clearPending();var q=qid;
+    pending=setTimeout(function(){pending=null;if(q===qid)fn()},ms);
+  }
+  function next(){
+    stopSfx();clearPending();clearAuto();qid++;done=false;wrong=0;setFeedback("");
+    if(idx>=deck.length){deck=shuffle(SOUNDS);idx=0}
+    current=deck[idx++];
+    /* distractor from a different group: never two similar sounds together */
+    var other=pick(SOUNDS.filter(function(x){return x.cat!==current.cat}));
+    var opts=shuffle([current,other]);
+    stage.innerHTML="";
+    var listen=document.createElement("button");listen.className="listen-btn";
+    listen.textContent="🔊 再聽一次";
+    listen.onclick=function(){
+      audio();clearPending();
+      if("speechSynthesis" in window)speechSynthesis.cancel();
+      current.play();
+    };
+    stage.appendChild(listen);
+    var row=document.createElement("div");row.className="choice-row";stage.appendChild(row);
+    opts.forEach(function(opt){
+      var b=document.createElement("button");b.className="choice";
+      b.innerHTML='<span class="pic">'+opt.pic+'</span><span class="name">'+opt.name+'</span>';
+      b.onclick=function(){
+        if(done)return;
+        audio();clearPending();
+        if(opt===current){
+          done=true;clearAuto();stopSfx();
+          happyChime();setFeedback("對了，是"+current.name+" "+current.pic);
+          if(!maybePraise())speak("對了，是"+current.name);
+          var q=qid;later(function(){if(q===qid)next()},1900);
+        }else{
+          wrong++;stopSfx();
+          if(wrong===1){
+            tone(392,0.5,"sine",0.15);
+            setFeedback("沒關係，我們再聽一次");
+            speak("沒關係，我們再聽一次");
+            schedule(voiceOn?1700:500,function(){current.play()});
+          }else{
+            /* reveal the answer so nobody stays stuck; glowing picture
+               can still be tapped, and the game moves on by itself */
+            row.querySelectorAll(".choice").forEach(function(bb,i){
+              if(opts[i]===current)bb.classList.add("hint")});
+            setFeedback(current.say+" "+current.pic);
+            speak(current.say);
+            clearAuto();var q2=qid;
+            autoTimer=setTimeout(function(){
+              autoTimer=null;
+              if(q2===qid&&!done){done=true;next()}
+            },6500);
+          }
+        }
+      };
+      row.appendChild(b);
+    });
+    currentSpeak="聽聽看，這是什麼聲音？再點一張圖片";
+    if(first){
+      /* openGame already spoke the instruction as this question prompt */
+      first=false;
+      schedule(voiceOn?2400:600,function(){current.play()});
+    }else{
+      speak("聽聽看，這是什麼聲音？");
+      schedule(voiceOn?1900:500,function(){current.play()});
+    }
+  }
+  ctrlBtn(controls,"➡️ 換一題","ghost-btn",function(){setFeedback("");next()});
+  onCleanup(function(){clearPending();clearAuto();stopSfx()});
+  next();
+}
+
+/* ---------- 3. 顏色配對 ---------- */
+var COLORS=[
+ {name:"紅色",hex:"#e23b3b",ink:"#fff"},{name:"黃色",hex:"#f7c948",ink:"#4a3200"},
+ {name:"藍色",hex:"#2f6fd6",ink:"#fff"},{name:"綠色",hex:"#2e9e5b",ink:"#fff"},
+ {name:"橘色",hex:"#f07f2e",ink:"#fff"},{name:"紫色",hex:"#8b5cc7",ink:"#fff"}
+];
+function renderColor(host,controls){
+  var stage=document.createElement("div");stage.className="stage";host.appendChild(stage);
+  var optionCount=2,target=null,wrong=0,lastName="";
+  function next(){
+    wrong=0;
+    var pool=COLORS.filter(function(c){return c.name!==lastName});
+    target=pick(pool);lastName=target.name;
+    var others=shuffle(COLORS.filter(function(c){return c!==target})).slice(0,optionCount-1);
+    var opts=shuffle([target].concat(others));
+    stage.innerHTML="";
+    var blob=document.createElement("div");blob.className="target-blob";
+    blob.style.background=target.hex;blob.setAttribute("aria-label",target.name);
+    stage.appendChild(blob);
+    var row=document.createElement("div");
+    row.className="color-row"+(optionCount===3?" three":"");
+    stage.appendChild(row);
+    opts.forEach(function(c){
+      var b=document.createElement("button");b.className="color-btn";
+      b.style.background=c.hex;b.style.color=c.ink;b.textContent=c.name;
+      b.onclick=function(){
+        audio();
+        if(c===target){
+          blob.innerHTML='<span class="bloom">🌸</span>';
+          happyChime();setFeedback("對了，是"+target.name+"！");
+          if(!maybePraise())speak("對了，"+target.name);
+          later(next,1900);
+        }else{
+          wrong++;tone(392,0.5,"sine",0.14);
+          setFeedback("再看一看，找一樣的顏色");
+          if(wrong===1)speak("再看一看，找一樣的顏色");
+          if(wrong>=2){
+            row.querySelectorAll(".color-btn").forEach(function(bb,i){if(opts[i]===target)bb.classList.add("hint")});
+          }
+        }
+      };
+      row.appendChild(b);
+    });
+    currentSpeak="上面是什麼顏色？點下面一樣的顏色";
+  }
+  var toggle=ctrlBtn(controls,"選項：2 個","ghost-btn",function(){
+    optionCount=optionCount===2?3:2;
+    toggle.textContent="選項："+optionCount+" 個";
+    next();
+  });
+  ctrlBtn(controls,"➡️ 換一題","ghost-btn",function(){setFeedback("");next()});
+  next();
+}
+
+/* ---------- 4. 跟著點 ---------- */
+function renderFollow(host,controls){
+  var stage=document.createElement("div");stage.className="stage follow-stage";host.appendChild(stage);
+  var dotCount=1,hits=0,step=1;
+  var dotColors=["#e23b3b","#2f6fd6","#2e9e5b","#f07f2e","#8b5cc7","#ec4899"];
+  function place(){
+    stage.innerHTML="";step=1;
+    var spots=dotCount===1
+      ?[{x:rand(4,68),y:rand(4,62)}]
+      :shuffle([{x:rand(3,30),y:rand(4,55)},{x:rand(58,72),y:rand(4,55)}]);
+    spots.forEach(function(sp,i){
+      var d=document.createElement("button");d.className="dot";
+      d.style.left=sp.x+"%";d.style.top=sp.y+"%";
+      d.style.background=pick(dotColors);
+      d.textContent=dotCount===2?String(i+1):"●";
+      d.setAttribute("aria-label","圓點"+(i+1));
+      d.onclick=function(e){
+        audio();
+        if(dotCount===2&&(i+1)!==step){
+          tone(392,0.45,"sine",0.14);
+          setFeedback("先點 1 號圓點喔");
+          if(step===1)speak("先點一號");
+          return;
+        }
+        var r=stage.getBoundingClientRect();
+        starBurst(stage,e.clientX-r.left,e.clientY-r.top);
+        tone(pick(PENTA),0.6,"sine",0.24);
+        d.style.visibility="hidden";
+        hits++;
+        if(dotCount===2&&step===1){step=2;setFeedback("很好，再點 2 號");return}
+        setFeedback("點到了！已經點了 "+hits+" 次 ⭐");
+        if(hits%6===0)maybePraise(true);else maybePraise();
+        later(place,650);
+      };
+      stage.appendChild(d);
+    });
+    currentSpeak=dotCount===2?"先點一號圓點，再點二號圓點":"看到亮亮的圓點，用手指點它";
+  }
+  var toggle=ctrlBtn(controls,"圓點：1 個","ghost-btn",function(){
+    dotCount=dotCount===1?2:1;
+    toggle.textContent="圓點："+dotCount+" 個";
+    place();speak(currentSpeak);
+  });
+  place();
+}
+/* ---------- 5. 懷舊音樂點播 ---------- */
+function midiFreq(m){return 440*Math.pow(2,(m-69)/12)}
+/* real singing via YouTube watch links, opened in a new tab */
+var OLD_SONGS=[
+ {name:"月亮代表我的心",singer:"鄧麗君",pic:"🌙",yt:"eOtATMfvfg8"},
+ {name:"掌聲響起",singer:"鳳飛飛",pic:"👏",yt:"lMdyf1JflHE"},
+ {name:"我要你的愛",singer:"葛蘭",pic:"💛",yt:"WI8dv3muLJM"}
+];
+var TW_SONGS=[
+ {name:"點仔膠",singer:"台語童謠",pic:"🍭",yt:"h9eaOAmu5tY"},
+ {name:"望春風",singer:"鄧麗君",pic:"💐",yt:"l1wMhz6tq4M"}
+];
+var KID_SONGS=[
+ {name:"兩隻老虎",singer:"碰碰狐",pic:"🐯",yt:"ubIXcBRROeE"},
+ {name:"小星星",singer:"唱跳版",pic:"⭐",yt:"OZ3F24mBuX4"},
+ {name:"幸福拍手歌",singer:"寶寶巴士",pic:"🙌",yt:"l5Ho-Efa4vk"}
+];
+var JP_SONGS=[
+ {name:"故鄉",singer:"ふるさと",pic:"🏡",yt:"XZWqKXnjqb4"},
+ {name:"櫻花櫻花",singer:"さくらさくら",pic:"🌸",yt:"sfq1NVqEWxs"},
+ {name:"桃太郎",singer:"ももたろう",pic:"🍑",yt:"2EIN7DLUBSs"},
+ {name:"夕燒小燒",singer:"夕焼小焼",pic:"🌇",yt:"QTQ_0RjHcVY"}
+];
+/* gentle synthesized light music; works without network */
+var MELODIES=[
+ {name:"茉莉花",pic:"🌼",notes:[[64,1],[67,1],[69,1],[67,1],[64,1],[67,1],[69,2],[72,1],[69,1],[67,1],[64,1],[62,1],[64,2],[0,1]]},
+ {name:"搖籃曲",pic:"🌜",notes:[[64,1],[67,1],[67,2],[64,1],[67,1],[67,2],[64,1],[67,1],[72,1],[71,1],[69,1],[67,1],[69,2],[0,1]]}
+];
+var musicTimer=null,musicNodes=[],musicPlaying=null;
+function stopMusic(){
+  if(musicTimer){clearTimeout(musicTimer);musicTimer=null}
+  musicNodes.forEach(function(n){try{n.stop()}catch(e){} try{n.disconnect()}catch(e){}});
+  musicNodes=[];musicPlaying=null;
+}
+function playMelody(item){
+  stopMusic();musicPlaying=item;
+  var i=0,beat=560;
+  function step(){
+    if(musicPlaying!==item)return;
+    var n=item.notes[i%item.notes.length];i++;
+    if(n[0]>0){
+      tone(midiFreq(n[0]),beat*n[1]/1000*0.95,"sine",0.3);
+      tone(midiFreq(n[0])*2,beat*n[1]/1000*0.7,"sine",0.06);
+    }
+    musicTimer=setTimeout(step,beat*n[1]);
+  }
+  step();
+}
+function renderMusic(host,controls){
+  var stage=document.createElement("div");stage.className="stage";host.appendChild(stage);
+  var menu=document.createElement("div");stage.appendChild(menu);
+  var player=document.createElement("div");player.className="hidden";stage.appendChild(player);
+  var now=document.createElement("div");now.className="now-playing";
+  now.textContent="點一張圖片，開始聽 🎵";stage.appendChild(now);
+  var lightCards=[];
+  function refresh(){
+    lightCards.forEach(function(c,i){c.classList.toggle("playing",musicPlaying===MELODIES[i])});
+    now.textContent=musicPlaying?("正在播放："+musicPlaying.pic+" "+musicPlaying.name)
+      :(player.classList.contains("hidden")?"點一張圖片，開始聽 🎵":"");
+  }
+  function closePlayer(){
+    player.innerHTML="";player.classList.add("hidden");
+    menu.classList.remove("hidden");refresh();
+  }
+  function openPlayer(song){
+    stopMusic();refresh();
+    menu.classList.add("hidden");player.classList.remove("hidden");
+    player.innerHTML="";
+    var online=navigator.onLine!==false;
+    var title=document.createElement("div");title.className="player-title";
+    title.textContent=song.pic+" "+song.name;player.appendChild(title);
+    var singer=document.createElement("div");singer.className="player-singer";
+    singer.textContent=song.singer;player.appendChild(singer);
+    if(online){
+      /* No embedded player: the host frame blocks it and shows a black
+         screen. The big link-out button opens YouTube in a new tab. */
+      var play=document.createElement("a");play.className="play-link";
+      play.href="https://www.youtube.com/watch?v="+song.yt;
+      play.target="_blank";play.rel="noopener";
+      play.textContent="▶️ 點這裡聽歌";
+      play.onclick=function(){
+        clearTimeout(speakTimer);
+        if("speechSynthesis" in window){try{speechSynthesis.cancel()}catch(e){}}
+      };
+      player.appendChild(play);
+    }else{
+      var note2=document.createElement("p");note2.className="player-note";
+      note2.textContent="現在好像沒有網路，這首歌需要網路才能播放。先回選單，聽不用網路的輕音樂好嗎？";
+      player.appendChild(note2);
+    }
+    var back=document.createElement("button");back.className="player-back";
+    back.textContent=online?"⏹️ 停止／換一首":"🎹 回選單聽輕音樂";
+    back.onclick=function(){audio();closePlayer();setFeedback("")};
+    player.appendChild(back);
+    now.textContent="";
+    setFeedback("");
+    speak(song.singer?song.name+"，"+song.singer:song.name);
+    window.scrollTo(0,0);
+  }
+  function section(title,noteText,songs,isLight){
+    var h=document.createElement("div");h.className="music-section";h.textContent=title;
+    menu.appendChild(h);
+    if(noteText){
+      var p=document.createElement("p");p.className="music-note";p.textContent=noteText;
+      menu.appendChild(p);
+    }
+    var gridEl=document.createElement("div");gridEl.className="music-grid";menu.appendChild(gridEl);
+    songs.forEach(function(song){
+      var b=document.createElement("button");b.className="music-card";
+      b.innerHTML='<span class="pic">'+song.pic+'</span><span class="name">'+song.name+"</span>"+
+        (song.singer?'<span class="sub">'+song.singer+"</span>":"");
+      b.onclick=function(){
+        audio();
+        if(isLight){
+          if(musicPlaying===song){stopMusic();refresh();setFeedback("停下來了，休息一下");return}
+          playMelody(song);refresh();setFeedback("");speak(song.name);
+        }else{
+          openPlayer(song);
+        }
+      };
+      gridEl.appendChild(b);
+      if(isLight)lightCards.push(b);
+    });
+  }
+  var scrollHint=document.createElement("p");scrollHint.className="music-note";
+  scrollHint.textContent="用手指上下滑動，可以看到更多歌 👇";
+  menu.appendChild(scrollHint);
+  section("🎤 老歌原唱","點一首，再點大大的播放按鈕聽歌聲（需要網路）",OLD_SONGS,false);
+  section("🎶 台語歌","台語演唱，點大大的播放按鈕開始（需要網路）",TW_SONGS,false);
+  section("🧸 兒歌","真人演唱，點大大的播放按鈕開始（需要網路）",KID_SONGS,false);
+  section("🌸 日語兒歌","日語演唱，點大大的播放按鈕開始（需要網路）",JP_SONGS,false);
+  section("🎹 輕音樂","不用網路也可以聽，慢慢放鬆",MELODIES,true);
+  ctrlBtn(controls,"⏹️ 停止","big-btn",function(){
+    stopMusic();
+    if(!player.classList.contains("hidden"))closePlayer();
+    refresh();setFeedback("停下來了");
+  });
+  onCleanup(function(){stopMusic();player.innerHTML=""});
+  currentSpeak="想聽哪一首？點大大的圖片";
+}
+
+/* ---------- 6. 大圖二選一 ---------- */
+var NAMING_ITEMS=[
+ ["🍎","蘋果"],["🍌","香蕉"],["🍊","橘子"],["🍇","葡萄"],["🍓","草莓"],["🍉","西瓜"],
+ ["🍍","鳳梨"],["🥭","芒果"],["🍑","水蜜桃"],["🍐","梨子"],["🥕","紅蘿蔔"],["🌽","玉米"],
+ ["🍅","番茄"],["🥦","花椰菜"],["🍞","麵包"],["🥚","雞蛋"],["🥛","牛奶"],["🍚","白飯"],
+ ["🍜","麵條"],["🐶","小狗"],["🐱","小貓"],["🐰","兔子"],["🐷","小豬"],["🐮","乳牛"],
+ ["🐔","母雞"],["🦆","鴨子"],["🐟","魚"],["🦋","蝴蝶"],["🌸","花朵"],["🌳","大樹"],
+ ["☀️","太陽"],["🌙","月亮"],["⭐","星星"],["🚗","汽車"],["🚌","公車"],["🚲","腳踏車"],
+ ["✈️","飛機"],["🚂","火車"],["🏠","房子"],["📱","手機"],["📺","電視"],["🪑","椅子"],
+ ["👟","鞋子"],["👒","帽子"],["☂️","雨傘"],["👜","包包"],["🔑","鑰匙"],["⏰","時鐘"],
+ ["📖","書"],["✂️","剪刀"],["🥄","湯匙"],["🧦","襪子"]
+];
+function renderNaming(host,controls){
+  var stage=document.createElement("div");stage.className="stage";host.appendChild(stage);
+  var deck=shuffle(NAMING_ITEMS),idx=0,answered=0,askYes=true;
+  function next(){
+    if(idx>=deck.length){deck=shuffle(NAMING_ITEMS);idx=0}
+    var item=deck[idx++];
+    askYes=!askYes; /* alternate so half are 是, half 不是 */
+    var askedName=item[1];
+    if(!askYes){
+      var other=pick(NAMING_ITEMS.filter(function(x){return x[1]!==item[1]}));
+      askedName=other[1];
+    }
+    var question="這是"+askedName+"嗎？";
+    stage.innerHTML="";
+    var pic=document.createElement("div");pic.className="big-pic";pic.textContent=item[0];
+    stage.appendChild(pic);
+    var q=document.createElement("div");q.className="now-playing";q.textContent=question;
+    stage.appendChild(q);
+    var row=document.createElement("div");row.className="choice-row";stage.appendChild(row);
+    [["是","yes",true],["不是","no",false]].forEach(function(cfg){
+      var b=document.createElement("button");b.className="yesno "+cfg[1];b.textContent=cfg[0];
+      b.onclick=function(){
+        audio();answered++;
+        var correct=(cfg[2]===askYes);
+        if(correct){
+          happyChime();
+          setFeedback("對了！這是"+item[1]+" "+item[0]);
+          if(!maybePraise())speak("對了，這是"+item[1]);
+        }else{
+          tone(523.25,0.6,"sine",0.16);
+          setFeedback("沒關係，這是"+item[1]+" "+item[0]);
+          speak("沒關係，這是"+item[1]+"喔");
+        }
+        later(next,2100);
+      };
+      row.appendChild(b);
+    });
+    currentSpeak=question;
+    later(function(){speak(question)},500);
+  }
+  ctrlBtn(controls,"➡️ 換一題","ghost-btn",function(){setFeedback("");next()});
+  next();
+}
+
+/* ---------- 7. 塗顏色 ---------- */
+var PAINT_PICS=[
+ {name:"花朵",svg:'<ellipse class="region" cx="200" cy="78" rx="52" ry="66"/><ellipse class="region" cx="112" cy="140" rx="66" ry="50"/><ellipse class="region" cx="288" cy="140" rx="66" ry="50"/><ellipse class="region" cx="140" cy="228" rx="60" ry="48"/><ellipse class="region" cx="260" cy="228" rx="60" ry="48"/><circle class="region" cx="200" cy="160" r="52"/><path class="region" d="M188 290 L212 290 L206 212 L194 212 Z"/>'},
+ {name:"蝴蝶",svg:'<ellipse class="region" cx="112" cy="108" rx="88" ry="66"/><ellipse class="region" cx="288" cy="108" rx="88" ry="66"/><ellipse class="region" cx="122" cy="228" rx="76" ry="58"/><ellipse class="region" cx="278" cy="228" rx="76" ry="58"/><ellipse class="region" cx="200" cy="168" rx="26" ry="96"/><circle class="region" cx="200" cy="58" r="34"/>'},
+ {name:"房子",svg:'<circle class="region" cx="332" cy="62" r="44"/><polygon class="region" points="200,42 352,158 48,158"/><rect class="region" x="82" y="158" width="236" height="140"/><rect class="region" x="172" y="208" width="56" height="90"/><rect class="region" x="104" y="182" width="48" height="48"/><rect class="region" x="248" y="182" width="48" height="48"/>'},
+ {name:"小魚",svg:'<polygon class="region" points="292,160 382,82 382,238"/><ellipse class="region" cx="182" cy="160" rx="150" ry="98"/><polygon class="region" points="182,96 238,160 182,224"/><circle class="region" cx="96" cy="140" r="17"/><circle class="region" cx="66" cy="58" r="24"/><circle class="region" cx="112" cy="34" r="16"/>'},
+ {name:"蘋果",svg:'<path class="region" d="M200 108 C160 66 78 84 66 168 C56 240 118 306 200 296 C282 306 344 240 334 168 C322 84 240 66 200 108 Z"/><path class="region" d="M196 96 C196 58 216 34 246 26 C252 62 232 92 200 100 Z"/><rect class="region" x="192" y="52" width="17" height="58" rx="8"/>'},
+ {name:"汽車",svg:'<path class="region" d="M96 196 L132 116 Q140 98 164 98 L252 98 Q274 98 288 118 L322 196 Z"/><rect class="region" x="44" y="192" width="316" height="66" rx="24"/><circle class="region" cx="116" cy="262" r="38"/><circle class="region" cx="292" cy="262" r="38"/><rect class="region" x="150" y="118" width="48" height="62"/><rect class="region" x="212" y="118" width="48" height="62"/>'}
+];
+function renderPaint(host,controls){
+  var stage=document.createElement("div");stage.className="stage color-stage";host.appendChild(stage);
+  var picIdx=Math.floor(Math.random()*PAINT_PICS.length);
+  var selected=COLORS[0];
+  var title=document.createElement("div");title.className="now-playing";stage.appendChild(title);
+  var art=document.createElement("div");stage.appendChild(art);
+  var palette=document.createElement("div");palette.className="palette";stage.appendChild(palette);
+  var swatches=[];
+  COLORS.forEach(function(c){
+    var b=document.createElement("button");b.className="swatch";
+    b.style.background=c.hex;b.setAttribute("aria-label",c.name);
+    b.onclick=function(){
+      audio();selected=c;gentleChime();
+      swatches.forEach(function(s,i){s.classList.toggle("selected",COLORS[i]===c)});
+      setFeedback("選了"+c.name+"，點圖案塗上去");
+    };
+    palette.appendChild(b);swatches.push(b);
+  });
+  swatches[0].classList.add("selected");
+  function draw(){
+    var pic=PAINT_PICS[picIdx];
+    title.textContent=pic.name;
+    art.innerHTML='<svg viewBox="0 0 400 320" role="img" aria-label="'+pic.name+'">'+pic.svg+'</svg>';
+    var regions=art.querySelectorAll(".region");
+    regions.forEach(function(r){
+      r.setAttribute("fill","#ffffff");
+      r.setAttribute("stroke","#334155");r.setAttribute("stroke-width","6");
+      r.setAttribute("stroke-linejoin","round");
+      r.addEventListener("pointerdown",function(){
+        audio();
+        r.setAttribute("fill",selected.hex);
+        gentleChime();
+        var filled=0;
+        regions.forEach(function(x){if(x.getAttribute("fill")!=="#ffffff")filled++});
+        if(filled>=regions.length){
+          happyChime();setFeedback("哇，"+pic.name+"塗好了，真好看！🎉");
+          speak("哇，塗好了，真好看");
+        }else{
+          setFeedback("塗了"+selected.name+"，很好看");
+          maybePraise();
+        }
+      });
+    });
+    currentSpeak="先點一個顏色，再點"+pic.name+"的圖案塗上去";
+  }
+  ctrlBtn(controls,"🖼️ 換一張圖","big-btn",function(){
+    var n;do{n=Math.floor(Math.random()*PAINT_PICS.length)}while(n===picIdx);
+    picIdx=n;setFeedback("");draw();speak("換成"+PAINT_PICS[picIdx].name);
+  });
+  ctrlBtn(controls,"🧽 重塗","ghost-btn",function(){draw();setFeedback("重新塗，慢慢來")});
+  ctrlBtn(controls,"🎉 完成囉","ghost-btn",function(){
+    happyChime();setFeedback("完成囉！這幅畫真好看 🎉");speak("完成囉，真好看");
+  });
+  draw();
+}
+
+/* ---------- 8. 節奏拍拍 ---------- */
+var rhythmTimer=null,rhythmOn=false;
+function stopRhythm(){
+  if(rhythmTimer){clearInterval(rhythmTimer);rhythmTimer=null}
+  rhythmOn=false;
+}
+/* Drum-only loud chain: high gain into a compressor, so the drum is
+   near-maximum loud without clipping when a tap lands on a beat.
+   Other games keep using tone()/noiseBurst() at their original volume. */
+var drumBus=null;
+function drumChain(){
+  var ac=audio(); if(!ac)return null;
+  if(!drumBus){
+    var comp=ac.createDynamicsCompressor();
+    comp.threshold.value=-14; comp.knee.value=18; comp.ratio.value=14;
+    comp.attack.value=0.003; comp.release.value=0.24;
+    var master=ac.createGain(); master.gain.value=1.9;
+    master.connect(comp); comp.connect(ac.destination);
+    drumBus=master;
+  }
+  return drumBus;
+}
+function drumLayer(type,freqFrom,freqTo,dur,vol,attack){
+  var ac=audio(),bus=drumChain(); if(!ac||!bus)return;
+  var t0=ac.currentTime;
+  var o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;
+  o.frequency.setValueAtTime(freqFrom,t0);
+  if(freqTo&&freqTo!==freqFrom)
+    o.frequency.exponentialRampToValueAtTime(Math.max(30,freqTo),t0+dur*0.7);
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(vol,t0+(attack||0.004));
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  o.connect(g); g.connect(bus);
+  o.start(t0); o.stop(t0+dur+0.05);
+}
+function drumNoise(dur,filterType,filterFreq,vol,q){
+  var ac=audio(),bus=drumChain(); if(!ac||!bus)return;
+  var t0=ac.currentTime;
+  var len=Math.max(1,Math.floor(ac.sampleRate*dur));
+  var buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=Math.random()*2-1;
+  var src=ac.createBufferSource(); src.buffer=buf;
+  var f=ac.createBiquadFilter(); f.type=filterType; f.frequency.value=filterFreq;
+  if(q)f.Q.value=q;
+  var g=ac.createGain();
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(vol,t0+0.003);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  src.connect(f); f.connect(g); g.connect(bus);
+  src.start(t0); src.stop(t0+dur+0.05);
+}
+function drumThump(vol,freq){
+  /* vol: ~0.85 for the beat cue, 1.0 for a tap on the drum.
+     Layered so it stays thick and clearly audible even on small
+     tablet/phone speakers, where a pure low sine nearly vanishes. */
+  var v=vol||0.9, f=freq||95;
+  drumLayer("sine",f*1.7,f*0.58,0.46,v*0.95,0.004);        /* low body */
+  drumLayer("triangle",f*2.3,f*1.35,0.34,v*0.62,0.004);    /* shell resonance */
+  drumLayer("sine",f*3.9,f*2.6,0.16,v*0.34,0.003);         /* knock */
+  drumNoise(0.14,"lowpass",950,v*0.5);                      /* skin thump */
+  drumNoise(0.045,"bandpass",2300,v*0.42,0.9);              /* stick transient */
+}
+function renderDrum(host,controls){
+  var stage=document.createElement("div");stage.className="stage";host.appendChild(stage);
+  var wrap=document.createElement("div");wrap.className="drum-wrap";stage.appendChild(wrap);
+  var drum=document.createElement("button");drum.className="drum";drum.textContent="🥁";
+  drum.setAttribute("aria-label","大鼓，點它拍拍");
+  wrap.appendChild(drum);
+  var count=document.createElement("div");count.className="count-line";
+  count.textContent="鼓聲慢慢的，拍一拍大鼓";stage.appendChild(count);
+  var taps=0,beatMs=1050;
+  function retrigger(cls){
+    drum.classList.remove(cls);void drum.offsetWidth;drum.classList.add(cls);
+  }
+  function startBeat(){
+    stopRhythm();rhythmOn=true;
+    drumThump(0.88,88);retrigger("beat");
+    rhythmTimer=setInterval(function(){drumThump(0.88,88);retrigger("beat")},beatMs);
+    updateToggle();
+  }
+  drum.onclick=function(e){
+    audio();
+    drumThump(1.0,105);retrigger("tapped");
+    var r=stage.getBoundingClientRect();
+    starBurst(stage,e.clientX-r.left,e.clientY-r.top);
+    taps++;
+    count.textContent="拍了 "+taps+" 下，很有精神！";
+    if(taps%8===0)maybePraise(true);
+  };
+  var toggleBtn=ctrlBtn(controls,"⏸️ 停下鼓聲","big-btn",function(){
+    if(rhythmOn){stopRhythm();updateToggle();setFeedback("鼓聲停了，休息一下")}
+    else{audio();startBeat();setFeedback("鼓聲開始了，慢慢拍")}
+  });
+  function updateToggle(){toggleBtn.textContent=rhythmOn?"⏸️ 停下鼓聲":"▶️ 開始鼓聲"}
+  var slowBtn=ctrlBtn(controls,"🐢 慢節奏","ghost-btn toggle-on",function(){
+    beatMs=1050;slowBtn.classList.add("toggle-on");midBtn.classList.remove("toggle-on");
+    if(rhythmOn)startBeat();
+  });
+  var midBtn=ctrlBtn(controls,"🐇 中節奏","ghost-btn",function(){
+    beatMs=720;midBtn.classList.add("toggle-on");slowBtn.classList.remove("toggle-on");
+    if(rhythmOn)startBeat();
+  });
+  onCleanup(stopRhythm);
+  currentSpeak="跟著鼓聲，拍一拍大鼓。不用跟上，慢慢拍就好";
+  later(function(){if(!rhythmOn)startBeat()},700);
+}
+</script>
+</body>
+</html>
