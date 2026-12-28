@@ -40,6 +40,12 @@
   button{font-family:inherit; cursor:pointer; min-height:48px}
   button:focus-visible, input:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
   .wrap{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+  .home-bar{position:sticky;top:10px;z-index:40;display:flex;margin:0 0 14px}
+  .home-btn{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:12px 22px;
+    border-radius:999px;border:2.5px solid var(--teal);background:var(--card);color:var(--teal-d);
+    font-size:19px;font-weight:900;text-decoration:none;box-shadow:var(--shadow)}
+  .home-btn:hover{background:var(--teal-soft)} .home-btn:active{transform:scale(.97)}
+  @media (prefers-color-scheme: dark){.home-btn{color:#8fe0d0}}
 
   /* ---------- setup ---------- */
   .intro{font-size:clamp(22px,3.4vw,32px);font-weight:900;line-height:1.35;margin:6px 2px 4px}
@@ -254,6 +260,9 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="home-bar">
+    <a class="home-btn" href="https://babypowder513-lgtm.github.io/nuanxin-tools/" target="_top">🏠 回到首頁（教具總覽）</a>
+  </div>
 
   <!-- ============ SETUP ============ -->
   <section id="setupScreen">
@@ -374,7 +383,8 @@
             <label for="sensRange">判定靈敏度 <output id="sensOut">剛剛好</output></label>
             <input type="range" id="sensRange" min="1" max="3" step="1" value="2" aria-label="判定靈敏度">
           </div>
-          <p class="note">手掌對著鏡頭、手指張開，彎下亮起來的那根。判定不到時，也可以直接點大手掌上的手指。</p>
+          <p class="note">手掌正對鏡頭、手指朝上張開，讓整隻手佔滿鏡頭畫面大半，彎下亮起來的那根。判定不到時，也可以直接點大手掌上的手指。</p>
+          <button type="button" class="ghost-btn" id="camRetryBtn" style="margin-top:10px;width:100%">重新開啟鏡頭</button>
         </div>
 
         <div class="card camera-card hidden" id="followCard">
@@ -1105,9 +1115,9 @@ function resumeGame(){
 }
 
 /* ---------------- camera / MediaPipe ---------------- */
-var camStream = null, handsObj = null, camRunning = false, sendingFrame = false;
+var camStream = null, handsObj = null, camRunning = false, sendingFrame = false, sendFails = 0;
 var bentNow = [false,false,false,false,false];
-var bentSince = 0, lastHandSeen = 0, mpLoading = null;
+var bentSince = 0, lastBentAt = 0, lastHandSeen = 0, mpLoading = null;
 var HAND_CONNECTIONS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],
   [9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 
@@ -1144,8 +1154,9 @@ function loadMediaPipe(){
   });
   return mpLoading;
 }
-function startCamera(){
-  if(camRunning) return;
+function startCamera(force){
+  if(camRunning && !force) return;
+  if(force) stopCamera();
   setCamStatus("鏡頭準備中，請允許使用鏡頭…");
   loadMediaPipe().then(function(){
     if(S.mode !== "camera" || !S.playing) return;
@@ -1157,13 +1168,13 @@ function startCamera(){
       });
       handsObj.setOptions({
         maxNumHands: 1, modelComplexity: 1,
-        minDetectionConfidence: 0.6, minTrackingConfidence: 0.6,
+        minDetectionConfidence: 0.45, minTrackingConfidence: 0.45,
         selfieMode: false
       });
       handsObj.onResults(onHandResults);
     }
     return navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "user", width: {ideal:640}, height: {ideal:480} }, audio: false
+      video: { facingMode: "user", width: {ideal:1280}, height: {ideal:720} }, audio: false
     });
   }).then(function(stream){
     if(!stream) return;
@@ -1204,8 +1215,13 @@ function camLoop(){
   var video = $("camVideo");
   if(handsObj && video.readyState >= 2 && !sendingFrame){
     sendingFrame = true;
-    handsObj.send({image: video}).then(function(){ sendingFrame = false; },
-      function(){ sendingFrame = false; });
+    handsObj.send({image: video}).then(function(){ sendingFrame = false; sendFails = 0; },
+      function(){
+        sendingFrame = false;
+        if(++sendFails === 5){
+          setCamStatus("鏡頭感應載入失敗。請按「重新開啟鏡頭」再試，或先切換成跟練模式。", "warn");
+        }
+      });
   }
   requestAnimationFrame(camLoop);
 }
@@ -1219,19 +1235,28 @@ function angleAt(a,b,c){
   return Math.acos(cos)*180/Math.PI;
 }
 function computeBent(lm){
-  var angleThr = [0,135,148,158][S.sensitivity];
-  var ratioThr = [0,0.80,0.87,0.93][S.sensitivity];
+  /* Looser than a strict joint-angle test: many clients can only bend
+     partway, and landmark jitter made the old AND-of-two thresholds
+     almost never fire. A clear bend in either measure now counts. */
+  var angleThr = [0,142,155,165][S.sensitivity];
+  var ratioThr = [0,0.86,0.92,0.96][S.sensitivity];
   return FINGERS.map(function(f){
     var j = f.joints;
     var seg = dist(lm[j[0]],lm[j[1]]) + dist(lm[j[1]],lm[j[2]]) + dist(lm[j[2]],lm[j[3]]);
     var ratio = seg ? dist(lm[j[0]],lm[j[3]]) / seg : 1;
     var ang = angleAt(lm[j[1]], lm[j[2]], lm[j[3]]);
+    /* fingertip pulled in toward the wrist, relative to its knuckle */
+    var pullIn = dist(lm[j[3]], lm[0]) < dist(lm[j[0]], lm[0]) * 1.45;
     if(f.id === "thumb"){
       /* thumb folds across the palm: tip comes close to pinky base */
-      var across = dist(lm[4], lm[17]) < dist(lm[2], lm[17]) * 0.92;
-      return (ang < angleThr + 6 && ratio < ratioThr + 0.04) || (across && ang < 165);
+      var across = dist(lm[4], lm[17]) < dist(lm[2], lm[17]) * 0.98;
+      return (ang < angleThr + 8 && ratio < ratioThr + 0.04) ||
+             (across && ang < 172) || ang < angleThr - 18;
     }
-    return ang < angleThr && ratio < ratioThr;
+    return (ang < angleThr && ratio < ratioThr) ||
+           ang < angleThr - 22 ||
+           ratio < ratioThr - 0.09 ||
+           (pullIn && ang < angleThr + 8);
   });
 }
 function drawSkeleton(lm){
@@ -1267,7 +1292,7 @@ function onHandResults(results){
   var lm = results.multiHandLandmarks && results.multiHandLandmarks[0];
   if(!lm){
     bentNow = [false,false,false,false,false];
-    bentSince = 0;
+    if(Date.now() - lastBentAt >= 450) bentSince = 0;
     drawSkeleton(null);
     renderFingerDots();
     if(Date.now() - lastHandSeen > 2500 && !S.paused){
@@ -1292,11 +1317,15 @@ function onHandResults(results){
   var allBent = t.length > 0 && t.every(function(i){ return bentNow[i]; });
   if(allBent){
     if(!bentSince) bentSince = Date.now();
+    lastBentAt = Date.now();
     setCamStatus("就是這樣，彎到了！", "ok");
-    if(Date.now() - bentSince >= 260){
-      bentSince = 0;
+    if(Date.now() - bentSince >= 200){
+      bentSince = 0; lastBentAt = 0;
       completeStep("camera");
     }
+  } else if(bentSince && Date.now() - lastBentAt < 450){
+    /* one flickery frame should not wipe out a bend that was detected */
+    setCamStatus("就是這樣，彎到了！", "ok");
   } else {
     bentSince = 0;
     setCamStatus("看到手了 ✓ 彎下亮起來的" + t.map(function(i){return FINGERS[i].name;}).join("和") + "。", "ok");
@@ -1341,6 +1370,10 @@ $("modeSwitchBtn").addEventListener("click", function(){
     $("promptSub").textContent = promptSubText();
     scheduleAuto();
   }
+});
+$("camRetryBtn").addEventListener("click", function(){
+  ensureAudio(); clickSound();
+  if(S.mode === "camera" && S.playing) startCamera(true);
 });
 $("fsBtn").addEventListener("click", function(){
   try{

@@ -59,7 +59,10 @@ footer{margin-top:30px;background:var(--surface);border:3px solid var(--line);bo
 .gamebar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .gamebar .spacer{display:none}
 .gamebar button{padding:8px 10px;white-space:nowrap}
-@media(min-width:760px){.gamebar{display:flex}.gamebar .spacer{display:block;flex:1}.gamebar button{padding:12px 24px}}
+@media(min-width:760px){.gamebar{display:flex;position:sticky;top:8px;z-index:40;background:var(--bg);padding:6px 0}.gamebar .spacer{display:block;flex:1}.gamebar button{padding:12px 24px}}
+.home-row{margin-top:24px}
+.home-bottom{width:100%;min-height:88px;font-size:38px;font-weight:900;border-radius:26px}
+.player-home{display:block;margin:14px auto 4px;padding:16px 40px;font-size:32px;font-weight:900;border-radius:999px}
 .big-btn{background:var(--accent);color:var(--accent-ink);border:none;padding:12px 28px;font-weight:800;box-shadow:var(--shadow)}
 .ghost-btn{background:var(--surface);color:var(--ink);border:3px solid var(--line);padding:12px 24px;font-weight:700}
 h2.game-title{font-size:clamp(36px,6vw,52px);margin:6px 0 2px}
@@ -68,7 +71,8 @@ h2.game-title{font-size:clamp(36px,6vw,52px);margin:6px 0 2px}
 @media(max-width:560px){
   h2.game-title{font-size:34px}
   .instruction{font-size:28px;margin-bottom:10px}
-  .gamebar button{min-height:64px}
+  .gamebar button{min-height:64px;font-size:24px;padding:8px 4px}
+  .home-bottom{font-size:34px;min-height:80px}
   .feedback{min-height:44px;margin-top:10px}
   .controls{margin-top:10px}
 }
@@ -187,7 +191,7 @@ h2.game-title{font-size:clamp(36px,6vw,52px);margin:6px 0 2px}
 
   <section id="gameScreen" class="hidden" aria-live="polite">
     <div class="gamebar">
-      <button class="big-btn" id="homeBtn">🏠 回首頁</button>
+      <button class="big-btn" id="homeBtn">🏠 回到首頁</button>
       <button class="ghost-btn" id="speakBtn">🗣️ 唸題目</button>
       <div class="spacer"></div>
       <button class="ghost-btn" id="voiceBtn2" aria-pressed="true">🔊 語音：開</button>
@@ -198,6 +202,7 @@ h2.game-title{font-size:clamp(36px,6vw,52px);margin:6px 0 2px}
     <div id="stageHost"></div>
     <div class="feedback" id="feedback"></div>
     <div class="controls" id="gameControls"></div>
+    <div class="home-row"><button class="big-btn home-bottom" id="homeBtnBottom">🏠 回到首頁</button></div>
   </section>
 </div>
 <div class="toast hidden" id="toast"></div>
@@ -433,14 +438,16 @@ function openGame(g){
   g.render($("stageHost"),$("gameControls"));
   speak(g.instruction);
 }
-$("homeBtn").onclick=function(){
+function goHome(){
   token++; runCleanup(); stopMusic(); stopRhythm();
   if("speechSynthesis" in window)speechSynthesis.cancel();
   $("gameScreen").classList.add("hidden");
   $("topbar").classList.remove("hidden");
   $("home").classList.remove("hidden");
   window.scrollTo(0,0);
-};
+}
+$("homeBtn").onclick=goHome;
+$("homeBtnBottom").onclick=goHome;
 $("speakBtn").onclick=function(){audio();speak(currentSpeak)};
 function ctrlBtn(parent,label,cls,fn){
   var b=document.createElement("button");b.className=cls||"ghost-btn";b.textContent=label;b.onclick=fn;parent.appendChild(b);return b;
@@ -829,6 +836,10 @@ function renderMusic(host,controls){
     back.textContent=online?"⏹️ 停止／換一首":"🎹 回選單聽輕音樂";
     back.onclick=function(){audio();closePlayer();setFeedback("")};
     player.appendChild(back);
+    var home=document.createElement("button");home.className="player-home ghost-btn";
+    home.textContent="🏠 回到首頁";
+    home.onclick=goHome;
+    player.appendChild(home);
     now.textContent="";
     setFeedback("");
     speak(song.singer?song.name+"，"+song.singer:song.name);

@@ -45,6 +45,12 @@
   }
   .chipbtn:active{transform:translateY(1px)}
   .chipbtn svg{width:20px;height:20px;flex:none}
+  a.chipbtn{text-decoration:none}
+  .chipbtn.homebtn{border-color:var(--amber);color:var(--amber);font-weight:900}
+  .detectstatus{margin-top:10px;font-size:17px;font-weight:900;color:var(--muted);min-height:26px}
+  .detectstatus.on{color:var(--green)}
+  .touchbtn.flash{filter:brightness(1.35);outline:4px solid #fff}
+  .pip.flash{border-color:var(--green);box-shadow:0 0 18px rgba(46,230,107,.8)}
   .volbox{display:inline-flex;align-items:center;gap:8px;background:var(--panel);
     border:2px solid var(--line);border-radius:999px;padding:6px 14px;min-height:44px}
   .volbox label{font-size:15px;font-weight:700;color:var(--muted)}
@@ -313,6 +319,7 @@
   <!-- ================= SETUP ================= -->
   <section id="screen-setup">
     <div class="topbar">
+      <a class="chipbtn homebtn" href="https://babypowder513-lgtm.github.io/nuanxin-tools/">🏠 回首頁</a>
       <span class="phasebadge play" style="font-size:15px">鏡頭判定 ＋ 免鏡頭跟練</span>
       <div class="spacer"></div>
       <div class="volbox">
@@ -403,6 +410,7 @@
   <!-- ================= CALIBRATION ================= -->
   <section id="screen-calib" class="hidden">
     <div class="topbar">
+      <a class="chipbtn homebtn" href="https://babypowder513-lgtm.github.io/nuanxin-tools/">🏠 回首頁</a>
       <span class="lvl" style="font-size:24px;font-weight:900" id="calib-title">坐姿校正</span>
       <div class="spacer"></div>
       <button class="chipbtn" id="fs-calib" type="button">全螢幕</button>
@@ -426,6 +434,7 @@
           <div class="mlabel"><span>動作幅度（抬腳試試）</span><span>白線＝判定門檻</span></div>
           <div class="meter"><div class="fill" id="amp-fill"></div><div class="thresh"></div></div>
         </div>
+        <div class="detectstatus" id="calib-detect">校正前先抬腳試試，超過白線代表感應得到</div>
         <div class="btncol">
           <button class="bigbtn" id="btn-calibrate" type="button">開始 3 秒校正</button>
           <button class="ghostbtn" id="btn-calib-follow" type="button">感應不到，改不用鏡頭跟著練</button>
@@ -437,6 +446,7 @@
   <!-- ================= GAME ================= -->
   <section id="screen-game" class="hidden">
     <div class="hud">
+      <a class="chipbtn homebtn" href="https://babypowder513-lgtm.github.io/nuanxin-tools/">🏠 回首頁</a>
       <span class="lvl" id="hud-level">第 1 關</span>
       <span class="phasebadge demo" id="hud-phase">先看示範</span>
       <span class="starpill" id="hud-starpill" aria-label="星星數">
@@ -485,12 +495,13 @@
           </div>
         </div>
         <div class="sensrow" id="sensrow">
-          <label for="sens">感應靈敏度 <span id="sens-val">標準</span></label>
-          <input id="sens" type="range" min="60" max="150" value="100" aria-label="感應靈敏度">
+          <label for="sens">感應靈敏度 <span id="sens-val">較敏感</span></label>
+          <input id="sens" type="range" min="60" max="200" value="120" aria-label="感應靈敏度">
           <div class="meterwrap" style="margin-top:2px">
             <div class="mlabel"><span>目前動作幅度</span><span>白線＝判定門檻</span></div>
             <div class="meter"><div class="fill" id="amp-fill-game"></div><div class="thresh"></div></div>
           </div>
+          <div class="detectstatus" id="detect-status">尚未偵測到動作，抬腳試試</div>
         </div>
       </div>
     </div>
@@ -529,11 +540,11 @@ var ACTIONS = {
   clap:   {name:"拍手", tip:"雙手在胸前拍一下"}
 };
 var LEVELS = [
-  {title:"暖身踏步", beat:1600, fall:3200, win:680, count:12,
+  {title:"暖身踏步", beat:1600, fall:3200, win:1000, count:12,
    seated:["march","front"], standing:["march","front"]},
-  {title:"左右開步", beat:1350, fall:2700, win:600, count:14,
+  {title:"左右開步", beat:1350, fall:2700, win:920, count:14,
    seated:["march","front","side"], standing:["march","front","sidestep"]},
-  {title:"踮腳拍手", beat:1120, fall:2240, win:540, count:16,
+  {title:"踮腳拍手", beat:1120, fall:2240, win:860, count:16,
    seated:["march","front","side","tiptoe","clap"],
    standing:["march","front","sidestep","tiptoe","clap"]}
 ];
@@ -591,7 +602,7 @@ var state = {
   stars:0, levelStars:0, judged:0, total:0, combo:0, praiseIdx:0,
   prompts:[], startAt:0, nextBeatAt:0, beatCount:0,
   paused:false, pausedAt:0, running:false,
-  baseline:null, sens:1.0, volume:0.75,
+  baseline:null, sens:1.2, volume:0.75,
   triggers:[],             // {action, side, t}
   recalibrating:false
 };
@@ -744,10 +755,16 @@ function initPose(){
   pose=new Pose({locateFile:function(f){
     return "https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/"+f;
   }});
-  pose.setOptions({modelComplexity:1,smoothLandmarks:true,
-    minDetectionConfidence:0.5,minTrackingConfidence:0.5});
+  pose.setOptions({modelComplexity:0,smoothLandmarks:true,
+    minDetectionConfidence:0.4,minTrackingConfidence:0.4});
   pose.onResults(onPoseResults);
   return true;
+}
+function playVideos(){
+  ["cam-video","pip-video"].forEach(function(id){
+    var v=$(id);
+    if(v&&v.srcObject&&v.paused){ var p=v.play(); if(p&&p.catch) p.catch(function(){}); }
+  });
 }
 var poseLoopRunning=false;
 function poseLoop(){
@@ -757,6 +774,7 @@ function poseLoop(){
     requestAnimationFrame(step);
     if(!pose || !stream || poseBusy) return;
     var v = !$("screen-calib").classList.contains("hidden") ? $("cam-video") : $("pip-video");
+    if(v.paused&&v.srcObject){ var pp=v.play(); if(pp&&pp.catch) pp.catch(function(){}); }
     if(v.readyState<2) return;
     poseBusy=true;
     pose.send({image:v}).then(function(){ poseBusy=false; })
@@ -774,9 +792,9 @@ function onPoseResults(res){
     var d=disp(res.poseLandmarks[i]);
     if(!smooth[i]) smooth[i]=d;
     else{
-      smooth[i].x=smooth[i].x*0.55+d.x*0.45;
-      smooth[i].y=smooth[i].y*0.55+d.y*0.45;
-      smooth[i].z=smooth[i].z*0.55+d.z*0.45;
+      smooth[i].x=smooth[i].x*0.35+d.x*0.65;
+      smooth[i].y=smooth[i].y*0.35+d.y*0.65;
+      smooth[i].z=smooth[i].z*0.35+d.z*0.65;
       smooth[i].v=d.v;
     }
   });
@@ -809,7 +827,7 @@ function bodyScale(pts){
 }
 function feetVisible(){
   return !!(smooth[27]&&smooth[28]&&smooth[31]&&smooth[32]&&
-    smooth[27].v>0.4&&smooth[28].v>0.4&&smooth[31].v>0.35&&smooth[32].v>0.35);
+    smooth[27].v>0.2&&smooth[28].v>0.2&&smooth[31].v>0.15&&smooth[32].v>0.15);
 }
 function drawSkeleton(){
   [["cam-canvas","cam-video"],["pip-canvas","pip-video"]].forEach(function(pair){
@@ -848,7 +866,7 @@ function drawSkeleton(){
 /* ---------------- action detection ----------------
    Metrics are normalized by shoulder width (body scale),
    so distance from the camera does not change the demand. */
-var THRESH={march:0.17, frontY:0.13, frontZ:0.20, side:0.15, tiptoe:0.10};
+var THRESH={march:0.075, frontY:0.055, frontZ:0.09, side:0.07, tiptoe:0.05};
 function footMetrics(side){
   var b=state.baseline; if(!b) return null;
   var ai=side==="left"?27:28, hi=side==="left"?29:30, ti=side==="left"?31:32;
@@ -888,60 +906,104 @@ function currentAmplitude(){
       m.frontY/THRESH.frontY, m.heelLift/THRESH.tiptoe);
   });
   var c=clapMetric();
-  if(c&&c.raised) best=Math.max(best,(0.9-c.dist)/0.45);
+  if(c&&c.raised) best=Math.max(best,(0.95-c.dist)/0.35);
   return best*state.sens;
 }
 var rollingRef=null;
 function preCalibAmp(){
   if(!smooth[27]||!smooth[28]) return 0;
-  if(!rollingRef) rollingRef={l:smooth[27].y,r:smooth[28].y};
-  rollingRef.l+=(smooth[27].y-rollingRef.l)*0.02;
-  rollingRef.r+=(smooth[28].y-rollingRef.r)*0.02;
-  var S=bodyScale();
-  return Math.max(Math.abs(smooth[27].y-rollingRef.l),
-                  Math.abs(smooth[28].y-rollingRef.r))/S/THRESH.march*state.sens;
+  if(!rollingRef) rollingRef={};
+  var best=0,S=bodyScale();
+  [27,28,31,32].forEach(function(i){
+    if(!smooth[i]) return;
+    if(!rollingRef[i]) rollingRef[i]={x:smooth[i].x,y:smooth[i].y};
+    var d=Math.hypot(smooth[i].x-rollingRef[i].x,smooth[i].y-rollingRef[i].y);
+    best=Math.max(best,d/S/THRESH.march);
+    rollingRef[i].x+=(smooth[i].x-rollingRef[i].x)*0.015;
+    rollingRef[i].y+=(smooth[i].y-rollingRef[i].y)*0.015;
+  });
+  return best*state.sens;
 }
 function updateAmplitude(){
-  var pct=Math.min(100,currentAmplitude()/1.6*100);
+  var amp=currentAmplitude();
+  var pct=Math.min(100,amp/1.6*100);
   $("amp-fill").style.width=pct+"%";
   $("amp-fill-game").style.width=pct+"%";
+  if(!state.baseline){
+    var cd=$("calib-detect");
+    if(amp>=1){ cd.textContent="✓ 有偵測到動作，感應正常"; cd.classList.add("on"); }
+  }
 }
 function emitTrigger(action,side){
   state.triggers.push({action:action,side:side,t:performance.now()});
   if(state.triggers.length>40) state.triggers.shift();
+  var label=action==="clap"?"✓ 偵測到拍手":side==="left"?"✓ 偵測到左腳動作":"✓ 偵測到右腳動作";
+  var ds=$("detect-status");
+  if(ds){ ds.textContent=label; ds.classList.add("on"); }
+  var pip=$("pip");
+  pip.classList.add("flash");
+  setTimeout(function(){ pip.classList.remove("flash"); },350);
+  var btn=$(action==="clap"?"touch-clap":side==="left"?"touch-left":"touch-right");
+  if(btn){ btn.classList.add("flash"); setTimeout(function(){ btn.classList.remove("flash"); },350); }
+}
+var prevFoot={};
+function footScore(side){
+  var m=footMetrics(side);
+  if(!m) return null;
+  var ai=side==="left"?27:28, ti=side==="left"?31:32;
+  var now=performance.now(), speed=0;
+  var cx=(smooth[ai].x+smooth[ti].x)/2, cy=(smooth[ai].y+smooth[ti].y)/2;
+  var prev=prevFoot[side];
+  if(prev && now-prev.t>=150 && now-prev.t<700){
+    speed=Math.hypot(cx-prev.x,cy-prev.y)/bodyScale()/((now-prev.t)/1000);
+  }
+  if(!prev || now-prev.t>=150) prevFoot[side]={x:cx,y:cy,t:now};
+  var score=Math.max(
+    m.ankleLift/THRESH.march,
+    m.toeLift/(THRESH.march*0.85),
+    m.heelLift/THRESH.tiptoe,
+    m.side/THRESH.side,
+    m.frontY/THRESH.frontY,
+    m.frontZ/THRESH.frontZ,
+    speed/0.5
+  )*state.sens;
+  return {score:score,vis:m.vis};
 }
 function detectActions(){
   if(!state.baseline || state.mode!=="camera") return;
-  var k=1/state.sens; /* higher sensitivity -> lower thresholds */
+  var now=performance.now();
   ["left","right"].forEach(function(side){
-    var m=footMetrics(side);
-    if(!m||m.vis<0.3) return;
-    var cand=[
-      {a:"march",   score:m.ankleLift/(THRESH.march*k),
-       on:m.ankleLift>THRESH.march*k && m.toeLift>THRESH.march*0.45*k},
-      {a: state.posture==="standing"?"sidestep":"side",
-       score:m.side/(THRESH.side*k), on:m.side>THRESH.side*k},
-      {a:"front",   score:Math.max(m.frontY/(THRESH.frontY*k),m.frontZ/(THRESH.frontZ*k)),
-       on:(m.frontY>THRESH.frontY*k||m.frontZ>THRESH.frontZ*k) && m.toeLift<THRESH.march*0.6*k},
-      {a:"tiptoe",  score:m.heelLift/(THRESH.tiptoe*k),
-       on:m.heelLift>THRESH.tiptoe*k && m.toeLift<THRESH.march*0.55*k && m.side<THRESH.side*k}
-    ];
-    cand.sort(function(x,y){return y.score-x.score;});
-    cand.forEach(function(c){
-      var key=c.a+"-"+side;
-      if(c.on && !actionState[key] && c===cand[0]){
-        actionState[key]=true;
-        emitTrigger(c.a,side);
-      }else if(!c.on && c.score<0.5){
-        actionState[key]=false;
-      }
-    });
+    var fs=footScore(side);
+    if(!fs||fs.vis<0.12) return;
+    var key="foot-"+side;
+    if(fs.score>=1 && !actionState[key]){
+      actionState[key]=now;
+      emitTrigger("foot",side);
+    }else if(fs.score<0.45){
+      actionState[key]=0;
+      /* slowly follow small posture shifts so the baseline stays true */
+      var b=state.baseline;
+      [side==="left"?27:28,side==="left"?29:30,side==="left"?31:32].forEach(function(i){
+        if(b[i]&&smooth[i]){
+          b[i].x+=(smooth[i].x-b[i].x)*0.004;
+          b[i].y+=(smooth[i].y-b[i].y)*0.004;
+          b[i].z+=(smooth[i].z-b[i].z)*0.004;
+        }
+      });
+    }else if(actionState[key] && now-actionState[key]>1600 && fs.score>=1){
+      /* foot still moving after a long hold: allow the next prompt to count */
+      actionState[key]=now;
+      emitTrigger("foot",side);
+    }
   });
   var c=clapMetric();
-  if(c&&c.vis>0.3){
-    var on=c.raised && c.dist<0.48/state.sens;
-    if(on&&!actionState["clap"]){ actionState["clap"]=true; emitTrigger("clap","both"); }
-    else if(c.dist>0.75/state.sens) actionState["clap"]=false;
+  if(c&&c.vis>0.12){
+    var on=c.raised && c.dist<0.60*state.sens;
+    if(on&&!actionState["clap"]){ actionState["clap"]=now; emitTrigger("clap","both"); }
+    else if(c.dist>0.85*state.sens||!c.raised) actionState["clap"]=0;
+    else if(actionState["clap"] && now-actionState["clap"]>1600 && on){
+      actionState["clap"]=now; emitTrigger("clap","both");
+    }
   }
 }
 
@@ -962,6 +1024,7 @@ function openCalibration(recalib){
     (recalib?"重新校正":"校正");
   $("calib-steps").innerHTML=calibStepsHTML();
   showScreen("calib");
+  playVideos();
   updateCalibStatus();
 }
 function setStatus(dotId,textId,cls,text){
@@ -1014,7 +1077,7 @@ function finishCalibration(){
   var samples=calibSamples||[];
   calibSamples=null;
   var good=samples.filter(function(s){ return s[27]&&s[28]&&s[31]&&s[32]; });
-  if(good.length<8){
+  if(good.length<4){
     camMessage("<b>感應不到雙腳</b><span>請把裝置放低、往後退，讓雙腳進到畫面，<br>再按一次「開始 3 秒校正」。<br>也可以改不用鏡頭跟著練。</span>");
     setTimeout(function(){ camMessage(null); },4200);
     return;
@@ -1068,7 +1131,12 @@ function beginCameraCalibration(level,phase,fromFollow){
   state.calibFromFollow=!!fromFollow;
   state.recalibrating=false;
   openCalibration(false);
-  if(stream){ camMessage(null); poseLoop(); return; }
+  if(stream){
+    ["cam-video","pip-video"].forEach(function(id){
+      var v=$(id); if(!v.srcObject) v.srcObject=stream;
+    });
+    camMessage(null); playVideos(); poseLoop(); return;
+  }
   camMessage("<b>正在開啟鏡頭…</b><span>如果瀏覽器詢問，請按「允許」</span>");
   if(!initPose()){
     camMessage("<b>感應程式載入失敗</b><span>請檢查網路後重新整理，<br>或改不用鏡頭跟著練。</span>");
@@ -1095,6 +1163,12 @@ function switchToCamera(){
   state.stars=0; state.paused=false; state.running=false;
   hideOverlay();
   beginCameraCalibration(state.level,"demo",state.mode==="follow");
+}
+function goHub(){
+  hideOverlay();
+  state.paused=false; state.running=false;
+  stopCamera();
+  location.href="https://babypowder513-lgtm.github.io/nuanxin-tools/";
 }
 function goHome(){
   hideOverlay();
@@ -1154,6 +1228,7 @@ function startLevel(levelIdx,phase){
   state.triggers=[]; actionState={};
   hideOverlay();
   showScreen("game");
+  playVideos();
   var lv=LEVELS[levelIdx];
   $("hud-level").textContent="第 "+(levelIdx+1)+" 關・"+lv.title;
   var badge=$("hud-phase");
@@ -1175,7 +1250,7 @@ function startLevel(levelIdx,phase){
   $("demo-act").textContent="準備開始";
   $("demo-act").style.color="";
   $("demo-tip").textContent=phase==="demo"
-    ? "看著提示，碰到發光框時就是做動作的時機"
+    ? "看著提示，碰到發光框時就是做動作的時機。也可以跟著做，右邊會顯示有沒有偵測到"
     : phase==="follow"
     ? "提示碰到發光框時，跟著示範人物一起做，不用管對錯"
     : "提示碰到發光框時做動作，命中給星星";
@@ -1279,7 +1354,7 @@ function judgeMiss(p){
 }
 function triggerMatches(tr,p){
   if(p.action==="clap") return tr.action==="clap";
-  return tr.side===p.side && tr.action===p.action;
+  return tr.side===p.side && tr.action!=="clap";
 }
 function gameLoop(){
   requestAnimationFrame(gameLoop);
@@ -1325,7 +1400,7 @@ function gameLoop(){
     if(now>=p.hitAt-win && now<=p.hitAt+win){
       for(var i=0;i<state.triggers.length;i++){
         var tr=state.triggers[i];
-        if(tr.t>=p.hitAt-win-260 && tr.t<=now && triggerMatches(tr,p)){
+        if(tr.t>=p.hitAt-win-650 && tr.t<=now && triggerMatches(tr,p)){
           state.triggers.splice(i,1);
           judgeHit(p,false);
           return;
@@ -1335,7 +1410,7 @@ function gameLoop(){
     if(now>p.hitAt+win) judgeMiss(p);
   });
   /* drop stale triggers */
-  state.triggers=state.triggers.filter(function(tr){return now-tr.t<1600;});
+  state.triggers=state.triggers.filter(function(tr){return now-tr.t<2800;});
 
   /* phase / level end */
   if(state.judged>=state.total && state.total>0){
@@ -1363,13 +1438,15 @@ function levelComplete(){
       isLast?[
         {label:"再練一次",primary:true,fn:function(){ startLevel(0,"follow"); }},
         {label:"改用鏡頭判定玩",fn:switchToCamera},
-        {label:"換姿勢／回開始畫面",fn:goHome}
+        {label:"換姿勢／回開始畫面",fn:goHome},
+        {label:"🏠 回首頁",fn:goHub}
       ]:[
         {label:"下一關："+LEVELS[state.level+1].title,primary:true,
          fn:function(){ startLevel(state.level+1,"follow"); }},
         {label:"重練這一關",fn:function(){ startLevel(state.level,"follow"); }},
         {label:"改用鏡頭判定玩",fn:switchToCamera},
-        {label:"回開始畫面",fn:goHome}
+        {label:"回開始畫面",fn:goHome},
+        {label:"🏠 回首頁",fn:goHub}
       ]
     );
     return;
@@ -1388,13 +1465,15 @@ function levelComplete(){
     isLast?[
       {label:"再玩一次",primary:true,fn:function(){ state.stars=0; startLevel(0,"demo"); }},
       {label:"改不用鏡頭跟著練",fn:function(){ switchToFollow(0); }},
-      {label:"換姿勢／回開始畫面",fn:goHome}
+      {label:"換姿勢／回開始畫面",fn:goHome},
+        {label:"🏠 回首頁",fn:goHub}
     ]:[
       {label:"下一關："+LEVELS[state.level+1].title,primary:true,
        fn:function(){ startLevel(state.level+1,"demo"); }},
       {label:"重玩這一關",fn:function(){ state.stars-=state.levelStars; startLevel(state.level,"play"); }},
       {label:"改不用鏡頭跟著練",fn:function(){ switchToFollow(state.level); }},
-      {label:"回開始畫面",fn:goHome}
+      {label:"回開始畫面",fn:goHome},
+        {label:"🏠 回首頁",fn:goHub}
     ]
   );
 }
@@ -1429,7 +1508,8 @@ function pauseGame(){
     }},
     {label:state.mode==="camera"?"改不用鏡頭跟著練":"改用鏡頭判定",
      fn:function(){ if(state.mode==="camera") switchToFollow(state.level); else switchToCamera(); }},
-    {label:"回開始畫面",fn:goHome}
+    {label:"回開始畫面",fn:goHome},
+        {label:"🏠 回首頁",fn:goHub}
   ]);
 }
 function resumeGame(){
@@ -1466,7 +1546,7 @@ function touchAction(side){
     var d=Math.abs(now-p.hitAt);
     if(d<bestDiff){ bestDiff=d; best=p; }
   });
-  if(best&&bestDiff<=(best.win||lv.win)+260){
+  if(best&&bestDiff<=(best.win||lv.win)+400){
     judgeHit(best,true);
   }else{
     tone(440,0.1,"sine",0.14);

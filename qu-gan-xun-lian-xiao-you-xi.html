@@ -23,6 +23,20 @@
   .warn{background:#f59e0b;color:#fff}
   #app{display:flex;flex-direction:column;height:100dvh}
 
+  /* ---------- back to hub ---------- */
+  .btn-home{
+    display:inline-flex;align-items:center;gap:9px;
+    min-height:52px;padding:10px 22px;margin-bottom:12px;
+    background:#fff;border:2px solid #1677c8;border-radius:999px;
+    color:#1677c8;font-size:18px;font-weight:900;text-decoration:none;
+    box-shadow:0 4px 14px rgba(22,119,200,.14);
+  }
+  .btn-home svg{width:24px;height:24px;flex:none}
+  .btn-home:active{background:#e3eef7}
+  .btn-home:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+  .btn-home.hud{min-height:44px;padding:6px 16px;margin-bottom:0;font-size:16px;box-shadow:none}
+  .btn-home.hud svg{width:20px;height:20px}
+
   /* ---------- menu ---------- */
   #menu{flex:1;overflow-y:auto;padding:18px 16px 28px;max-width:980px;width:100%;margin:0 auto}
   #menu h1{font-size:clamp(28px,5vw,42px);margin:4px 0 2px;text-align:center}
@@ -100,6 +114,10 @@
 
   <!-- ================= MENU ================= -->
   <div id="menu">
+    <a class="btn-home" href="https://babypowder513-lgtm.github.io/nuanxin-tools/">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/></svg>
+      回到首頁
+    </a>
     <h1>軀幹訓練小遊戲</h1>
     <p class="sub">用身體左右傾斜、往前伸手來玩，坐著站著都可以</p>
 
@@ -170,6 +188,10 @@
   <!-- ================= PLAY ================= -->
   <div id="play">
     <div id="hud">
+      <a class="btn-home hud" href="https://babypowder513-lgtm.github.io/nuanxin-tools/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/></svg>
+        回到首頁
+      </a>
       <span class="title" id="hudTitle">左右接蘋果</span>
       <span id="stars">⭐ 0</span>
       <span id="hint">準備開始</span>

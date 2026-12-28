@@ -24,7 +24,8 @@
 html,body{margin:0;padding:0}
 body{font-family:"Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink);
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));line-height:1.55}
-button{font-family:inherit;cursor:pointer;border:none}
+button{font-family:inherit;cursor:pointer;border:none;touch-action:manipulation}
+.bigbtn:disabled{opacity:.55;cursor:default}
 .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 40px}
 h1{font-size:clamp(26px,5vw,38px);font-weight:900;margin:6px 0 4px;letter-spacing:.01em}
 .lede{color:var(--sub);font-size:clamp(16px,2.6vw,19px);margin:0 0 18px;max-width:44em}
@@ -107,7 +108,8 @@ h1{font-size:clamp(26px,5vw,38px);font-weight:900;margin:6px 0 4px;letter-spacin
 #btnBack{background:var(--blue)} #btnFwd{background:var(--orange)}
 #touchBtns button:active{transform:scale(.96)}
 .overlay{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;
-  background:rgba(8,35,30,.55);padding:18px}
+  background:rgba(8,35,30,.55);padding:18px;pointer-events:auto}
+#calBtn{position:relative;z-index:2}
 .obox{background:#fff;color:#17352e;border-radius:22px;padding:24px;max-width:560px;width:100%;text-align:center;
   box-shadow:0 18px 44px rgba(0,0,0,.35);max-height:94%;overflow:auto}
 .obox h2{margin:0 0 8px;font-size:28px;font-weight:900}
@@ -153,8 +155,9 @@ h1{font-size:clamp(26px,5vw,38px);font-weight:900;margin:6px 0 4px;letter-spacin
 #needle.fwd{background:#ffb066}#needle.back{background:#7fc7f0}
 #meterHint{text-align:center;font-size:15px;font-weight:700;opacity:.95;margin-top:5px}
 #recalBtn{font-size:16px;white-space:nowrap}
-@media(max-width:640px){#recalBtn span{display:none}}
-@media(max-width:640px){#stageWrap{min-height:520px;height:82dvh}#prompt{top:66px}.hud{gap:6px;padding:10px}.pill{font-size:16px;padding:6px 11px}.iconbtn{min-width:44px;height:44px;padding:0 8px;font-size:18px}#fsBtn span{display:none}}
+@media(max-width:640px){#recalBtn span,#stageHomeBtn span{display:none}}
+.hud{flex-wrap:wrap}
+@media(max-width:640px){#stageWrap{min-height:520px;height:82dvh}#prompt{top:128px}.hud{gap:6px;padding:10px}.pill{font-size:16px;padding:6px 11px}.iconbtn{min-width:44px;height:44px;padding:0 8px;font-size:18px}#fsBtn span{display:none}}
 @media (prefers-reduced-motion:reduce){.gcard{transition:none}}
 </style>
 </head>
@@ -164,7 +167,7 @@ h1{font-size:clamp(26px,5vw,38px);font-weight:900;margin:6px 0 4px;letter-spacin
   <!-- HOME -->
   <section id="homeView">
     <h1>軀幹前後活動小遊戲</h1>
-    <p class="lede">用身體前傾、後仰來玩，練習軀幹前後活動與重心轉移。兩款都坐著就能玩，鏡頭只在本機感應，影像不上傳、不儲存。</p>
+    <p class="lede">用身體前傾、後仰來玩，練習軀幹前後活動與重心轉移。坐著或站著都能玩，鏡頭只在本機感應，影像不上傳、不儲存。</p>
     <div class="cards">
       <button class="gcard" id="cardFruit" aria-label="玩前傾摘果子、後仰躲樹枝">
         <svg viewBox="0 0 520 250" role="img" aria-label="果樹插圖">
@@ -217,7 +220,7 @@ h1{font-size:clamp(26px,5vw,38px);font-weight:900;margin:6px 0 4px;letter-spacin
         </div>
       </button>
     </div>
-    <div class="note"><b>怎麼玩：</b>手機或平板放在正前方約一個手臂到兩公尺，讓鏡頭拍到頭和肩膀。坐穩在有椅背的椅子上，身體前傾、後仰就能操作；不開鏡頭也可以用手指上下滑動或按住畫面按鈕玩。</div>
+    <div class="note"><b>怎麼玩：</b>手機或平板放在正前方約一個手臂到兩公尺，讓鏡頭拍到頭和肩膀。坐姿坐穩在有椅背的椅子上；站姿請扶著椅背、旁邊有人陪同，鏡頭拉遠拍到上半身。身體前傾、後仰就能操作；不開鏡頭也可以用手指上下滑動或按住畫面按鈕玩。</div>
   </section>
 
   <!-- SETUP -->
@@ -282,6 +285,7 @@ h1{font-size:clamp(26px,5vw,38px);font-weight:900;margin:6px 0 4px;letter-spacin
         <button class="iconbtn hidden" id="recalBtn" aria-label="重新校正定位">🎯<span> 重新校正</span></button>
         <button class="iconbtn" id="pauseBtn" aria-label="暫停">⏸</button>
         <button class="iconbtn" id="fsBtn" aria-label="全螢幕">⛶<span> 全螢幕</span></button>
+        <button class="iconbtn" id="stageHomeBtn" aria-label="回首頁">🏠<span> 回首頁</span></button>
       </div>
       <div id="prompt" aria-live="polite"></div>
       <div id="detect" class="hidden">沒有偵測到身體，請調整位置讓頭和肩膀入鏡</div>
@@ -312,6 +316,7 @@ h1{font-size:clamp(26px,5vw,38px);font-weight:900;margin:6px 0 4px;letter-spacin
           <button class="ghost hidden" id="calRetryBtn">再校正一次</button>
           <button class="ghost hidden" id="calTouchBtn">改用觸控練習玩</button>
           <button class="ghost" id="calQuitBtn">回設定</button>
+          <button class="ghost" id="calHomeBtn">🏠 回首頁</button>
         </div>
       </div>
 
@@ -322,6 +327,7 @@ h1{font-size:clamp(26px,5vw,38px);font-weight:900;margin:6px 0 4px;letter-spacin
           <button class="bigbtn" id="resumeBtn">繼續玩</button>
           <button class="ghost hidden" id="pauseRecalBtn">🎯 重新校正定位</button>
           <button class="ghost" id="quitBtn">結束這局</button>
+          <button class="ghost" id="pauseHomeBtn">🏠 回首頁</button>
         </div>
       </div>
     </div>
@@ -348,7 +354,8 @@ h1{font-size:clamp(26px,5vw,38px);font-weight:900;margin:6px 0 4px;letter-spacin
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var cfg={game:"fruit",mode:"camera",posture:"sit",amp:"mid",diff:"normal",duration:60,vol:"loud"};
-var THR={sit:{small:0.26,mid:0.40,large:0.55},stand:{small:0.22,mid:0.34,large:0.47}};
+var THR={sit:{small:0.15,mid:0.23,large:0.33},stand:{small:0.13,mid:0.20,large:0.29}};
+var thrF=null,thrB=null,calPeakF=0,calPeakB=0; /* personal fwd/back thresholds, set after calibration test */
 var SPEED={easy:{win:3900,bite:3200,waitMin:2400,waitMax:4600},
            normal:{win:3100,bite:2500,waitMin:2000,waitMax:4000},
            hard:{win:2400,bite:1900,waitMin:1600,waitMax:3200}};
@@ -438,39 +445,136 @@ $("backHome").onclick=function(){show("homeView")};
 
 /* ---------- camera / pose ---------- */
 var video=$("cam"), stream=null, pose=null, poseBusy=false, camOn=false;
+/* camState: idle | loading | ready | slow | failed. The calibration
+   button is never left disabled with no explanation: while the camera
+   is still opening (or if it hangs/fails) tapping it gives immediate
+   feedback and a way out (retry or touch mode). */
+var camState="idle", camAttempt=0, camTimer=null, poseWatchTimer=null;
+var lastPoseResultAt=0, poseLoadPromise=null;
 var neutral=null, lean=0, leanRaw=0, lastSeen=0, landmarks=null, lastBody=null;
 var calSamples=null, calStart=0, calDeadline=0, calExtended=false, calPhase="ready";
 var leanState=0, pendDir=0, pendCount=0, rawHist=[];
 var recalibrating=false, prevNeutral=null, frameRunning=false, guideAt=0;
 
-function startCamera(){
+function startCamera(attempt){
   return new Promise(function(resolve,reject){
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)
       return reject(new Error("no-camera"));
     navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}},audio:false})
     .then(function(s){
+      if(attempt!==undefined&&attempt!==camAttempt){
+        s.getTracks().forEach(function(t){t.stop()});
+        throw new Error("stale");
+      }
       stream=s; video.srcObject=s;
       return video.play();
     }).then(function(){
+      if(attempt!==undefined&&attempt!==camAttempt)throw new Error("stale");
       camOn=true; video.style.display="";
       initPose(); resolve();
     }).catch(reject);
   });
 }
 function stopCamera(){
-  camOn=false;
+  camOn=false; poseBusy=false;
   if(stream){ stream.getTracks().forEach(function(t){t.stop()}); stream=null; }
   video.srcObject=null; landmarks=null;
 }
+function calReadyLabel(){
+  return cfg.posture==="stand"?"我站直了，開始校正":"我坐正了，開始校正";
+}
+/* If the Pose script was blocked/failed in <head>, reload it once
+   dynamically instead of leaving calibration dead. */
+function ensurePose(){
+  if(typeof Pose!=="undefined")return Promise.resolve();
+  if(poseLoadPromise)return poseLoadPromise;
+  poseLoadPromise=new Promise(function(resolve,reject){
+    var s=document.createElement("script");
+    s.src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js";
+    s.onload=function(){
+      if(typeof Pose!=="undefined")resolve();
+      else{poseLoadPromise=null;reject(new Error("no-pose"));}
+    };
+    s.onerror=function(){poseLoadPromise=null;reject(new Error("no-pose"));};
+    document.head.appendChild(s);
+    setTimeout(function(){
+      if(typeof Pose==="undefined"){poseLoadPromise=null;reject(new Error("no-pose-timeout"));}
+    },15000);
+  });
+  return poseLoadPromise;
+}
+function camFailedUI(msg){
+  camState="failed";
+  if(camTimer){clearTimeout(camTimer);camTimer=null;}
+  $("calGuide").classList.add("hidden");
+  $("calStatus").textContent=msg;
+  $("calTouchBtn").classList.remove("hidden");
+  $("calBtn").disabled=false;
+  $("calBtn").textContent="重新開啟鏡頭，再校正";
+}
+function openCameraForCalibration(){
+  var attempt=++camAttempt;
+  camState="loading"; lastPoseResultAt=0;
+  stopCamera();
+  $("calBtn").disabled=false;
+  $("calBtn").textContent="鏡頭開啟中，請稍等…";
+  $("calStatus").textContent="正在開啟鏡頭…如果跳出權限詢問，請按「允許」。";
+  if(camTimer)clearTimeout(camTimer);
+  camTimer=setTimeout(function(){
+    if(attempt!==camAttempt||camState!=="loading")return;
+    camState="slow";
+    $("calStatus").textContent="鏡頭開啟超過 10 秒還沒好，可能是權限還沒允許，或鏡頭被其他 App 占用。請按下面按鈕重新開啟，或改用觸控練習玩。";
+    $("calTouchBtn").classList.remove("hidden");
+    $("calBtn").disabled=false;
+    $("calBtn").textContent="重新開啟鏡頭，再校正";
+  },10000);
+  startCamera(attempt).then(function(){
+    if(attempt!==camAttempt)return;
+    if(typeof Pose==="undefined")
+      $("calStatus").textContent="鏡頭已開啟，正在載入身體感測…";
+    return ensurePose();
+  }).then(function(){
+    if(attempt!==camAttempt)return;
+    initPose(); /* no-op if already running; starts loop if Pose loaded late */
+    camState="ready";
+    if(camTimer){clearTimeout(camTimer);camTimer=null;}
+    $("calGuide").classList.remove("hidden");
+    $("calStatus").textContent="鏡頭已開啟。照上面提示調整位置，"+(cfg.posture==="stand"?"站穩":"坐正")+"後按下面按鈕校正。";
+    $("calBtn").disabled=false;
+    $("calBtn").textContent=calReadyLabel();
+    /* watchdog: camera on but pose model never returns results */
+    if(poseWatchTimer)clearTimeout(poseWatchTimer);
+    poseWatchTimer=setTimeout(function(){
+      if(attempt!==camAttempt||camState!=="ready")return;
+      if(lastPoseResultAt)return;
+      if($("calOverlay").classList.contains("hidden"))return;
+      if(calPhase!=="ready")return;
+      $("calStatus").textContent="鏡頭開了，但身體感測還在載入（第一次會比較久）。等畫面出現骨架再校正；一直沒出現就檢查網路，或改用觸控練習玩。";
+      $("calTouchBtn").classList.remove("hidden");
+    },9000);
+  }).catch(function(err){
+    if(attempt!==camAttempt)return;
+    if(err&&err.message==="stale")return;
+    camFailedUI("鏡頭打不開（可能未允許權限、被其他 App 占用，或此瀏覽器不支援）。按下面按鈕可以重新開啟，或改用觸控練習玩，玩法一樣。");
+  });
+}
+var poseLoopOn=false;
 function initPose(){
-  if(pose||typeof Pose==="undefined")return;
-  pose=new Pose({locateFile:function(f){
-    return "https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/"+f; }});
-  pose.setOptions({modelComplexity:0,smoothLandmarks:true,
-    minDetectionConfidence:0.5,minTrackingConfidence:0.5});
-  pose.onResults(onPose);
+  if(typeof Pose==="undefined")return;
+  if(!pose){
+    pose=new Pose({locateFile:function(f){
+      return "https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/"+f; }});
+    pose.setOptions({modelComplexity:1,smoothLandmarks:true,
+      minDetectionConfidence:0.4,minTrackingConfidence:0.4});
+    pose.onResults(onPose);
+  }
+  /* restart the send loop every time the camera (re)opens: the previous
+     loop exits when the camera stops, so a second game used to get no
+     pose results at all and the body seemed unsensed. */
+  if(poseLoopOn)return;
+  poseLoopOn=true;
   (function loop(){
-    if(!camOn)return;
+    if(!camOn){poseLoopOn=false;return;}
     if(video.readyState>=2&&!poseBusy){
       poseBusy=true;
       pose.send({image:video}).then(function(){poseBusy=false})
@@ -482,16 +586,23 @@ function initPose(){
 function bodyInfo(lm){
   var L=lm[11],R=lm[12];
   if(!L||!R)return null;
-  if((L.visibility!==undefined&&L.visibility<0.5)||(R.visibility!==undefined&&R.visibility<0.5))return null;
+  if((L.visibility!==undefined&&L.visibility<0.35)||(R.visibility!==undefined&&R.visibility<0.35))return null;
   var w=Math.hypot(L.x-R.x,L.y-R.y);
-  if(w<0.035)return null;
-  var info={w:w,y:(L.y+R.y)/2,x:(L.x+R.x)/2,hipW:0,hipY:0,torso:0};
+  if(w<0.03)return null;
+  var info={w:w,y:(L.y+R.y)/2,x:(L.x+R.x)/2,hipW:0,hipY:0,torso:0,depth:0,hasDepth:false};
   var HL=lm[23],HR=lm[24];
-  if(HL&&HR&&(HL.visibility===undefined||HL.visibility>=0.5)&&(HR.visibility===undefined||HR.visibility>=0.5)){
+  if(HL&&HR&&(HL.visibility===undefined||HL.visibility>=0.3)&&(HR.visibility===undefined||HR.visibility>=0.3)){
     info.hipW=Math.hypot(HL.x-HR.x,HL.y-HR.y);
     info.hipY=(HL.y+HR.y)/2;
     info.torso=info.hipY-info.y;
     if(info.torso<0.04){info.hipW=0;info.torso=0;}
+    /* depth cue: shoulder z vs hip z. Leaning forward brings the
+       shoulders toward the camera, so hipZ-shoulderZ grows even when
+       the 2D size change is small (standing far back, small ROM). */
+    if(typeof L.z==="number"&&typeof HL.z==="number"){
+      info.depth=((HL.z+HR.z)/2)-((L.z+R.z)/2);
+      info.hasDepth=true;
+    }
   }
   return info;
 }
@@ -499,18 +610,19 @@ function bodyInfo(lm){
    camera is not duller than sitting close. Fuses three cues:
    shoulder-width scale (depth), shoulder vertical shift, and torso
    foreshortening (shoulders-to-hips) when hips are in frame. */
+function cap(v){return Math.max(-0.85,Math.min(0.85,v));}
 function computeLean(b){
-  var scaleComp=(b.w/neutral.w-1)*2.4;
-  var dyComp=((b.y-neutral.y)/neutral.w)*1.5;
-  var sum,wsum;
-  if(neutral.useHip&&b.torso>0){
-    var torsoComp=(1-b.torso/neutral.torso)*2.0;
-    sum=scaleComp*0.4+dyComp*0.3+torsoComp*0.3; wsum=1;
-  }else{
-    sum=scaleComp*0.55+dyComp*0.45; wsum=1;
-  }
-  var v=(sum/wsum)*1.55;
-  if(v<0)v*=1.28; /* leaning back moves less on camera: boost it */
+  var scaleComp=cap((b.w/neutral.w-1)*2.6);
+  var dyComp=cap(((b.y-neutral.y)/neutral.w)*1.6);
+  var parts=[[scaleComp,0.42],[dyComp,0.30]];
+  if(neutral.useHip&&b.torso>0)
+    parts.push([cap((1-b.torso/neutral.torso)*2.1),0.28]);
+  if(neutral.useDepth&&b.hasDepth&&neutral.torso>0.04)
+    parts.push([cap(((b.depth-neutral.depth)/neutral.torso)*1.15),0.42]);
+  var sum=0,wsum=0;
+  parts.forEach(function(pt){sum+=pt[0]*pt[1];wsum+=pt[1];});
+  var v=(sum/wsum)*1.95;
+  if(v<0)v*=1.38; /* leaning back moves less on camera (chair back): boost it */
   return Math.max(-1.4,Math.min(1.4,v));
 }
 function median3(a){
@@ -524,25 +636,19 @@ function feedLean(raw){
   leanRaw=raw;
   rawHist.push(raw); if(rawHist.length>5)rawHist.shift();
   var med=median3(rawHist), d=med-lean, ad=Math.abs(d);
-  var alpha=ad>0.25?0.5:(ad>0.1?0.34:0.2);
+  var alpha=ad>0.2?0.68:(ad>0.08?0.48:0.3);
   lean+=d*alpha;
   if(Math.abs(lean)<0.035&&Math.abs(med)<0.05)lean*=0.6;
   updateLeanState();
 }
 function updateLeanState(){
-  var t=thr();
-  if(leanState===1&&lean<t*0.55)leanState=0;
-  if(leanState===-1&&lean>-t*0.55)leanState=0;
-  var dir=lean>=t?1:(lean<=-t?-1:0);
-  if(dir!==0&&dir!==leanState){
-    if(Math.abs(lean)>=t*1.15){leanState=dir;pendDir=0;pendCount=0;}
-    else{
-      if(pendDir===dir)pendCount++; else{pendDir=dir;pendCount=1;}
-      if(pendCount>=2){leanState=dir;pendDir=0;pendCount=0;}
-    }
-  }else{pendDir=0;pendCount=0;}
+  if(leanState===1&&lean<thrFv()*0.5)leanState=0;
+  if(leanState===-1&&lean>-thrBv()*0.5)leanState=0;
+  if(lean>=thrFv())leanState=1;
+  else if(lean<=-thrBv())leanState=-1;
 }
 function onPose(res){
+  lastPoseResultAt=performance.now();
   if(!res.poseLandmarks){ landmarks=null; lastBody=null; return; }
   landmarks=res.poseLandmarks;
   var b=bodyInfo(landmarks);
@@ -611,20 +717,22 @@ function setPrompt(text,sub,cls){
   p.className=cls||"";
 }
 function thr(){return THR[cfg.posture][cfg.amp]}
+function thrFv(){return thrF!==null?thrF:thr()}
+function thrBv(){return thrB!==null?thrB:thr()}
 function isFwd(){return leanState===1}
 function isBack(){return leanState===-1}
 
 function setMeterScale(){
-  var t=thr(),half=50,tp=t/1.4*half;
-  $("tickF").style.left="calc("+(half+tp)+"% - 2px)";
-  $("tickB").style.left="calc("+(half-tp)+"% - 2px)";
-  var grad="linear-gradient(90deg,#1479b8 0%,#1479b8 "+(half-tp)+"%,#7fc7a8 "+(half-tp)+
-    "%,#a8d8c0 50%,#7fc7a8 "+(half+tp)+"%,#e8720c "+(half+tp)+"%,#e8720c 100%)";
+  var half=50,tpF=thrFv()/1.4*half,tpB=thrBv()/1.4*half;
+  $("tickF").style.left="calc("+(half+tpF)+"% - 2px)";
+  $("tickB").style.left="calc("+(half-tpB)+"% - 2px)";
+  var grad="linear-gradient(90deg,#1479b8 0%,#1479b8 "+(half-tpB)+"%,#7fc7a8 "+(half-tpB)+
+    "%,#a8d8c0 50%,#7fc7a8 "+(half+tpF)+"%,#e8720c "+(half+tpF)+"%,#e8720c 100%)";
   $("track").style.background=grad;
   $("calTestTrack").style.background=grad;
 }
 $("startBtn").onclick=function(){
-  audio(); state=newState(); lean=0; neutral=null;
+  audio(); state=newState(); lean=0; neutral=null; thrF=null; thrB=null; calPeakF=0; calPeakB=0;
   show("stageView"); resize();
   $("hudScore").textContent="0";
   $("hudExtra").textContent=cfg.game==="fruit"?"♥♥♥":"🐟 0";
@@ -663,24 +771,28 @@ $("startBtn").onclick=function(){
       :"坐在椅子上，鏡頭放正前方，讓頭和肩膀入鏡。")
       +"畫面會顯示你的骨架，調整好後按按鈕，倒數 3 秒不動完成定位。";
     $("calStatus").textContent="正在開啟鏡頭…";
-    $("calBtn").textContent=cfg.posture==="stand"?"我站直了，開始校正":"我坐正了，開始校正";
-    $("calBtn").disabled=true;
-    startCamera().then(function(){
-      if(typeof Pose==="undefined")throw new Error("no-pose");
-      $("calGuide").classList.remove("hidden");
-      $("calStatus").textContent="鏡頭已開啟。照上面提示調整位置，站穩（坐正）後按下面按鈕校正。";
-      $("calBtn").disabled=false;
-    }).catch(function(){
-      $("calGuide").classList.add("hidden");
-      $("calStatus").textContent="鏡頭打不開（可能未允許權限，或此瀏覽器不支援）。可以改用觸控練習玩，玩法一樣。";
-      $("calTouchBtn").classList.remove("hidden");
-      $("calBtn").disabled=true;
-    });
+    $("calBtn").textContent="鏡頭開啟中，請稍等…";
+    $("calBtn").disabled=false;
+    openCameraForCalibration();
   }
   if(!frameRunning){frameRunning=true;requestAnimationFrame(frame);}
 };
+function goHome(){
+  calSamples=null; camAttempt++; camState="idle";
+  if(camTimer){clearTimeout(camTimer);camTimer=null;}
+  stopCamera(); state=null; recalibrating=false;
+  calPhase="ready"; lean=0; leanState=0; rawHist=[]; touchTarget=0;
+  if(document.fullscreenElement)document.exitFullscreen().catch(function(){});
+  $("calQuitBtn").textContent="回設定";
+  show("homeView");
+}
+$("stageHomeBtn").onclick=function(){audio();goHome();};
+$("calHomeBtn").onclick=function(){audio();goHome();};
+$("pauseHomeBtn").onclick=function(){audio();goHome();};
 $("calTouchBtn").onclick=function(){
-  cfg.mode="touch"; stopCamera(); $("startBtn").click();
+  cfg.mode="touch"; camAttempt++; camState="idle";
+  if(camTimer){clearTimeout(camTimer);camTimer=null;}
+  stopCamera(); $("startBtn").click();
 };
 $("calQuitBtn").onclick=function(){
   calSamples=null;
@@ -692,6 +804,8 @@ $("calQuitBtn").onclick=function(){
     if(state){state.paused=false;state.lastTs=performance.now();}
     return;
   }
+  camAttempt++; camState="idle";
+  if(camTimer){clearTimeout(camTimer);camTimer=null;}
   stopCamera(); state=null; openSetup(cfg.game);
 };
 function calStats(samples){
@@ -710,7 +824,10 @@ function calStats(samples){
   samples.forEach(function(x){sdW+=(x.w-meanW)*(x.w-meanW);sdY+=(x.y-meanY)*(x.y-meanY)});
   sdW=Math.sqrt(sdW/samples.length); sdY=Math.sqrt(sdY/samples.length);
   var hipCount=samples.filter(function(x){return x.torso>0}).length;
+  var depthCount=samples.filter(function(x){return x.hasDepth}).length;
   return {w:med("w"),y:med("y"),x:med("x"),torso:med("torso"),hipY:med("hipY"),
+    depth:med("depth"),
+    useDepth:depthCount>=samples.length*0.6&&med("torso")>0.04,
     useHip:hipCount>=samples.length*0.7&&med("torso")>0.04,
     relSdW:meanW?sdW/meanW:1,sdY:sdY,n:samples.length};
 }
@@ -719,6 +836,9 @@ function stabilityScore(st){
   return Math.max(0,Math.min(1,(a+b)/2));
 }
 function startSampling(){
+  if(cfg.mode==="camera"&&(camState!=="ready"||!camOn)){
+    openCameraForCalibration(); return;
+  }
   calPhase="sampling"; calSamples=[]; calExtended=false;
   calStart=performance.now(); calDeadline=calStart+3000;
   lean=0; leanState=0; rawHist=[];
@@ -729,6 +849,9 @@ function startSampling(){
   $("calGuide").classList.remove("hidden");
   $("calRetryBtn").classList.add("hidden");
   $("calBtn").disabled=true;
+  $("calBtn").textContent="校正中，請保持不動…";
+  $("calCount").textContent="3";
+  $("calFill").style.width="0";
   $("calTitle").textContent=cfg.posture==="stand"?"請站穩，定位中…":"請坐正，定位中…";
   $("calStatus").textContent="保持不動，看著鏡頭，正在記錄你的中立位置。";
   var iv=setInterval(function(){
@@ -793,7 +916,8 @@ function finishSampling(){
   acceptCalibration(st);
 }
 function acceptCalibration(st){
-  neutral={w:st.w,y:st.y,x:st.x,torso:st.torso,hipY:st.hipY,useHip:st.useHip};
+  neutral={w:st.w,y:st.y,x:st.x,torso:st.torso,hipY:st.hipY,useHip:st.useHip,depth:st.depth,useDepth:st.useDepth};
+  calPeakF=0; calPeakB=0; thrF=null; thrB=null;
   lean=0; leanState=0; rawHist=[]; calPhase="confirm";
   setMeterScale();
   $("calBar").classList.add("hidden");
@@ -805,8 +929,8 @@ function acceptCalibration(st){
   var hipNote=cfg.posture==="stand"
     ?(st.useHip?"有拍到髖部，前後判定會更穩。":"沒拍到髖部：鏡頭再拉遠一點拍到髖部，判定會更穩。")
     :"";
-  $("calText").textContent="基準位置已記錄。現在試著身體前傾、後仰，看下面的指示條有沒有跟著動、能不能進到橘色和藍色區。"+hipNote;
-  $("calStatus").textContent="順的話就開始；不順（太遲鈍或亂跳）就再校正一次。";
+  $("calText").textContent="基準位置已記錄。請身體前傾一次、後仰一次，看指示條有沒有進到橘色和藍色區；系統會依你實際能動的幅度自動調整感測門檻。"+hipNote;
+  $("calStatus").textContent="前傾測試：尚未　後仰測試：尚未";
   $("calBtn").disabled=false;
   $("calBtn").textContent=recalibrating?"繼續遊戲":"開始遊戲";
   $("calRetryBtn").textContent="再校正一次";
@@ -820,9 +944,21 @@ $("calBtn").onclick=function(){
   if(calPhase==="unstable"&&window._pendingNeutral){
     acceptCalibration(window._pendingNeutral); return;
   }
+  if(calPhase==="sampling")return;
+  if(camState==="loading"){
+    /* never a silent tap: explain and offer the touch escape hatch */
+    $("calStatus").textContent="鏡頭還在開啟中，請稍等一下；如果跳出權限詢問，請按「允許」。等太久也可以改用觸控練習玩。";
+    $("calTouchBtn").classList.remove("hidden");
+    return;
+  }
+  if(camState!=="ready"||!camOn){ openCameraForCalibration(); return; }
   startSampling();
 };
-$("calRetryBtn").onclick=function(){ audio(); startSampling(); };
+$("calRetryBtn").onclick=function(){
+  audio();
+  if(camState!=="ready"||!camOn){ openCameraForCalibration(); return; }
+  startSampling();
+};
 function recalibrate(){
   if(!state||cfg.mode!=="camera")return;
   recalibrating=true; prevNeutral=neutral; calPhase="ready";
@@ -842,13 +978,21 @@ function recalibrate(){
   $("calCount").classList.add("hidden");
   $("calStatus").textContent="調整好位置後開始校正，遊戲會先暫停。";
   $("calBtn").disabled=false;
-  $("calBtn").textContent=cfg.posture==="stand"?"我站直了，開始校正":"我坐正了，開始校正";
+  $("calBtn").textContent=calReadyLabel();
   $("calQuitBtn").textContent="取消，繼續遊戲";
+  if(camState!=="ready"||!camOn)openCameraForCalibration();
 }
 $("recalBtn").onclick=function(){audio();recalibrate();};
 $("pauseRecalBtn").onclick=function(){audio();recalibrate();};
 
+function adaptThresholds(){
+  var base=thr();
+  if(calPeakF>=0.1)thrF=Math.max(0.1,Math.min(base*1.15,calPeakF*0.62));
+  if(calPeakB>=0.1)thrB=Math.max(0.1,Math.min(base*1.15,calPeakB*0.62));
+  setMeterScale();
+}
 function beginPlay(){
+  if(cfg.mode==="camera")adaptThresholds();
   $("calOverlay").classList.add("hidden");
   if(recalibrating){
     recalibrating=false; calPhase="ready";
@@ -1013,7 +1157,7 @@ function frame(ts){
       updateLeanState();
     }else if(performance.now()-lastSeen>1200){
       lean+=(0-lean)*0.05;
-      if(Math.abs(lean)<thr()*0.55)leanState=0;
+      if(Math.abs(lean)<Math.min(thrFv(),thrBv())*0.5)leanState=0;
     }
     state.peakF=Math.max(state.peakF,lean);
     state.peakB=Math.min(state.peakB,lean);
@@ -1031,7 +1175,7 @@ function frame(ts){
     if(cfg.mode==="camera"&&calPhase==="sampling")lean=0;
     if(cfg.mode==="camera"&&performance.now()-lastSeen>1200&&calPhase!=="sampling"){
       lean+=(0-lean)*0.05;
-      if(Math.abs(lean)<thr()*0.55)leanState=0;
+      if(Math.abs(lean)<Math.min(thrFv(),thrBv())*0.5)leanState=0;
     }
   }
   /* meter */
@@ -1044,7 +1188,7 @@ function frame(ts){
   $("meterState").textContent=isFwd()?"前傾中 "+leanPct+"%":
     (isBack()?"後仰中 "+leanPct+"%":(lean>0.08?"前傾 "+leanPct+"%":
     (lean<-0.08?"後仰 "+leanPct+"%":neutralWord)));
-  var need=Math.max(0,Math.round((thr()-Math.abs(lean))/1.4*100));
+  var need=Math.max(0,Math.round(((lean>=0?thrFv():thrBv())-Math.abs(lean))/1.4*100));
   $("meterHint").textContent=isFwd()?"前傾已觸發 ✓":
     (isBack()?"後仰已觸發 ✓":
     (lean>0.08?"再前傾一點就觸發（還差 "+need+"%）":
@@ -1053,6 +1197,13 @@ function frame(ts){
   if(!$("calTest").classList.contains("hidden")){
     $("calTestNeedle").style.left="calc("+pct+"% - 5px)";
     $("calTestState").textContent=$("meterState").textContent;
+    if(calPhase==="confirm"&&cfg.mode==="camera"){
+      calPeakF=Math.max(calPeakF,lean); calPeakB=Math.max(calPeakB,-lean);
+      var msg="前傾測試："+(calPeakF>=thrFv()?"✓ 有偵測到":(calPeakF>=0.1?"有動到，門檻會自動放寬":"尚未"))
+        +"　後仰測試："+(calPeakB>=thrBv()?"✓ 有偵測到":(calPeakB>=0.1?"有動到，門檻會自動放寬":"尚未"))
+        +"。測完就按下面開始；指示條完全不動就再校正一次。";
+      if($("calStatus").textContent!==msg)$("calStatus").textContent=msg;
+    }
   }
   updateGuide(ts);
   $("detect").classList.toggle("hidden",
@@ -1070,7 +1221,7 @@ function updateGuide(ts){
     g.className="warn"; g.id="calGuide"; return;
   }
   var dx=1-b.x, msg="", warn=true;
-  var maxW=cfg.posture==="stand"?0.42:0.55, minW=cfg.posture==="stand"?0.14:0.2;
+  var maxW=cfg.posture==="stand"?0.4:0.55, minW=cfg.posture==="stand"?0.16:0.18;
   if(b.w>maxW)msg="太靠近鏡頭了，往後退一點";
   else if(b.w<minW)msg="離鏡頭有點遠，靠近一點或把鏡頭拉近";
   else if(dx<0.36)msg="人在畫面左邊，往你的右邊移一點到中間";
@@ -1161,7 +1312,7 @@ function draw(now,ts){
     if(calibrating){
       ctx.save();
       ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=3;ctx.setLineDash([10,8]);
-      rr(W*0.2,H*0.06,W*0.6,H*0.5,24);ctx.stroke();
+      rr(W*0.2,H*0.06,W*0.6,cfg.posture==="stand"?H*0.78:H*0.5,24);ctx.stroke();
       ctx.setLineDash([]);
       ctx.font="800 16px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
       ctx.fillStyle="rgba(10,45,38,.85)";
@@ -1237,7 +1388,7 @@ function drawFruitScene(now,t,cam){
           ctx.setLineDash([8,8]);ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=3;
           ctx.beginPath();ctx.arc(fx,fy,r+22,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
           /* progress of lean */
-          var lp=Math.max(0,Math.min(1,lean/thr()));
+          var lp=Math.max(0,Math.min(1,lean/thrFv()));
           ctx.fillStyle="rgba(10,45,38,.75)";rr(fx-70,fy+r+34,140,18,9);ctx.fill();
           ctx.fillStyle="#e8720c";if(lp>0){rr(fx-66,fy+r+38,132*lp,10,5);ctx.fill();}
         }
@@ -1251,7 +1402,7 @@ function drawFruitScene(now,t,cam){
       if(!ev.resolved){
         ctx.strokeStyle="rgba(20,121,184,.95)";ctx.lineWidth=7;
         ctx.beginPath();ctx.arc(W*0.5,H*0.40,H*0.13,-Math.PI/2,-Math.PI/2+(1-p)*Math.PI*2);ctx.stroke();
-        var bp=Math.max(0,Math.min(1,-lean/thr()));
+        var bp=Math.max(0,Math.min(1,-lean/thrBv()));
         ctx.fillStyle="rgba(10,45,38,.75)";rr(W*0.5-70,H*0.40+H*0.13+16,140,18,9);ctx.fill();
         ctx.fillStyle="#1479b8";if(bp>0){rr(W*0.5-66,H*0.40+H*0.13+20,132*bp,10,5);ctx.fill();}
       }
@@ -1310,7 +1461,7 @@ function drawFishScene(now,t,cam){
   var bobX=W*0.38,bobY=H*0.63+Math.sin(t/330)*5;
   if(phase==="cast"){
     /* line hanging from tip, bait above water; lean progress */
-    var lp=Math.max(0,Math.min(1,lean/thr()));
+    var lp=Math.max(0,Math.min(1,lean/thrFv()));
     var baitY=tipY+(H*0.6-tipY)*Math.max(0.25,lp);
     ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=3;
     ctx.beginPath();ctx.moveTo(tipX,tipY);ctx.lineTo(W*0.42,baitY);ctx.stroke();
@@ -1339,7 +1490,7 @@ function drawFishScene(now,t,cam){
       ctx.fillStyle="#e64545";ctx.beginPath();ctx.arc(bobX,bobY+dip,12,0,Math.PI*2);ctx.fill();
       ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(bobX,bobY+dip-6,7,0,Math.PI*2);ctx.fill();
       if(phase==="bite"){
-        var bp2=Math.max(0,Math.min(1,-lean/thr()));
+        var bp2=Math.max(0,Math.min(1,-lean/thrBv()));
         ctx.font="900 "+Math.max(54,H*0.11)+"px 'Noto Sans TC',sans-serif";
         ctx.textAlign="center";ctx.lineWidth=9;ctx.strokeStyle="#fff";
         var ey=bobY-H*0.16+Math.sin(t/110)*6;
@@ -1374,7 +1525,9 @@ function burstOnce(now){
 function endGame(early){
   if(!state)return;
   var st=state.stats,score=state.score;
-  state.phase="done"; stopCamera(); SFX.finish();
+  state.phase="done"; camAttempt++; camState="idle";
+  if(camTimer){clearTimeout(camTimer);camTimer=null;}
+  stopCamera(); SFX.finish();
   if(document.fullscreenElement)document.exitFullscreen().catch(function(){});
   $("resTitle").textContent=early?"這局先結束":"時間到，完成！";
   $("resScore").textContent=score;

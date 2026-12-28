@@ -26,6 +26,9 @@ box-shadow:0 3px 0 rgba(23,50,74,.18);border:3px solid transparent}
 .lv.on{background:var(--ink);color:#fff;border-color:#fff}
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .tool{min-height:52px;padding:8px 16px;border-radius:999px;background:#fff;font-size:17px;font-weight:800;color:var(--ink);box-shadow:0 3px 0 rgba(23,50,74,.18)}
+a.tool{display:inline-flex;align-items:center;text-decoration:none}
+.tool.home{background:var(--ink);color:#fff;font-size:19px;padding:8px 22px}
+a.secondary{display:inline-flex;align-items:center;text-decoration:none}
 .vol{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:6px 14px;min-height:52px;font-weight:800;font-size:16px;box-shadow:0 3px 0 rgba(23,50,74,.18)}
 .vol input{width:90px;height:36px;accent-color:var(--teal)}
 /* rule banner - always visible */
@@ -143,6 +146,7 @@ box-shadow:0 8px 22px rgba(23,50,74,.3);background:#123;display:none}
 <div class="wrap">
 
   <div class="top">
+    <a class="tool home" href="https://babypowder513-lgtm.github.io/nuanxin-tools/">🏠 回首頁</a>
     <div class="levels" role="group" aria-label="關卡">
       <button class="lv on" data-level="1">第一關<small>蚊子・拍手</small></button>
       <button class="lv" data-level="2">第二關<small>蒼蠅・揮拍</small></button>
@@ -216,6 +220,7 @@ box-shadow:0 8px 22px rgba(23,50,74,.3);background:#123;display:none}
       <div class="bigstars" id="doneStars">⭐⭐⭐</div>
       <p id="doneText"></p>
       <div class="btnrow">
+        <a class="secondary" href="https://babypowder513-lgtm.github.io/nuanxin-tools/">🏠 回首頁</a>
         <button class="secondary" id="againBtn">再玩一次</button>
         <button class="primary" id="nextBtn">下一關 ▶</button>
       </div>

@@ -89,6 +89,8 @@
   .topbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
   .topbar .spacer{flex:1}
   .ghost{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:700;font-size:1.1rem;padding:12px 20px}
+  .home-btn{background:var(--teal-soft);color:var(--teal-dark);border-color:var(--teal);font-weight:900;font-size:1.2rem}
+  .home-btn-bottom{width:100%;margin-top:16px;padding:18px}
   .next-btn{
     background:var(--teal);color:#fff;border-color:var(--teal);
     font-weight:900;font-size:1.45rem;padding:14px 28px;border-radius:18px;
@@ -199,7 +201,7 @@
 
     <section class="panel" aria-label="練習設定">
       <h2>先選難度與語速</h2>
-      <p>由照顧者依長輩今天的狀況選擇。示範會先拉長音慢慢念，再念一次正常速度，讓長輩跟著持續發音。</p>
+      <p>由照顧者依長輩今天的狀況選擇。注音示範會清楚、大聲地拉長音念一次（譬如ㄞ念一聲「哀——」、ㄡ念「歐——」、ㄦ念一聲「兒——」）；注音、日語50音和日常生活短句每次都會換不同題目，不會每次都一樣。</p>
       <div class="seg" id="level-seg" role="group" aria-label="難度">
         <button type="button" data-level="easy" aria-pressed="true">簡單<small>熟悉的短詞短句</small></button>
         <button type="button" data-level="hard" aria-pressed="false">進階<small>較長的詞與句子</small></button>
@@ -216,21 +218,28 @@
       <section class="cat">
         <span class="tag">暖身</span>
         <h2>注音跟讀</h2>
-        <p>從韻母、聲母慢慢念，活動嘴巴和舌頭，適合當開頭暖身。</p>
+        <p>全部37個注音都有（ㄅ到ㄩ），每次隨機抽15個、順序也不同。示範清楚、大聲地拉長音念一次，譬如ㄡ念「歐——」不是「歐喔」，ㄦ念一聲「兒——」。</p>
         <button class="start-btn" type="button" data-start="zhuyin">開始注音跟讀</button>
       </section>
 
       <section class="cat">
+        <span class="tag">日語</span>
+        <h2>日語50音</h2>
+        <p>平假名46個音全部都有（あ到ん），附片假名和羅馬拼音，每次隨機抽15個練習。示範是錄好的標準日語發音，清楚慢慢念一次，不受裝置內建聲音影響。</p>
+        <button class="start-btn" type="button" data-start="japanese">開始日語50音</button>
+      </section>
+
+      <section class="cat">
         <span class="tag">生活</span>
-        <h2>生活短句</h2>
-        <p>「我想要喝水」這類每天用得到的句子，念熟了更敢開口表達需求。</p>
-        <button class="start-btn" type="button" data-start="sentence">開始生活短句</button>
+        <h2>日常生活短句</h2>
+        <p>「我想要喝水」「請說慢一點」這類每天用得到的句子，題庫很多句，每次隨機抽8句、每次都不同，念熟了更敢開口表達需求。</p>
+        <button class="start-btn" type="button" data-start="sentence">開始日常生活短句</button>
       </section>
 
       <section class="cat wide">
         <span class="tag">詞彙</span>
         <h2>日常詞彙跟讀</h2>
-        <p>選一個熟悉的主題，一次練 8 個詞。可以邊念邊聊聊相關的回憶。</p>
+        <p>選一個熟悉的主題，一次練 8 個詞，每次順序都不同。可以邊念邊聊聊相關的回憶。</p>
         <div class="sub-grid">
           <button class="sub-btn" type="button" data-start="food">食物<small>蘋果、牛奶……</small></button>
           <button class="sub-btn" type="button" data-start="family">家人<small>爸爸、阿嬤……</small></button>
@@ -244,7 +253,7 @@
       <h2>陪練小提醒</h2>
       <ol class="howto">
         <li>請長輩坐正、精神好的時候練習，照顧者在旁陪同操作手機或平板。</li>
-        <li>先按「聽長音示範」，聲音會拉長慢慢念，讓長輩跟著持續發音；可以多聽幾次，不用急。</li>
+        <li>先按示範按鈕：注音會清楚、大聲地拉長音念一次，其他練習會拉長音慢慢念；可以多聽幾次，不用急。</li>
         <li>念完後由照顧者按「念對了／再練習／跳過」，一次練一組就好，累了就休息。</li>
         <li>音量請先調大，放在長輩聽得清楚的位置。</li>
       </ol>
@@ -256,7 +265,7 @@
   <!-- ================= PRACTICE ================= -->
   <main id="screen-practice" class="hidden">
     <div class="topbar">
-      <button class="ghost" id="btn-home" type="button">← 回首頁</button>
+      <button class="ghost home-btn" id="btn-home" type="button">⌂ 回到首頁</button>
       <span class="progress-text" id="progress-text"></span>
       <span class="spacer"></span>
       <button class="ghost" id="btn-prev" type="button">上一題</button>
@@ -281,17 +290,19 @@
       <div class="longbar-wrap hidden" id="longbar-wrap" role="status" aria-live="polite">
         <p class="longbar-label" id="longbar-label">長音示範中…跟著慢慢念</p>
         <div class="longbar-track" aria-hidden="true"><i class="longbar-fill" id="longbar-fill"></i></div>
-        <p class="longbar-note">嘴巴保持同一個形狀，聲音不要急著停，長長地念出來。</p>
+        <p class="longbar-note" id="longbar-note">嘴巴保持同一個形狀，聲音不要急著停，長長地念出來。</p>
       </div>
     </section>
 
     <div class="listen-row">
       <button class="listen-btn" id="btn-listen" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.5 9.5 0 0 1 0 13"/></svg>
-        聽長音示範
+        <span id="listen-label">聽長音示範</span>
       </button>
       <button class="again-btn" id="btn-again" type="button">再聽一次</button>
     </div>
+    <!-- 日語50音示範錄音（assets/ja-*.mp3，每個音一支） -->
+    <audio id="ja-audio" preload="auto"></audio>
 
     <div class="mic-row hidden" id="mic-row">
       <button class="mic-btn" id="btn-mic" type="button">
@@ -311,6 +322,7 @@
         <button class="mark-skip" type="button" data-mark="skip">跳過</button>
       </div>
     </section>
+    <button class="ghost home-btn home-btn-bottom" id="btn-home-bottom" type="button">⌂ 回到首頁</button>
   </main>
 
   <!-- ================= DONE ================= -->
@@ -332,8 +344,8 @@
       </div>
       <div class="done-actions">
         <button class="start-btn hidden" id="btn-review" type="button">只練「再練習」的</button>
-        <button class="start-btn" id="btn-restart" type="button">再練一次這一組</button>
-        <button class="again-btn" id="btn-done-home" type="button">回首頁換主題</button>
+        <button class="start-btn" id="btn-restart" type="button">換一組新題目再練</button>
+        <button class="again-btn" id="btn-done-home" type="button">⌂ 回到首頁換主題</button>
       </div>
     </section>
     <p class="disclaimer">輔助練習工具，請陪同使用，不能取代語言治療師的評估與治療。</p>
@@ -350,31 +362,99 @@
   // item: [display, zhuyin, speakText, exampleOrPause, tip]
   var DATA = {
     zhuyin: {
-      easy: [
-        ["ㄚ","","啊","像「啊」","嘴巴張大，舌頭放平，聲音放出來。"],
-        ["ㄛ","","喔","像「喔」","嘴唇收圓，像要吹蠟燭一樣。"],
-        ["ㄜ","","鵝","像「鵝」","嘴巴半開，舌頭放鬆，聲音從喉嚨出來。"],
-        ["ㄞ","","愛","像「愛」","先張開嘴，再慢慢收向微笑。"],
-        ["ㄠ","","凹","像「凹」","先張嘴，再把嘴唇收圓。"],
-        ["ㄡ","","歐","像「歐」","嘴唇先收圓，再輕輕放鬆。"],
-        ["ㄢ","","安","像「安」","張嘴念完，舌尖輕碰上牙齦。"],
-        ["ㄣ","","恩","像「恩」","嘴巴微開，舌尖碰上牙齦收尾。"],
-        ["ㄤ","","昂","像「昂」","張嘴念完，聲音往鼻子後面收。"],
-        ["ㄦ","","兒","像「兒」","舌尖輕輕往上捲，嘴巴放鬆。"]
-      ],
-      hard: [
-        ["ㄅㄚ","","八","像「八」，爸爸的「爸」","雙唇先閉緊，再打開把聲音送出來。"],
-        ["ㄆㄚ","","趴","像「趴」","雙唇打開，送出一口氣，手放在嘴前可以感覺到風。"],
-        ["ㄇㄚ","","媽","像「媽」，媽媽的「媽」","雙唇閉起來，鼻子有嗡嗡的聲音。"],
-        ["ㄈㄚ","","發","像「發」","上排牙齒輕碰下唇，輕輕吹氣。"],
-        ["ㄉㄚ","","搭","像「搭」","舌尖輕碰上牙齦，再放開。"],
-        ["ㄊㄚ","","他","像「他」","舌尖碰上牙齦，送出一口氣。"],
-        ["ㄋㄚ","","拿","像「拿」","舌尖碰上牙齦，聲音從鼻子出來。"],
-        ["ㄌㄚ","","拉","像「拉」","舌尖輕輕彈一下上牙齦。"],
-        ["ㄍㄚ","","嘎","像「嘎」","舌頭後面往上抬，再放開。"],
-        ["ㄎㄚ","","咖","像「咖」","舌頭後面往上抬，送出一口氣。"],
-        ["ㄏㄚ","","哈","像「哈」，哈哈笑的「哈」","喉嚨輕輕送氣，像哈一口氣。"],
-        ["ㄐㄧ","","雞","像「雞」","嘴角微笑，舌面貼近上顎。"]
+      // 全部37個注音（ㄅ到ㄩ）都在題庫裡，每次隨機抽15個。
+      // 示範只送出一個一聲的字、只發一次，靠長音符號和慢速把聲音拉長，
+      // 絕不重複寫同一個字（寫「哀哀哀哀」會被念成四次）。
+      // ㄡ用「鷗」發音，避免念成「歐喔」；ㄦ用提高音高的「兒」念一聲。
+      all: [
+        ["ㄅ","","巴","",""],
+        ["ㄆ","","趴","",""],
+        ["ㄇ","","媽","",""],
+        ["ㄈ","","發","",""],
+        ["ㄉ","","搭","",""],
+        ["ㄊ","","他","",""],
+        ["ㄋ","","妮","",""],
+        ["ㄌ","","拉","",""],
+        ["ㄍ","","嘎","",""],
+        ["ㄎ","","咖","",""],
+        ["ㄏ","","哈","",""],
+        ["ㄐ","","雞","",""],
+        ["ㄑ","","七","",""],
+        ["ㄒ","","西","",""],
+        ["ㄓ","","知","",""],
+        ["ㄔ","","吃","",""],
+        ["ㄕ","","詩","",""],
+        ["ㄖ","","扔","先聽開頭ㄖ的聲音，拉長音念：「扔——」","舌尖往上捲，聲音放鬆。"],
+        ["ㄗ","","資","",""],
+        ["ㄘ","","疵","",""],
+        ["ㄙ","","思","",""],
+        ["ㄚ","","阿","",""],
+        ["ㄛ","","噢","",""],
+        ["ㄜ","","婀","",""],
+        ["ㄝ","","耶","",""],
+        ["ㄞ","","哀","",""],
+        ["ㄟ","","欸","",""],
+        ["ㄠ","","凹","",""],
+        ["ㄡ","","鷗","一聲拉長音：「歐——」","嘴唇先收圓，聲音平平地拉長，不要加上「喔」。"],
+        ["ㄢ","","安","",""],
+        ["ㄣ","","恩","",""],
+        ["ㄤ","","骯","",""],
+        ["ㄥ","","嗯","",""],
+        ["ㄦ","","兒","一聲拉長音：「兒——」","舌尖輕輕往上捲，聲音平平的，不要往上揚。",1.4],
+        ["ㄧ","","衣","",""],
+        ["ㄨ","","烏","",""],
+        ["ㄩ","","迂","",""]
+      ]
+    },
+    japanese: {
+      // 日語50音：平假名46個音全部在題庫裡，每次隨機抽15個。
+      all: [
+        ["あ","ア・a","あ","","跟著日語示範慢慢念「a」，念完停一下。"],
+        ["い","イ・i","い","","跟著日語示範慢慢念「i」，念完停一下。"],
+        ["う","ウ・u","う","","跟著日語示範慢慢念「u」，念完停一下。"],
+        ["え","エ・e","え","","跟著日語示範慢慢念「e」，念完停一下。"],
+        ["お","オ・o","お","","跟著日語示範慢慢念「o」，念完停一下。"],
+        ["か","カ・ka","か","","跟著日語示範慢慢念「ka」，念完停一下。"],
+        ["き","キ・ki","き","","跟著日語示範慢慢念「ki」，念完停一下。"],
+        ["く","ク・ku","く","","跟著日語示範慢慢念「ku」，念完停一下。"],
+        ["け","ケ・ke","け","","跟著日語示範慢慢念「ke」，念完停一下。"],
+        ["こ","コ・ko","こ","","跟著日語示範慢慢念「ko」，念完停一下。"],
+        ["さ","サ・sa","さ","","跟著日語示範慢慢念「sa」，念完停一下。"],
+        ["し","シ・shi","し","","跟著日語示範慢慢念「shi」，念完停一下。"],
+        ["す","ス・su","す","","跟著日語示範慢慢念「su」，念完停一下。"],
+        ["せ","セ・se","せ","","跟著日語示範慢慢念「se」，念完停一下。"],
+        ["そ","ソ・so","そ","","跟著日語示範慢慢念「so」，念完停一下。"],
+        ["た","タ・ta","た","","跟著日語示範慢慢念「ta」，念完停一下。"],
+        ["ち","チ・chi","ち","","跟著日語示範慢慢念「chi」，念完停一下。"],
+        ["つ","ツ・tsu","つ","","跟著日語示範慢慢念「tsu」，念完停一下。"],
+        ["て","テ・te","て","","跟著日語示範慢慢念「te」，念完停一下。"],
+        ["と","ト・to","と","","跟著日語示範慢慢念「to」，念完停一下。"],
+        ["な","ナ・na","な","","跟著日語示範慢慢念「na」，念完停一下。"],
+        ["に","ニ・ni","に","","跟著日語示範慢慢念「ni」，念完停一下。"],
+        ["ぬ","ヌ・nu","ぬ","","跟著日語示範慢慢念「nu」，念完停一下。"],
+        ["ね","ネ・ne","ね","","跟著日語示範慢慢念「ne」，念完停一下。"],
+        ["の","ノ・no","の","","跟著日語示範慢慢念「no」，念完停一下。"],
+        ["は","ハ・ha","は","","跟著日語示範慢慢念「ha」，念完停一下。"],
+        ["ひ","ヒ・hi","ひ","","跟著日語示範慢慢念「hi」，念完停一下。"],
+        ["ふ","フ・fu","ふ","","跟著日語示範慢慢念「fu」，念完停一下。"],
+        ["へ","ヘ・he","へ","","跟著日語示範慢慢念「he」，念完停一下。"],
+        ["ほ","ホ・ho","ほ","","跟著日語示範慢慢念「ho」，念完停一下。"],
+        ["ま","マ・ma","ま","","跟著日語示範慢慢念「ma」，念完停一下。"],
+        ["み","ミ・mi","み","","跟著日語示範慢慢念「mi」，念完停一下。"],
+        ["む","ム・mu","む","","跟著日語示範慢慢念「mu」，念完停一下。"],
+        ["め","メ・me","め","","跟著日語示範慢慢念「me」，念完停一下。"],
+        ["も","モ・mo","も","","跟著日語示範慢慢念「mo」，念完停一下。"],
+        ["や","ヤ・ya","や","","跟著日語示範慢慢念「ya」，念完停一下。"],
+        ["ゆ","ユ・yu","ゆ","","跟著日語示範慢慢念「yu」，念完停一下。"],
+        ["よ","ヨ・yo","よ","","跟著日語示範慢慢念「yo」，念完停一下。"],
+        ["ら","ラ・ra","ら","","跟著日語示範慢慢念「ra」，念完停一下。"],
+        ["り","リ・ri","り","","跟著日語示範慢慢念「ri」，念完停一下。"],
+        ["る","ル・ru","る","","跟著日語示範慢慢念「ru」，念完停一下。"],
+        ["れ","レ・re","れ","","跟著日語示範慢慢念「re」，念完停一下。"],
+        ["ろ","ロ・ro","ろ","","跟著日語示範慢慢念「ro」，念完停一下。"],
+        ["わ","ワ・wa","わ","","跟著日語示範慢慢念「wa」，念完停一下。"],
+        ["を","ヲ・wo","を","","跟著日語示範慢慢念「wo」，念完停一下。"],
+        ["ん","ン・n","ん","","跟著日語示範慢慢念「n」，念完停一下。"]
       ]
     },
     food: {
@@ -430,7 +510,27 @@
         ["我要上廁所","ㄨㄛˇ ㄧㄠˋ ㄕㄤˋ ㄘㄜˋ ㄙㄨㄛˇ","","可以停頓：我要／上廁所"],
         ["今天天氣很好","ㄐㄧㄣ ㄊㄧㄢ ㄊㄧㄢ ㄑㄧˋ ㄏㄣˇ ㄏㄠˇ","","可以停頓：今天／天氣很好"],
         ["謝謝你","ㄒㄧㄝˋ ㄒㄧㄝ˙ ㄋㄧˇ","","慢慢念，嘴角微笑。"],
-        ["我很好","ㄨㄛˇ ㄏㄣˇ ㄏㄠˇ","","慢慢念，聲音放出來。"]
+        ["我很好","ㄨㄛˇ ㄏㄣˇ ㄏㄠˇ","","慢慢念，聲音放出來。"],
+        ["我想喝茶","ㄨㄛˇ ㄒㄧㄤˇ ㄏㄜ ㄔㄚˊ","","可以停頓：我想／喝茶"],
+        ["請給我一杯水","ㄑㄧㄥˇ ㄍㄟˇ ㄨㄛˇ ㄧˋ ㄅㄟ ㄕㄨㄟˇ","","可以停頓：請給我／一杯水"],
+        ["我肚子餓了","ㄨㄛˇ ㄉㄨˋ ㄗ˙ ㄜˋ ㄌㄜ˙","","可以停頓：我肚子／餓了"],
+        ["我想洗手","ㄨㄛˇ ㄒㄧㄤˇ ㄒㄧˇ ㄕㄡˇ","","可以停頓：我想／洗手"],
+        ["我想刷牙","ㄨㄛˇ ㄒㄧㄤˇ ㄕㄨㄚ ㄧㄚˊ","","可以停頓：我想／刷牙"],
+        ["請開燈","ㄑㄧㄥˇ ㄎㄞ ㄉㄥ","","可以停頓：請／開燈"],
+        ["請關門","ㄑㄧㄥˇ ㄍㄨㄢ ㄇㄣˊ","","可以停頓：請／關門"],
+        ["我頭有點痛","ㄨㄛˇ ㄊㄡˊ ㄧㄡˇ ㄉㄧㄢˇ ㄊㄨㄥˋ","","可以停頓：我頭／有點痛"],
+        ["我的腳會痛","ㄨㄛˇ ㄉㄜ˙ ㄐㄧㄠˇ ㄏㄨㄟˋ ㄊㄨㄥˋ","","可以停頓：我的腳／會痛"],
+        ["我想坐下","ㄨㄛˇ ㄒㄧㄤˇ ㄗㄨㄛˋ ㄒㄧㄚˋ","","可以停頓：我想／坐下"],
+        ["我想站起來","ㄨㄛˇ ㄒㄧㄤˇ ㄓㄢˋ ㄑㄧˇ ㄌㄞˊ","","可以停頓：我想／站起來"],
+        ["今天好熱","ㄐㄧㄣ ㄊㄧㄢ ㄏㄠˇ ㄖㄜˋ","","可以停頓：今天／好熱"],
+        ["今天有點冷","ㄐㄧㄣ ㄊㄧㄢ ㄧㄡˇ ㄉㄧㄢˇ ㄌㄥˇ","","可以停頓：今天／有點冷"],
+        ["早安你好嗎","ㄗㄠˇ ㄢ ㄋㄧˇ ㄏㄠˇ ㄇㄚ˙","","可以停頓：早安／你好嗎"],
+        ["晚安明天見","ㄨㄢˇ ㄢ ㄇㄧㄥˊ ㄊㄧㄢ ㄐㄧㄢˋ","","可以停頓：晚安／明天見"],
+        ["我想看電視","ㄨㄛˇ ㄒㄧㄤˇ ㄎㄢˋ ㄉㄧㄢˋ ㄕˋ","","可以停頓：我想／看電視"],
+        ["請說慢一點","ㄑㄧㄥˇ ㄕㄨㄛ ㄇㄢˋ ㄧˋ ㄉㄧㄢˇ","","可以停頓：請說／慢一點"],
+        ["我聽不清楚","ㄨㄛˇ ㄊㄧㄥ ㄅㄨˋ ㄑㄧㄥ ㄔㄨˇ","","可以停頓：我聽／不清楚"],
+        ["我想回家","ㄨㄛˇ ㄒㄧㄤˇ ㄏㄨㄟˊ ㄐㄧㄚ","","可以停頓：我想／回家"],
+        ["謝謝你的幫忙","ㄒㄧㄝˋ ㄒㄧㄝ˙ ㄋㄧˇ ㄉㄜ˙ ㄅㄤ ㄇㄤˊ","","可以停頓：謝謝你／的幫忙"]
       ],
       hard: [
         ["我想去公園散步","ㄨㄛˇ ㄒㄧㄤˇ ㄑㄩˋ ㄍㄨㄥ ㄩㄢˊ ㄙㄢˋ ㄅㄨˋ","","可以停頓：我想去／公園散步"],
@@ -440,14 +540,26 @@
         ["我想聽一首老歌","ㄨㄛˇ ㄒㄧㄤˇ ㄊㄧㄥ ㄧˋ ㄕㄡˇ ㄌㄠˇ ㄍㄜ","","可以停頓：我想聽／一首老歌"],
         ["請幫我拿眼鏡","ㄑㄧㄥˇ ㄅㄤ ㄨㄛˇ ㄋㄚˊ ㄧㄢˇ ㄐㄧㄥˋ","","可以停頓：請幫我／拿眼鏡"],
         ["我想坐下來休息","ㄨㄛˇ ㄒㄧㄤˇ ㄗㄨㄛˋ ㄒㄧㄚˋ ㄌㄞˊ ㄒㄧㄡ ㄒㄧˊ","","可以停頓：我想坐下來／休息"],
-        ["謝謝你陪我聊天","ㄒㄧㄝˋ ㄒㄧㄝ˙ ㄋㄧˇ ㄆㄟˊ ㄨㄛˇ ㄌㄧㄠˊ ㄊㄧㄢ","","可以停頓：謝謝你／陪我聊天"]
+        ["謝謝你陪我聊天","ㄒㄧㄝˋ ㄒㄧㄝ˙ ㄋㄧˇ ㄆㄟˊ ㄨㄛˇ ㄌㄧㄠˊ ㄊㄧㄢ","","可以停頓：謝謝你／陪我聊天"],
+        ["我想去市場買菜","ㄨㄛˇ ㄒㄧㄤˇ ㄑㄩˋ ㄕˋ ㄔㄤˇ ㄇㄞˇ ㄘㄞˋ","","可以停頓：我想去市場／買菜"],
+        ["請幫我量血壓","ㄑㄧㄥˇ ㄅㄤ ㄨㄛˇ ㄌㄧㄤˊ ㄒㄧㄝˇ ㄧㄚ","","可以停頓：請幫我／量血壓"],
+        ["我今天想吃麵","ㄨㄛˇ ㄐㄧㄣ ㄊㄧㄢ ㄒㄧㄤˇ ㄔ ㄇㄧㄢˋ","","可以停頓：我今天／想吃麵"],
+        ["我想穿外套出門","ㄨㄛˇ ㄒㄧㄤˇ ㄔㄨㄢ ㄨㄞˋ ㄊㄠˋ ㄔㄨ ㄇㄣˊ","","可以停頓：我想穿外套／出門"],
+        ["請陪我去看醫生","ㄑㄧㄥˇ ㄆㄟˊ ㄨㄛˇ ㄑㄩˋ ㄎㄢˋ ㄧ ㄕㄥ","","可以停頓：請陪我／去看醫生"],
+        ["我想打給兒子","ㄨㄛˇ ㄒㄧㄤˇ ㄉㄚˇ ㄍㄟˇ ㄦˊ ㄗ˙","","可以停頓：我想／打給兒子"],
+        ["今天我想早一點睡","ㄐㄧㄣ ㄊㄧㄢ ㄨㄛˇ ㄒㄧㄤˇ ㄗㄠˇ ㄧˋ ㄉㄧㄢˇ ㄕㄨㄟˋ","","可以停頓：今天我想／早一點睡"],
+        ["請幫我把窗戶打開","ㄑㄧㄥˇ ㄅㄤ ㄨㄛˇ ㄅㄚˇ ㄔㄨㄤ ㄏㄨˋ ㄉㄚˇ ㄎㄞ","","可以停頓：請幫我／把窗戶打開"],
+        ["我想喝一碗熱湯","ㄨㄛˇ ㄒㄧㄤˇ ㄏㄜ ㄧˋ ㄨㄢˇ ㄖㄜˋ ㄊㄤ","","可以停頓：我想喝／一碗熱湯"],
+        ["我們慢慢走不要急","ㄨㄛˇ ㄇㄣ˙ ㄇㄢˋ ㄇㄢˋ ㄗㄡˇ ㄅㄨˊ ㄧㄠˋ ㄐㄧˊ","","可以停頓：我們慢慢走／不要急"],
+        ["我想去廟裡拜拜","ㄨㄛˇ ㄒㄧㄤˇ ㄑㄩˋ ㄇㄧㄠˋ ㄌㄧˇ ㄅㄞˋ ㄅㄞˋ","","可以停頓：我想去廟裡／拜拜"],
+        ["謝謝你今天來看我","ㄒㄧㄝˋ ㄒㄧㄝ˙ ㄋㄧˇ ㄐㄧㄣ ㄊㄧㄢ ㄌㄞˋ ㄎㄢˋ ㄨㄛˇ","","可以停頓：謝謝你／今天來看我"]
       ]
     }
   };
 
   var TITLES = {
-    zhuyin:"注音跟讀", food:"食物詞彙", family:"家人詞彙",
-    daily:"日常用品", body:"身體部位", sentence:"生活短句"
+    zhuyin:"注音跟讀", japanese:"日語50音", food:"食物詞彙", family:"家人詞彙",
+    daily:"日常用品", body:"身體部位", sentence:"日常生活短句"
   };
 
   var MOUTH_TIPS = {
@@ -477,7 +589,16 @@
     "ㄜ":"嘴巴半開，舌頭放鬆。",
     "ㄧ":"嘴角往兩邊微笑，牙齒靠攏。",
     "ㄨ":"嘴唇收圓，往前推。",
-    "ㄩ":"嘴唇收圓，舌頭往前。"
+    "ㄩ":"嘴唇收圓，舌頭往前。",
+    "ㄝ":"嘴巴半開，嘴角微笑。",
+    "ㄟ":"先張嘴微笑，再慢慢收小。",
+    "ㄠ":"先張嘴，再把嘴唇收圓。",
+    "ㄡ":"嘴唇先收圓，聲音平平地拉長，不要加上「喔」。",
+    "ㄢ":"張嘴念完，舌尖輕碰上牙齦。",
+    "ㄣ":"嘴巴微開，舌尖碰上牙齦收尾。",
+    "ㄤ":"張嘴念完，聲音往鼻子後面收。",
+    "ㄥ":"嘴巴微開，聲音往鼻子後面收。",
+    "ㄦ":"舌尖輕輕往上捲，聲音平平的，不要往上揚。"
   };
 
   var CHEERS = {
@@ -546,13 +667,48 @@
 
   /* ---------------- speech ---------------- */
   var zhVoice = null;
+  var jaVoice = null;
+  // 優先挑咬字清楚的台灣國語聲音（Edge 的 HsiaoChen、Windows 的 Yating、
+  // iPhone/iPad 的 Mei-Jia、Android 的 Google 國語（台灣）），
+  // 不要隨便拿清單裡第一個中文聲音，音質和音量差很多。
+  function voiceScore(v){
+    var lang = (v.lang || "").replace("_", "-");
+    if (!/^zh/i.test(lang)) return -1;
+    var name = (v.name || "").toLowerCase();
+    var score = 0;
+    if (/^zh-tw/i.test(lang)) score += 100;
+    else if (/^zh-hant/i.test(lang)) score += 80;
+    else if (/^zh-hk|^zh-mo/i.test(lang)) score += 10;
+    else score += 40;
+    if (/hsiaochen|hsiaoyu/.test(name)) score += 60;
+    if (/yating|mei-?jia|美佳/.test(name)) score += 55;
+    if (/google/.test(name) && /台灣|taiwan/.test(name)) score += 55;
+    if (/natural|online/.test(name)) score += 30;
+    if (/hanhan|zhiwei/.test(name)) score += 20;
+    if (/compact|novelty|whisper|bells|bad news|good news/.test(name)) score -= 80;
+    return score;
+  }
   function pickVoice(){
     if (!("speechSynthesis" in window)) return;
     var voices = window.speechSynthesis.getVoices() || [];
-    zhVoice =
-      voices.filter(function(v){ return /^zh[-_]TW/i.test(v.lang); })[0] ||
-      voices.filter(function(v){ return /^zh[-_]Hant/i.test(v.lang); })[0] ||
-      voices.filter(function(v){ return /^zh/i.test(v.lang); })[0] || null;
+    var best = null, bestScore = -1;
+    var bestJa = null, bestJaScore = -1;
+    voices.forEach(function(v){
+      var s = voiceScore(v);
+      if (s > bestScore){ bestScore = s; best = v; }
+      var lang = (v.lang || "").replace("_", "-");
+      if (/^ja/i.test(lang)){
+        var name = (v.name || "").toLowerCase();
+        var js = 0;
+        if (/nanami|ayumi|haruka|keita|ichiro|kyoko|otoya/.test(name)) js += 50;
+        if (/google/.test(name)) js += 40;
+        if (/natural|online/.test(name)) js += 30;
+        if (/compact|novelty|whisper/.test(name)) js -= 80;
+        if (js > bestJaScore){ bestJaScore = js; bestJa = v; }
+      }
+    });
+    zhVoice = best;
+    jaVoice = bestJa;
   }
   if ("speechSynthesis" in window){
     pickVoice();
@@ -562,8 +718,8 @@
   /* 長音處理：把韻母重複寫出來再加長音符號，讓 TTS 真的把聲音拖長，
      而不是只把 rate 調慢、唸完一個短音就停。 */
   var VOWEL_CHAR = {
-    "ㄚ":"啊","ㄛ":"喔","ㄜ":"鵝","ㄝ":"耶","ㄞ":"愛","ㄟ":"欸","ㄠ":"凹","ㄡ":"歐",
-    "ㄢ":"安","ㄣ":"恩","ㄤ":"昂","ㄥ":"嗯","ㄦ":"兒","ㄧ":"衣","ㄨ":"烏","ㄩ":"魚"
+    "ㄚ":"阿","ㄛ":"噢","ㄜ":"婀","ㄝ":"耶","ㄞ":"哀","ㄟ":"欸","ㄠ":"凹","ㄡ":"鷗",
+    "ㄢ":"安","ㄣ":"恩","ㄤ":"骯","ㄥ":"嗯","ㄦ":"兒","ㄧ":"衣","ㄨ":"烏","ㄩ":"迂"
   };
   var VOWEL_PRIORITY = ["ㄚ","ㄛ","ㄜ","ㄝ","ㄞ","ㄟ","ㄠ","ㄡ","ㄢ","ㄣ","ㄤ","ㄥ","ㄦ","ㄧ","ㄨ","ㄩ"];
   function vowelOfSyllable(syl){
@@ -586,11 +742,23 @@
     var steps = [];
     var syllables = item.zhuyin ? item.zhuyin.split(/\s+/) : [];
     if (item.kind === "zhuyin"){
-      // 先長音、停頓、再正常念法一次
-      steps.push({ text: elongate(item.speak, item.display), rate: longRate(),
-                   pause: 800, label: "長音示範中…跟著慢慢念" });
-      steps.push({ text: item.speak, rate: rate, pause: 0,
-                   label: "再聽一次正常念法" });
+      // 注音只發一次、拉長音，而且用一聲的字（ㄞ是「哀——」一聲，
+      // 不是「愛」四聲）。只送出一個字加長音符號，再放慢語速，
+      // 讓裝置把這一個音拉長；絕不重複寫同一個字（「哀哀哀哀」
+      // 會被念成四次），也不接第二個韻母字。音高不調整，免得
+      // 一聲變調；音量開到最大，清楚又大聲。
+      var clearRate = rate <= 0.45 ? 0.4 : rate <= 0.6 ? 0.5 : 0.65;
+      steps.push({ text: item.speak + "～～～～～～",
+                   rate: clearRate, pitch: item.pitch || 1, pause: 0, estMs: 2800,
+                   label: "清楚大聲拉長音示範中…跟著念一次：「" + item.labelChar + "——」" });
+    } else if (item.kind === "japanese"){
+      // 日語50音備援（錄音檔讀不到時才用）：送片假名給日語聲音，
+      // は／へ／を才會念 ha／he／wo，不會被當助詞念成 wa／e／o；
+      // 不加長音符號、不過度放慢，避免「かーー」那種怪腔調。
+      var jaRate = rate <= 0.45 ? 0.75 : rate <= 0.6 ? 0.9 : 1;
+      var jaText = (item.zhuyin || "").split("・")[0] || item.speak;
+      steps.push({ text: jaText, rate: jaRate, pitch: 1, pause: 0, estMs: 1300, lang: "ja-JP",
+                   label: "日語示範中…跟著慢慢念：「" + item.display + "」" });
     } else if (item.kind === "sentence"){
       // 整句明顯放慢，依詞組分段、組與組之間停頓
       var groups = null;
@@ -635,6 +803,12 @@
   function speakCurrent(){
     if (!session) return;
     var item = session.items[session.idx];
+    // 日語50音用錄好的標準發音，不用裝置內建聲音硬念
+    // （沒有日語聲音的裝置會把假名念得很怪，拉長音也容易變腔）。
+    if (item.kind === "japanese"){ playJapanese(item); return; }
+    speakSteps(item);
+  }
+  function speakSteps(item){
     if (!("speechSynthesis" in window)){
       toast("這台裝置不支援語音朗讀，請照顧者念給長輩聽，再一起跟讀。");
       return;
@@ -649,7 +823,8 @@
     // 長音條：依整段示範的預估時間慢慢填滿，讓長輩知道要持續發音
     var totalEst = 0;
     steps.forEach(function(s){
-      s.est = Math.round(s.text.replace(/～/g, "").length * (400 / s.rate)) + 350;
+      // 注音是一個字拉長音，實際念的時間比字數估的長，用 estMs 指定
+      s.est = s.estMs || Math.round(s.text.replace(/[～。，、！？]/g, "").length * (400 / s.rate)) + 350;
       totalEst += s.est + s.pause;
     });
     var wrap = $("longbar-wrap"), fill = $("longbar-fill"), label = $("longbar-label");
@@ -664,7 +839,11 @@
     function finish(){
       if (token !== speakToken) return;
       btn.classList.remove("speaking");
-      label.textContent = "換你慢慢念，念長一點也沒關係";
+      label.textContent = item.kind === "zhuyin"
+        ? "換你大聲、清楚地拉長音念一次：「" + item.labelChar + "——」"
+        : item.kind === "japanese"
+        ? "換你慢慢念一次：「" + item.display + "」，念完停一下"
+        : "換你慢慢念，念長一點也沒關係";
       speakTimers.push(setTimeout(function(){
         if (token === speakToken) hideLongbar();
       }, 3000));
@@ -675,11 +854,12 @@
       var step = steps[idx++];
       label.textContent = step.label;
       var u = new SpeechSynthesisUtterance(step.text);
-      u.lang = "zh-TW";
-      if (zhVoice) u.voice = zhVoice;
+      u.lang = step.lang || "zh-TW";
+      if (step.lang === "ja-JP"){ if (jaVoice) u.voice = jaVoice; }
+      else if (zhVoice) u.voice = zhVoice;
       u.rate = step.rate;
-      u.volume = 1;
-      u.pitch = 1;
+      u.volume = 1; // 裝置語音的最大音量
+      u.pitch = step.pitch || 1.05;
       var advanced = false;
       function advance(){
         if (advanced || token !== speakToken) return;
@@ -692,14 +872,74 @@
       speakTimers.push(setTimeout(advance, step.est + 1600));
       window.speechSynthesis.speak(u);
     }
-    next();
+    // 剛 cancel 完立刻 speak，有些裝置會吞掉第一個音的開頭；
+    // 稍等一下再開始，第一聲才完整、夠大聲。
+    try { window.speechSynthesis.resume(); } catch(e){}
+    speakTimers.push(setTimeout(next, 180));
   }
   function stopSpeaking(){
     speakToken++;
     clearSpeakTimers();
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    var audio = $("ja-audio");
+    if (audio && !audio.paused) audio.pause();
     $("btn-listen").classList.remove("speaking");
     hideLongbar();
+  }
+
+  /* 日語50音：播放預錄的標準日語發音（assets/ja-<羅馬拼音>.mp3）。
+     每個音清楚念一次；語速設定只微調播放速度，不拉長音、不變腔。
+     錄音檔讀不到時（例如只複製了單一 HTML 檔），退回裝置日語聲音。 */
+  function jaAudioSrc(item){
+    var romaji = (item.zhuyin || "").split("・")[1] || "";
+    return romaji ? "assets/ja-" + romaji + ".mp3" : "";
+  }
+  function playJapanese(item){
+    stopSpeaking();
+    var src = jaAudioSrc(item);
+    if (!src){ speakSteps(item); return; }
+    var token = ++speakToken;
+    var audio = $("ja-audio");
+    var btn = $("btn-listen");
+    var wrap = $("longbar-wrap"), fill = $("longbar-fill"), label = $("longbar-label");
+    btn.classList.add("speaking");
+    label.textContent = "日語示範中…跟著慢慢念：「" + item.display + "」";
+    wrap.classList.remove("hidden");
+    audio.playbackRate = rate <= 0.45 ? 0.8 : rate <= 0.6 ? 1 : 1.15;
+    if ("preservesPitch" in audio) audio.preservesPitch = true;
+    if (audio.getAttribute("src") !== src) audio.src = src;
+    try { audio.currentTime = 0; } catch(e){}
+    var est = (isFinite(audio.duration) && audio.duration > 0)
+      ? Math.round(audio.duration * 1000 / audio.playbackRate) : 900;
+    fill.style.transition = "none";
+    fill.style.width = "0%";
+    void fill.offsetWidth;
+    fill.style.transition = "width " + est + "ms linear";
+    fill.style.width = "100%";
+    var done = false;
+    function finish(){
+      if (done || token !== speakToken) return;
+      done = true;
+      btn.classList.remove("speaking");
+      label.textContent = "換你慢慢念一次：「" + item.display + "」，念完停一下";
+      speakTimers.push(setTimeout(function(){
+        if (token === speakToken) hideLongbar();
+      }, 3000));
+    }
+    function fallback(){
+      if (done || token !== speakToken) return;
+      done = true;
+      btn.classList.remove("speaking");
+      hideLongbar();
+      speakSteps(item);
+    }
+    audio.onended = finish;
+    audio.onerror = fallback;
+    var p;
+    try { p = audio.play(); } catch(e){ fallback(); return; }
+    if (p && p.catch) p.catch(fallback);
+    // 保險：播放結束事件沒觸發時，也要把示範狀態收尾
+    speakTimers.push(setTimeout(finish, est + 2500));
   }
   $("btn-listen").addEventListener("click", speakCurrent);
   $("btn-again").addEventListener("click", speakCurrent);
@@ -710,14 +950,20 @@
     var speak = row[2] || display;
     var example = row[3] || "";
     var tip = row[4] || "";
+    // ㄡ畫面標示「歐」，實際送給語音的是「鷗」，只發「歐——」不發「歐喔」
+    var labelChar = display === "ㄡ" ? "歐" : speak;
+    if (key === "zhuyin" && !example){
+      example = "一聲拉長音：「" + labelChar + "——」";
+    }
     if (!tip){
-      var first = zhuyin.charAt(0);
+      var first = key === "zhuyin" ? display.charAt(0) : zhuyin.charAt(0);
       tip = MOUTH_TIPS[first] || "看著字慢慢念，念不清楚也沒關係，再聽一次就好。";
-      if (key !== "zhuyin" && key !== "sentence"){
+      if (key !== "zhuyin" && key !== "sentence" && key !== "japanese"){
         tip = "先念第一個字：" + tip;
       }
     }
-    return { display:display, zhuyin:zhuyin, speak:speak, example:example, tip:tip, kind:key };
+    return { display:display, zhuyin:zhuyin, speak:speak, example:example, tip:tip,
+             kind:key, pitch: row[5] || 1, labelChar:labelChar };
   }
 
   function show(screen){
@@ -733,11 +979,35 @@
     renderItem(null);
   }
 
+  // 每次練習都隨機抽題、隨機順序；並避免和上一次抽到完全相同的一組。
+  var lastSignature = {};
+  function shuffledCopy(arr){
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function pickRows(key){
+    var pool = DATA[key].all || DATA[key][level];
+    var count = (key === "zhuyin" || key === "japanese") ? 15 : Math.min(8, pool.length);
+    var rows = null, sig = "", tries = 0;
+    do {
+      rows = shuffledCopy(pool).slice(0, count);
+      sig = rows.map(function(r){ return r[0]; }).join("|");
+      tries++;
+    } while (sig === lastSignature[key] && tries < 8);
+    lastSignature[key] = sig;
+    return rows;
+  }
+  function startRandom(key){
+    startSession(key, pickRows(key).map(function(r){ return toItem(r, key); }));
+  }
+
   document.querySelectorAll("[data-start]").forEach(function(btn){
     btn.addEventListener("click", function(){
-      var key = btn.getAttribute("data-start");
-      var rows = DATA[key][level];
-      startSession(key, rows.map(function(r){ return toItem(r, key); }));
+      startRandom(btn.getAttribute("data-start"));
     });
   });
 
@@ -756,16 +1026,30 @@
     else cheer.classList.add("hidden");
 
     $("card-prompt").textContent = item.kind === "zhuyin" ? "請跟著念這個音" :
+                                  item.kind === "japanese" ? "請跟著念這個日語音" :
                                   item.kind === "sentence" ? "請跟著念這句話" : "請跟著念這個詞";
     var big = $("big-word");
     big.textContent = item.display;
-    big.className = "big-word" + (item.kind === "sentence" ? " sentence" : item.kind === "zhuyin" ? " zhuyin" : "");
+    big.className = "big-word" + (item.kind === "sentence" ? " sentence" :
+                                  (item.kind === "zhuyin" || item.kind === "japanese") ? " zhuyin" : "");
     $("zhuyin-line").textContent = item.zhuyin;
     $("zhuyin-line").classList.toggle("hidden", !item.zhuyin);
     var ex = $("example-line");
     ex.textContent = item.example;
     ex.classList.toggle("hidden", !item.example);
     $("tip-text").textContent = item.tip;
+    $("listen-label").textContent = item.kind === "zhuyin" ? "聽清楚大聲長音示範" :
+                                    item.kind === "japanese" ? "聽日語示範" : "聽長音示範";
+    if (item.kind === "japanese"){
+      var jaSrc = jaAudioSrc(item);
+      var jaAudio = $("ja-audio");
+      if (jaSrc && jaAudio.getAttribute("src") !== jaSrc) jaAudio.src = jaSrc; // 先預載，按下去立刻出聲
+    }
+    $("longbar-note").textContent = item.kind === "zhuyin"
+      ? "張大嘴巴，跟著示範大聲、清楚地拉長音念一次，聲音不要急著停。"
+      : item.kind === "japanese"
+      ? "跟著示範清楚念一次，念完停一下，不要拖長音。"
+      : "嘴巴保持同一個形狀，聲音不要急著停，長長地念出來。";
 
     var micResult = $("mic-result");
     micResult.classList.add("hidden");
@@ -800,10 +1084,12 @@
       renderItem(null);
     }
   });
-  $("btn-home").addEventListener("click", function(){ stopSpeaking(); stopMic(true); show("home"); });
+  function goHome(){ stopSpeaking(); stopMic(true); show("home"); }
+  $("btn-home").addEventListener("click", goHome);
+  $("btn-home-bottom").addEventListener("click", goHome);
   $("btn-done-home").addEventListener("click", function(){ show("home"); });
   $("btn-restart").addEventListener("click", function(){
-    if (session) startSession(session.key, session.items);
+    if (session) startRandom(session.key); // 換一組新題目，不重複上一組
   });
   $("btn-review").addEventListener("click", function(){
     if (!session) return;
@@ -860,7 +1146,7 @@
     if (recogActive){ stopMic(true); return; }
     stopSpeaking();
     recog = new Recognition();
-    recog.lang = "zh-TW";
+    recog.lang = session.items[session.idx].kind === "japanese" ? "ja-JP" : "zh-TW";
     recog.interimResults = false;
     recog.maxAlternatives = 3;
     var item = session.items[session.idx];
@@ -876,7 +1162,7 @@
       var heard = "";
       if (ev.results && ev.results[0] && ev.results[0][0]) heard = ev.results[0][0].transcript || "";
       heard = heard.replace(/[\s，。！？、,.!?]/g, "");
-      var target = (item.kind === "zhuyin" ? item.speak : item.display).replace(/[\s，。！？、,.!?]/g, "");
+      var target = (item.kind === "zhuyin" ? item.labelChar : item.display).replace(/[\s，。！？、,.!?]/g, "");
       var msg;
       if (!heard){
         msg = "沒有聽清楚，沒關係。可以再試一次，或由照顧者判斷記錄。";

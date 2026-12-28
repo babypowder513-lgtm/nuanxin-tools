@@ -8,7 +8,7 @@
 <title>手勢跳舞機</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   :root{
@@ -75,6 +75,21 @@
   .ghost-btn{ background:var(--panel); border:2px solid var(--line); color:var(--ink);
     border-radius:14px; padding:12px 20px; font-size:17px; font-weight:700; min-height:48px; }
   .note{ color:var(--muted); font-size:14.5px; line-height:1.7; margin-top:16px; }
+  .top-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:6px; }
+  .home-btn{ display:inline-flex; align-items:center; gap:8px; background:rgba(255,197,61,.14);
+    border:2px solid var(--amber); color:#ffe1a1; border-radius:999px;
+    padding:10px 20px; font-size:17px; font-weight:900; min-height:48px; white-space:nowrap; }
+  .home-btn:active{ transform:scale(.97); }
+  .meter-row{ display:flex; align-items:center; gap:12px; margin-top:8px; }
+  .meter-row .meter-lab{ flex:0 0 52px; font-size:16px; font-weight:900; }
+  .meter-row .meter{ flex:1; margin-top:0; }
+  .meter .fill.r{ background:linear-gradient(90deg,var(--blue),var(--amber)); }
+  .pip-hands{ position:absolute; left:8px; bottom:8px; z-index:5; display:flex; gap:6px; }
+  .pip-hands span{ font-size:13.5px; font-weight:900; color:#cdd8f2; background:rgba(10,16,32,.78);
+    border:2px solid #5a6a8f; border-radius:999px; padding:3px 11px; }
+  .pip-hands span.seen-l{ border-color:var(--green); color:#b9f4d2; }
+  .pip-hands span.seen-r{ border-color:var(--blue); color:#c4e6fb; }
+  .pip-hands span.struck{ background:var(--amber); border-color:var(--amber); color:#3a2a00; }
 
   /* ---------- calibration ---------- */
   #calib{ max-width:860px; margin:0 auto; padding:22px 18px 40px; }
@@ -221,6 +236,9 @@
 
 <!-- ================= SETUP ================= -->
 <main id="setup" class="screen on">
+  <div class="top-row">
+    <button class="home-btn js-home" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>回到首頁</button>
+  </div>
   <h1 class="lead">坐著跟節奏動動手</h1>
   <p class="sub">提示從上面掉下來，掉到發光框時做動作：<b style="color:var(--green)">綠色左手</b>、<b style="color:var(--blue)">藍色右手</b>、長條是雙手一起。命中給星星，沒命中也沒關係，下一拍再來。</p>
 
@@ -291,8 +309,11 @@
 
 <!-- ================= CALIBRATION ================= -->
 <main id="calib" class="screen">
+  <div class="top-row">
+    <button class="home-btn js-home" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>回到首頁</button>
+  </div>
   <h1 class="lead">鏡頭校正</h1>
-  <p class="sub">坐好，雙手放在桌面或大腿上，讓鏡頭同時看到左手和右手。綠色框是你的左手邊，藍色框是右手邊。</p>
+  <p class="sub">坐好，雙手放在桌面上方、讓鏡頭同時看到兩隻手的手背。綠色那邊是你的左手，藍色那邊是右手。手不用拍很大力，抬起來再放下就會感應。</p>
   <div class="cam-wrap">
     <video id="calib-video" playsinline muted></video>
     <canvas id="calib-canvas"></canvas>
@@ -307,17 +328,20 @@
   </div>
   <div class="calib-prompt" id="calib-prompt">雙手放好，讓鏡頭看到兩隻手</div>
   <div class="ctl-row">
-    <label class="ctl">靈敏度 <input type="range" id="sens" min="1" max="10" step="1" value="5"> <output id="sens-out">5</output></label>
+    <label class="ctl">靈敏度 <input type="range" id="sens" min="1" max="10" step="1" value="6"> <output id="sens-out">6</output></label>
     <button class="ghost-btn" id="swap-btn" type="button">左右對調</button>
   </div>
-  <p class="note" style="margin-top:12px">拍手力道條（白線是觸發門檻，拍的時候超過白線就會判定）：</p>
-  <div class="meter"><div class="fill" id="meter-fill"></div><div class="thresh" id="meter-thresh"></div></div>
+  <p class="note" style="margin-top:12px">手部動作條（白線是觸發門檻，動手時超過白線就會判定；條有在動代表鏡頭有看到手）：</p>
+  <div class="meter-row"><span class="meter-lab" style="color:var(--green)">左手</span>
+    <div class="meter"><div class="fill" id="meter-fill-l"></div><div class="thresh" id="meter-thresh-l"></div></div></div>
+  <div class="meter-row"><span class="meter-lab" style="color:var(--blue)">右手</span>
+    <div class="meter"><div class="fill r" id="meter-fill-r"></div><div class="thresh" id="meter-thresh-r"></div></div></div>
   <div class="btn-row">
-    <button class="ghost-btn" id="calib-back" type="button">回首頁</button>
+    <button class="home-btn js-home" type="button">回到首頁</button>
     <button class="ghost-btn" id="calib-touch" type="button">改用觸控判定</button>
     <button class="big-btn" id="calib-go" type="button">開始玩</button>
   </div>
-  <p class="note">試拍沒反應時：把手抬高一點再拍、確認光線夠亮，或把靈敏度調高。左右手標反了就按「左右對調」。</p>
+  <p class="note">試拍沒反應時：先看動作條有沒有動——條不動是鏡頭沒看到手，把手移到畫面中間、手背朝上、光線亮一點；條有動但沒超過白線，就把靈敏度調高。左右手標反了就按「左右對調」。</p>
 </main>
 
 <!-- ================= GAME ================= -->
@@ -332,12 +356,14 @@
     </label>
     <button id="fs-game" type="button">全螢幕</button>
     <button id="pause-btn" type="button">暫停休息</button>
+    <button class="js-home" type="button" style="border-color:var(--amber);color:#ffe1a1;font-weight:900">回到首頁</button>
   </div>
   <div class="stage">
     <div class="side">
       <div class="pip" id="pip">
         <video id="game-video" playsinline muted></video>
         <canvas id="game-canvas"></canvas>
+        <div class="pip-hands"><span id="pip-l">左手</span><span id="pip-r">右手</span></div>
       </div>
       <div class="figure-box">
         <div id="figure"></div>
@@ -367,13 +393,13 @@
     <h2>休息一下</h2>
     <p>甩甩手、動動肩膀、喝口水。<br>準備好了再繼續，節奏會等你。</p>
     <div class="ctl-row" id="pause-sens-row" style="display:none">
-      <label class="ctl">靈敏度 <input type="range" id="sens-pause" min="1" max="10" step="1" value="5"> <output id="sens-pause-out">5</output></label>
+      <label class="ctl">靈敏度 <input type="range" id="sens-pause" min="1" max="10" step="1" value="6"> <output id="sens-pause-out">6</output></label>
       <button class="ghost-btn" id="recalib-btn" type="button">重新校正</button>
     </div>
     <div class="btn-col">
       <button class="big-btn" id="resume-btn" type="button">繼續玩</button>
       <button class="ghost-btn" id="restart-btn" type="button">這一關重來</button>
-      <button class="ghost-btn" id="home-btn" type="button">回首頁</button>
+      <button class="home-btn js-home" type="button" style="justify-content:center">回到首頁</button>
     </div>
   </div>
 </div>
@@ -387,7 +413,7 @@
     <div class="btn-col">
       <button class="big-btn" id="next-btn" type="button">下一關</button>
       <button class="ghost-btn" id="again-btn" type="button">再玩一次</button>
-      <button class="ghost-btn" id="result-home-btn" type="button">回首頁</button>
+      <button class="home-btn js-home" type="button" style="justify-content:center">回到首頁</button>
     </div>
   </div>
 </div>
@@ -502,7 +528,7 @@ var LEVELS = {
 var S = {
   mode:"camera",          /* camera | follow */
   judgeByTouch:false,     /* camera failed -> touch judging */
-  level:1, bpm:50, volume:80, sens:5, swap:false,
+  level:1, bpm:50, volume:80, sens:6, swap:false,
   playing:false, paused:false,
   stars:0, hits:0, total:0, combo:0,
   events:[], songStart:0, spb:1, endBeat:0,
@@ -883,18 +909,32 @@ function stopToHome(){
   $("result-overlay").classList.remove("on");
   showScreen("setup");
 }
+function goHome(){
+  leaveCalib();
+  stopToHome();
+  /* On the uploaded site this tool is its own .html file next to the hub
+     index.html, so home is that hub; inside Muse it is this tool's setup. */
+  var p = window.location.pathname || "";
+  if(/\.html$/i.test(p) && !/\/index\.html$/i.test(p)){
+    window.location.href = "index.html";
+  }
+}
 
 /* ================= camera + MediaPipe Hands ================= */
 var camStream = null, hands = null, handsBusy = false, handsLoopOn = false;
 var handState = {
-  L:{ seenAt:0, lastY:null, lastT:0, minY:1, lastStrike:0, vy:0 },
-  R:{ seenAt:0, lastY:null, lastT:0, minY:1, lastStrike:0, vy:0 }
+  L:{ seenAt:0, sy:null, hist:[], lastStrike:0, vy:0 },
+  R:{ seenAt:0, sy:null, hist:[], lastStrike:0, vy:0 }
 };
+var lastResultAt = 0, resultCount = 0, camOpenedAt = 0, lastCamError = "";
 var calibTest = { L:false, R:false };
 var inCalib = false;
 var lastHandsDraw = [];
 
-function sensThreshold(){ return 1.18 - S.sens*0.095; }   /* wrist vy, frame-heights/sec */
+/* Gentle seated pats move the hand centre slowly: thresholds are set for a
+   small lift-and-pat, not a fast slap. vy = frame-heights/sec over ~140ms. */
+function sensThreshold(){ return 0.34 - S.sens*0.028; }        /* sens 6 -> 0.17 */
+function sensAmplitude(){ return 0.040 - S.sens*0.0026; }      /* sens 6 -> 0.024 */
 function classifyGesture(lm){
   function dist(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
   var wrist = lm[0];
@@ -911,6 +951,7 @@ function classifyGesture(lm){
 }
 function onHandsResults(res){
   var now = performance.now();
+  lastResultAt = now; resultCount++;
   var found = { L:null, R:null };
   lastHandsDraw = [];
   if(res.multiHandLandmarks){
@@ -928,34 +969,57 @@ function onHandsResults(res){
   }
   ["L","R"].forEach(function(side){
     var h = found[side], st = handState[side];
-    if(!h){ st.lastY = null; return; }
+    if(!h){ st.sy = null; st.hist = []; st.vy *= 0.7; return; }
     st.seenAt = now;
     lastHandsDraw.push({ lm:h.lm, side:side });
-    var y = h.lm[0].y;
-    if(st.lastY !== null && now > st.lastT){
-      var vy = (y - st.lastY) / ((now - st.lastT)/1000);
-      st.vy = st.vy*0.55 + vy*0.45;
-      if(y < st.minY) st.minY = y;
-      var dropped = y - st.minY;
-      if(st.vy > sensThreshold() && dropped > 0.035 && y > 0.22
-         && now - st.lastStrike > 300){
-        st.lastStrike = now;
-        st.minY = y;
-        var gesture = classifyGesture(h.lm);
-        if(inCalib){
-          calibTest[side] = true;
-          updateCalibUI();
-          if(AC) tone(side==="L"?659.25:783.99, AC.currentTime, 0.25, "sine", 0.25);
-        } else {
-          handleStrike(side, gesture, "camera");
-        }
-      }
-      if(st.vy < 0.05) st.minY = Math.min(st.minY, y);
+    /* hand centre (wrist + knuckles) is steadier than the wrist alone,
+       especially palm-down on a desk or thigh */
+    var y = (h.lm[0].y + h.lm[5].y + h.lm[9].y + h.lm[17].y) / 4;
+    st.sy = st.sy === null ? y : st.sy*0.45 + y*0.55;
+    st.hist.push({ t:now, y:st.sy });
+    while(st.hist.length && now - st.hist[0].t > 420) st.hist.shift();
+    /* velocity over a ~140ms window: frame-to-frame is too jittery at the
+       frame rates tablets actually deliver */
+    var ref = null;
+    for(var i=0;i<st.hist.length;i++){
+      if(now - st.hist[i].t >= 90) ref = st.hist[i];
+      if(now - st.hist[i].t < 90) break;
     }
-    st.lastY = y; st.lastT = now;
+    if(!ref || now - ref.t < 60){ st.vy *= 0.8; return; }
+    var vy = (st.sy - ref.y) / ((now - ref.t)/1000);   /* + down, - up */
+    st.vy = Math.abs(vy);
+    var minY = 1, maxY = 0;
+    st.hist.forEach(function(p){ if(p.y<minY)minY=p.y; if(p.y>maxY)maxY=p.y; });
+    var downMove = st.sy - minY, upMove = maxY - st.sy;
+    var thr = sensThreshold(), amp = sensAmplitude();
+    /* A clear lift counts too (slightly stricter): many clients raise the
+       hand as the action instead of patting down, and counting only the
+       down-stroke read as "camera sees nothing". Cooldown stops the
+       lift and the pat that follows it counting twice. */
+    var struck = (vy > thr && downMove > amp)
+              || (vy < -thr*1.25 && upMove > amp*1.3);
+    if(struck && st.sy > 0.08 && now - st.lastStrike > 500){
+      st.lastStrike = now;
+      st.hist = [{ t:now, y:st.sy }];
+      var gesture = classifyGesture(h.lm);
+      flashPip(side);
+      if(inCalib){
+        calibTest[side] = true;
+        updateCalibUI();
+        if(AC) tone(side==="L"?659.25:783.99, AC.currentTime, 0.25, "sine", 0.25);
+      } else {
+        handleStrike(side, gesture, "camera");
+      }
+    }
   });
   drawHands();
   if(inCalib) updateCalibUI();
+}
+function flashPip(side){
+  var el = $(side==="L" ? "pip-l" : "pip-r");
+  if(!el) return;
+  el.classList.add("struck");
+  setTimeout(function(){ el.classList.remove("struck"); }, 320);
 }
 function drawHands(){
   var pairs = inCalib ? [["calib-video","calib-canvas"]]
@@ -994,7 +1058,9 @@ function handsLoop(){
     requestAnimationFrame(step);
     if(!hands || !camStream || handsBusy) return;
     var v = inCalib ? $("calib-video") : $("game-video");
-    if(!v || v.readyState < 2) return;
+    if(!v) return;
+    if(v.paused) v.play().catch(function(){});
+    if(v.readyState < 2) return;
     handsBusy = true;
     hands.send({ image:v }).then(function(){ handsBusy = false; })
       .catch(function(){ handsBusy = false; });
@@ -1006,10 +1072,26 @@ function initHands(){
   hands = new Hands({ locateFile:function(f){
     return "https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/" + f;
   }});
-  hands.setOptions({ maxNumHands:2, modelComplexity:1,
-    minDetectionConfidence:0.5, minTrackingConfidence:0.5 });
+  /* lite model + low confidence: palm-down / fist / chop hands low in the
+     frame were being missed entirely at 0.5, and the full model ran too
+     slowly on tablets to catch a short pat */
+  hands.setOptions({ maxNumHands:2, modelComplexity:0,
+    minDetectionConfidence:0.3, minTrackingConfidence:0.35 });
   hands.onResults(onHandsResults);
   return true;
+}
+function loadHandsLib(){
+  return new Promise(function(resolve){
+    if(typeof Hands !== "undefined"){ resolve(true); return; }
+    var done = false;
+    var sc = document.createElement("script");
+    sc.src = "https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js";
+    sc.crossOrigin = "anonymous";
+    sc.onload = function(){ if(!done){ done = true; resolve(typeof Hands !== "undefined"); } };
+    sc.onerror = function(){ if(!done){ done = true; resolve(false); } };
+    document.head.appendChild(sc);
+    setTimeout(function(){ if(!done){ done = true; resolve(typeof Hands !== "undefined"); } }, 9000);
+  });
 }
 function attachStream(){
   ["calib-video","game-video"].forEach(function(id){
@@ -1024,24 +1106,37 @@ function openCamera(){
   return new Promise(function(resolve){
     if(camStream){ attachStream(); resolve(true); return; }
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      lastCamError = "這個瀏覽器不支援鏡頭";
       resolve(false); return;
     }
     navigator.mediaDevices.getUserMedia({
-      video:{ facingMode:"user", width:{ideal:960}, height:{ideal:720} },
+      video:{ facingMode:"user", width:{ideal:640}, height:{ideal:480},
+              frameRate:{ideal:30} },
       audio:false
     }).then(function(stream){
       camStream = stream;
+      camOpenedAt = performance.now();
       attachStream();
       resolve(true);
-    }).catch(function(){ resolve(false); });
+    }).catch(function(err){
+      lastCamError = err && err.name ? err.name : "未知錯誤";
+      resolve(false);
+    });
   });
 }
 function updateHandBanner(now){
   var banner = $("hand-banner");
-  if(S.mode!=="camera" || S.judgeByTouch || !camStream){ banner.classList.remove("show"); return; }
   var t = performance.now();
+  $("pip-l").classList.toggle("seen-l", t - handState.L.seenAt < 900);
+  $("pip-r").classList.toggle("seen-r", t - handState.R.seenAt < 900);
+  if(S.mode!=="camera" || S.judgeByTouch || !camStream){ banner.classList.remove("show"); return; }
   var lost = (t - handState.L.seenAt > 2600) && (t - handState.R.seenAt > 2600)
     && (now - S.songStart > 1);
+  if(lost){
+    banner.textContent = (resultCount === 0 && camOpenedAt && t - camOpenedAt > 5000)
+      ? "感應程式沒有回應，請暫停後重新校正，或改用觸控"
+      : "看不到手了，把雙手放回鏡頭裡、手背朝上";
+  }
   banner.classList.toggle("show", lost);
 }
 
@@ -1063,16 +1158,20 @@ function updateCalibUI(){
   var prompt = $("calib-prompt");
   var seenL = t - handState.L.seenAt < 900, seenR = t - handState.R.seenAt < 900;
   if(!camStream) prompt.textContent = "鏡頭還沒開啟";
-  else if(!seenL && !seenR) prompt.textContent = "雙手放好，讓鏡頭看到兩隻手";
+  else if(resultCount === 0 && camOpenedAt && t - camOpenedAt > 6000)
+    prompt.textContent = "鏡頭有畫面，但感應程式沒有回應。請確認網路後重新整理，或改用觸控判定";
+  else if(!seenL && !seenR) prompt.textContent = "雙手放好，手背朝上，讓鏡頭看到兩隻手";
   else if(!seenL) prompt.textContent = "還沒看到左手，把左手放進綠色那邊";
   else if(!seenR) prompt.textContent = "還沒看到右手，把右手放進藍色那邊";
-  else if(!calibTest.L) prompt.innerHTML = "很好！現在<span style='color:var(--green)'>左手拍一下</span>桌面或大腿";
-  else if(!calibTest.R) prompt.innerHTML = "左手可以了 <span class='check'>✓</span> 換<span style='color:var(--blue)'>右手拍一下</span>";
+  else if(!calibTest.L) prompt.innerHTML = "很好！現在<span style='color:var(--green)'>左手抬起來再拍一下</span>";
+  else if(!calibTest.R) prompt.innerHTML = "左手可以了 <span class='check'>✓</span> 換<span style='color:var(--blue)'>右手抬起來再拍一下</span>";
   else prompt.innerHTML = "兩隻手都感應到了 <span class='check'>✓</span> 可以開始玩";
-  /* meter */
-  var strength = Math.max(handState.L.vy, handState.R.vy, 0);
-  $("meter-fill").style.width = Math.min(100, strength/1.5*100) + "%";
-  $("meter-thresh").style.left = (sensThreshold()/1.5*100) + "%";
+  /* per-hand meters, scaled so the threshold line sits mid-bar */
+  var scale = sensThreshold()*2;
+  $("meter-fill-l").style.width = Math.min(100, handState.L.vy/scale*100) + "%";
+  $("meter-fill-r").style.width = Math.min(100, handState.R.vy/scale*100) + "%";
+  $("meter-thresh-l").style.left = "50%";
+  $("meter-thresh-r").style.left = "50%";
 }
 var calibUiTimer = null;
 function enterCalib(){
@@ -1083,20 +1182,29 @@ function enterCalib(){
   msg.style.display = "flex";
   msg.textContent = "正在開啟鏡頭…";
   ensureAudio();
-  if(!initHands()){
-    msg.innerHTML = "手勢感應程式載入失敗（可能沒有網路）。<br>可以改用觸控判定，或回首頁選「不用鏡頭跟著練」。";
-    return;
-  }
+  /* camera first, sensing library second: if the library is slow or fails,
+     the preview and the real camera error still show instead of nothing */
   openCamera().then(function(ok){
+    if(!inCalib) return;
     if(!ok){
-      msg.innerHTML = "鏡頭打不開，可能是沒有允許權限，或這個瀏覽器擋住鏡頭。<br>可以改用觸控判定，或回首頁選「不用鏡頭跟著練」。";
+      msg.innerHTML = "鏡頭打不開（" + lastCamError + "），可能是沒有允許權限，或這個瀏覽器擋住鏡頭。<br>可以改用觸控判定，或回到首頁選「不用鏡頭跟著練」。";
       updateCalibUI();
       return;
     }
-    msg.style.display = "none";
     attachStream();
-    handsLoop();
-    updateCalibUI();
+    msg.textContent = "鏡頭開好了，正在載入手勢感應…";
+    return loadHandsLib().then(function(loaded){
+      if(!inCalib) return;
+      if(!loaded || !initHands()){
+        msg.innerHTML = "手勢感應程式載入失敗（可能沒有網路）。<br>鏡頭畫面還在，可以改用觸控判定，或回到首頁選「不用鏡頭跟著練」。";
+        updateCalibUI();
+        return;
+      }
+      msg.style.display = "none";
+      attachStream();
+      handsLoop();
+      updateCalibUI();
+    });
   });
   if(calibUiTimer) clearInterval(calibUiTimer);
   calibUiTimer = setInterval(function(){ if(inCalib) updateCalibUI(); }, 180);
@@ -1176,9 +1284,8 @@ $("calib-touch").addEventListener("click", function(){
   S.judgeByTouch = true;
   startGame();
 });
-$("calib-back").addEventListener("click", function(){
-  leaveCalib();
-  showScreen("setup");
+document.querySelectorAll(".js-home").forEach(function(btn){
+  btn.addEventListener("click", goHome);
 });
 
 /* pause / rest */
@@ -1202,7 +1309,6 @@ $("restart-btn").addEventListener("click", function(){
   if(AC && AC.state==="suspended") AC.resume();
   startGame();
 });
-$("home-btn").addEventListener("click", stopToHome);
 $("recalib-btn").addEventListener("click", function(){
   $("pause-overlay").classList.remove("on");
   S.playing = false; S.paused = false;
@@ -1226,7 +1332,6 @@ $("next-btn").addEventListener("click", function(){
   }
   startGame();
 });
-$("result-home-btn").addEventListener("click", stopToHome);
 
 /* touch / mouse fallback: tap a lane */
 function laneTap(side){
@@ -1246,7 +1351,7 @@ document.addEventListener("keydown", function(e){
 });
 selectMode("camera");
 setVolume(80);
-setSens(5);
+setSens(6);
 </script>
 </body>
 </html>

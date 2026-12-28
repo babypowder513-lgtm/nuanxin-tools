@@ -43,6 +43,13 @@
   }
   .tool-btn[aria-pressed="true"]{background:var(--green-soft);border-color:var(--green)}
   .tool-btn:active{transform:scale(.97)}
+  a.tool-btn{text-decoration:none}
+  .btn-home-hub{
+    border:3px solid var(--green);color:var(--green-d);
+    font-size:21px;font-weight:900;min-height:56px;padding:12px 24px;
+  }
+  @media (prefers-color-scheme:dark){.btn-home-hub{color:#9fe3b8}}
+  .btn-home-hub:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 
   h1{font-size:clamp(30px,6vw,44px);margin:6px 0 4px;letter-spacing:.02em}
   .subtitle{font-size:clamp(18px,3.4vw,22px);color:var(--muted);margin:0 0 22px;line-height:1.5}
@@ -218,7 +225,8 @@
 <body>
 <div class="wrap">
   <div class="topbar">
-    <button class="tool-btn hidden" id="btn-home" type="button">🏠 回首頁</button>
+    <a class="tool-btn btn-home-hub" href="https://babypowder513-lgtm.github.io/nuanxin-tools/">🏠 回到首頁</a>
+    <button class="tool-btn hidden" id="btn-home" type="button">↩ 回選難度</button>
     <div class="spacer"></div>
     <button class="tool-btn" id="btn-voice" type="button" aria-pressed="true">🔊 語音：開</button>
     <button class="tool-btn" id="btn-full" type="button">⛶ 全螢幕</button>

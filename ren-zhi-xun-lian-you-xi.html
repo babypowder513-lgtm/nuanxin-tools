@@ -41,10 +41,21 @@ footer{margin-top:26px;font-size:1rem;color:var(--sub);line-height:1.7;text-alig
 
 /* game screen */
 .hidden{display:none!important}
-.topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;
+  position:sticky;top:0;z-index:40;background:var(--bg);padding:10px 0}
 .tool-btn{min-height:64px;height:auto;padding:10px 20px;border-radius:16px;border:2px solid var(--line);
   background:var(--card);color:var(--ink);font-size:1.15rem;font-weight:700;min-width:0}
 .tool-btn.primary{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+/* 回到首頁：每款遊戲（設定、遊玩、完成畫面共用此列）都固定在上方，捲動時也看得到 */
+#backBtn{min-height:68px;padding:12px 24px;border-radius:18px;border:3px solid #176b52;
+  background:#176b52;color:#fff;font-size:1.3rem;font-weight:900;box-shadow:var(--shadow);flex:0 0 auto}
+#backBtn:active{transform:scale(.97)}
+.game-home-row{text-align:center;margin:20px 0 4px}
+.home-bottom-btn{width:100%;max-width:540px;min-height:80px;padding:16px 28px;border-radius:20px;
+  border:3px solid #176b52;background:#176b52;color:#fff;font-size:1.5rem;font-weight:900;box-shadow:var(--shadow)}
+.home-bottom-btn:active{transform:scale(.985)}
+#backBtn:focus-visible,.home-bottom-btn:focus-visible{outline:4px solid var(--warn);outline-offset:3px}
+@media (prefers-reduced-motion: reduce){#backBtn:active,.home-bottom-btn:active{transform:none}}
 .topbar .spacer{flex:1}
 .gtitle{font-size:1.7rem;font-weight:900;margin:0}
 .panel{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:24px 20px}
@@ -145,11 +156,13 @@ canvas#trace{width:100%;height:auto;border-radius:18px;border:3px solid var(--li
 .star-pop{position:fixed;pointer-events:none;font-size:2.6rem;z-index:50;transition:all .9s ease-out}
 @media(max-width:640px){
   .wrap{padding:12px 12px 24px}
-  .topbar{gap:8px;margin-bottom:10px}
+  .topbar{gap:8px;margin-bottom:10px;padding:8px 0}
   .tool-btn{min-height:64px;padding:8px 14px;font-size:1.05rem;border-radius:14px}
   .topbar .spacer{display:none}
+  #backBtn{min-height:68px;padding:10px 16px;font-size:1.2rem}
   #speakBtn,#voiceBtn,#fsBtn{flex:1 1 30%;padding:8px 4px}
-  .gtitle{font-size:1.25rem}
+  .gtitle{font-size:1.25rem;flex:1 1 130px;line-height:1.35}
+  .home-bottom-btn{min-height:76px;font-size:1.35rem;padding:14px 18px}
   .panel{padding:16px 12px;border-radius:20px}
   .instruction{font-size:1.25rem}
   .progress-row{margin-bottom:8px}
@@ -321,7 +334,7 @@ svg.maze,svg.dot-svg{width:100%;height:auto;display:block;margin:12px auto 0;bac
   <!-- GAME -->
   <section id="game" class="hidden">
     <div class="topbar">
-      <button class="tool-btn" id="backBtn">← 回首頁</button>
+      <button class="tool-btn" id="backBtn" aria-label="回到首頁，選其他遊戲">🏠 回到首頁</button>
       <h2 class="gtitle" id="gTitle"></h2>
       <div class="spacer"></div>
       <button class="tool-btn" id="speakBtn">🔈 唸題目</button>
@@ -329,6 +342,9 @@ svg.maze,svg.dot-svg{width:100%;height:auto;display:block;margin:12px auto 0;bac
       <button class="tool-btn" id="fsBtn">⛶ 全螢幕</button>
     </div>
     <div class="panel" id="panel"></div>
+    <div class="game-home-row">
+      <button class="home-bottom-btn" id="backBtnBottom" aria-label="回到首頁，選其他遊戲">🏠 回到首頁（選其他遊戲）</button>
+    </div>
     <footer>本遊戲為輔助練習，請由治療師或家屬陪同使用，不能取代專業評估。</footer>
   </section>
 
@@ -818,6 +834,7 @@ function showHome(){
   window.scrollTo(0,0);
 }
 $("#backBtn").onclick=showHome;
+$("#backBtnBottom").onclick=showHome;
 $("#fsBtn").onclick=function(){
   try{
     if(document.fullscreenElement) document.exitFullscreen();
@@ -970,7 +987,7 @@ function showResult(){
       (hasNext?'<button class="big-btn" id="nextMenuBtn">▶ 下一款：'+nextGame.name+'（第 '+(menuRun.index+2)+' / '+menuRun.ids.length+' 款）</button>':"")+
       '<button class="'+(hasNext?"tool-btn":"big-btn")+'" id="againBtn"'+(hasNext?' style="min-height:80px;font-size:1.3rem"':"")+'>↻ 再玩一次</button>'+
       '<button class="tool-btn" id="diffBtn" style="min-height:80px;font-size:1.3rem">換難度</button>'+
-      '<button class="tool-btn" id="homeBtn" style="min-height:80px;font-size:1.3rem">回首頁</button>'+
+      '<button class="tool-btn" id="homeBtn" style="min-height:80px;font-size:1.3rem">🏠 回到首頁</button>'+
     '</div>'+
     '<p class="leader-note">帶領者參考：用時 '+timeText+'，一次答對 '+cur.firstTry+' / '+cur.total+' 題。</p>';
   if(hasNext)$("#nextMenuBtn").onclick=function(){

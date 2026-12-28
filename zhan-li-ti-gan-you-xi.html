@@ -41,6 +41,8 @@ h1{font-size:clamp(28px,5vw,40px);font-weight:900;margin:6px 0 4px;letter-spacin
   background:var(--card);color:var(--ink);font-size:19px;font-weight:700;
 }
 .btn:active{transform:translateY(1px)}
+a.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn-home{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn-warm{background:var(--accent2);border-color:var(--accent2);color:#fff}
 .btn-big{min-height:64px;font-size:22px;padding:14px 26px;border-radius:16px;width:100%}
@@ -114,6 +116,8 @@ h1{font-size:clamp(28px,5vw,40px);font-weight:900;margin:6px 0 4px;letter-spacin
 #hud .spacer{flex:1}
 .hud-btn{min-height:48px;min-width:48px;padding:8px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.45);
   background:transparent;color:#fff;font-size:17px;font-weight:700}
+a.hud-btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;
+  background:var(--accent2);border-color:var(--accent2)}
 #stage{position:relative;flex:1;overflow:hidden;
   background:linear-gradient(#a5ddf7 0%,#d8f3e2 62%,#8fd06a 62.2%,#6db84f 100%)}
 #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
@@ -165,6 +169,10 @@ h1{font-size:clamp(28px,5vw,40px);font-weight:900;margin:6px 0 4px;letter-spacin
       <p class="lede">站著玩的 5 款練習：踏步、平衡、伸手摘果。沒有倒數，慢慢來就好。</p>
     </div>
     <div class="toolrow">
+      <a class="btn btn-home" href="https://babypowder513-lgtm.github.io/nuanxin-tools/">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/></svg>
+        回到首頁
+      </a>
       <button class="btn" id="btnSoundHome">聲音：開</button>
       <button class="btn" id="btnFullHome">全螢幕</button>
     </div>
@@ -187,7 +195,13 @@ h1{font-size:clamp(28px,5vw,40px);font-weight:900;margin:6px 0 4px;letter-spacin
 
 <!-- ============ 設定 ============ -->
 <main id="screen-setup" class="wrap hidden">
-  <button class="btn" id="btnBackHome">← 回首頁選遊戲</button>
+  <div class="toolrow">
+    <a class="btn btn-home" href="https://babypowder513-lgtm.github.io/nuanxin-tools/">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/></svg>
+      回到首頁
+    </a>
+    <button class="btn" id="btnBackHome">← 回遊戲選單</button>
+  </div>
   <div class="panel" style="margin-top:14px">
     <h2 id="setupTitle"></h2>
     <p id="setupGoal" style="color:var(--muted);margin:0"></p>
@@ -240,7 +254,11 @@ h1{font-size:clamp(28px,5vw,40px);font-weight:900;margin:6px 0 4px;letter-spacin
     <button class="hud-btn" id="btnRecalib">重新校正</button>
     <button class="hud-btn" id="btnSoundHud">聲音開</button>
     <button class="hud-btn" id="btnFullHud">全螢幕</button>
-    <button class="hud-btn" id="btnHomeHud">回首頁</button>
+    <button class="hud-btn" id="btnHomeHud">回遊戲選單</button>
+    <a class="hud-btn" id="linkHubHud" href="https://babypowder513-lgtm.github.io/nuanxin-tools/">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/></svg>
+      回到首頁
+    </a>
   </div>
   <div id="stage">
     <video id="cam" playsinline muted></video>
@@ -256,7 +274,7 @@ h1{font-size:clamp(28px,5vw,40px);font-weight:900;margin:6px 0 4px;letter-spacin
         <p class="note" id="calibHint">讓頭到腳都進到畫面裡，站約 1.5–2 公尺。</p>
         <button class="btn btn-big" id="btnCalibTouch">改用手指玩</button>
         <button class="btn btn-big" id="btnCalibSkip">直接開始（不校正）</button>
-        <button class="btn btn-big" id="btnCalibHome">回首頁</button>
+        <button class="btn btn-big" id="btnCalibHome">回遊戲選單</button>
       </div>
     </div>
 
@@ -266,7 +284,7 @@ h1{font-size:clamp(28px,5vw,40px);font-weight:900;margin:6px 0 4px;letter-spacin
         <p>扶好站穩，喝口水。準備好了再繼續。</p>
         <button class="btn btn-primary btn-big" id="btnResume">繼續玩</button>
         <button class="btn btn-big" id="btnPauseRecalib">重新校正站姿</button>
-        <button class="btn btn-big" id="btnPauseHome">回首頁</button>
+        <button class="btn btn-big" id="btnPauseHome">回遊戲選單</button>
       </div>
     </div>
 
@@ -676,7 +694,7 @@ function startCamera(){
     if(track){
       track.onmute = function(){
         if(calib.active)
-          $("calibHint").textContent = "鏡頭畫面中斷了：可能被其他程式占用，或鏡頭被遮住。處理好後回首頁重開。";
+          $("calibHint").textContent = "鏡頭畫面中斷了：可能被其他程式占用，或鏡頭被遮住。處理好後回遊戲選單重開。";
       };
     }
     var p = video.play();
@@ -1551,7 +1569,7 @@ function loop(t){
   /* 鏡頭開了卻一直沒有感應結果：多半是感應程式的檔案被網路擋住，講清楚不要讓人乾等 */
   if(calib.active && t - calib.startedAt > 15000
      && poseResultCount === calib.poseCountAtStart){
-    $("calibHint").textContent = "鏡頭開了，但人體感應一直沒有回應：可能是網路或廣告封鎖擋住了感應程式。請回首頁，換網路或關掉封鎖外掛後再開一次；也可以先改用手指玩。";
+    $("calibHint").textContent = "鏡頭開了，但人體感應一直沒有回應：可能是網路或廣告封鎖擋住了感應程式。請回遊戲選單，換網路或關掉封鎖外掛後再開一次；也可以先改用手指玩。";
   }
 }
 function startLoop(){
@@ -1689,6 +1707,12 @@ $("btnHomeHud").addEventListener("click", goHome);
 $("btnResultHome").addEventListener("click", goHome);
 $("btnCalibHome").addEventListener("click", goHome);
 $("btnPauseHome").addEventListener("click", goHome);
+/* 回教具總首頁前先關鏡頭與語音，再讓連結正常跳轉 */
+$("linkHubHud").addEventListener("click", function(){
+  calib.active = false;
+  stopCamera();
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+});
 $("btnAgain").addEventListener("click", function(){
   if(mode === "camera") startCalib(beginPlay);
   else beginPlay();

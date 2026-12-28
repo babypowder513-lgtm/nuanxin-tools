@@ -89,8 +89,26 @@
   }
   #fsHint.show { display: block; }
 
+  /* ---------- 回到首頁 ---------- */
+  .home-link {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 56px; padding: 10px 22px; border-radius: 999px;
+    background: #14532d; color: #fff; text-decoration: none;
+    font-size: 20px; font-weight: 900; letter-spacing: .03em;
+    box-shadow: 0 4px 14px rgba(0,0,0,.25);
+  }
+  .home-link svg { width: 24px; height: 24px; flex: none; }
+  .home-link:active { transform: scale(.97); }
+  .panel .home-link { margin-bottom: 10px; }
+  #homePlay {
+    position: absolute; z-index: 6; display: none;
+    left: 14px; bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background: rgba(255,255,255,.94); color: #12402a;
+  }
+  #stage.playing #homePlay { display: inline-flex; }
+
   #handHint {
-    position: absolute; left: 50%; bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    position: absolute; left: 50%; bottom: calc(92px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
     transform: translateX(-50%); z-index: 5;
     background: rgba(9, 43, 27, .88); color: #fff;
     font-size: 20px; font-weight: 700; padding: 12px 26px; border-radius: 999px;
@@ -224,12 +242,14 @@
     <button class="hud-btn fs" id="fsBtnHud" type="button" aria-label="全螢幕" aria-pressed="false" title="全螢幕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
   <div id="handHint"></div>
+  <a class="home-link" id="homePlay" href="https://babypowder513-lgtm.github.io/nuanxin-tools/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/></svg>回到首頁</a>
   <div id="fsHint" role="status"></div>
   <div id="countdown"></div>
 
   <!-- ===== Start / settings ===== -->
   <div class="panel-wrap" id="startWrap">
     <section class="panel" aria-label="切切樂設定">
+      <a class="home-link" href="https://babypowder513-lgtm.github.io/nuanxin-tools/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/></svg>回到首頁</a>
       <div class="fruit-row" aria-hidden="true">🍉 🍎 🍊 🍓 🍍</div>
       <h1>切切樂</h1>
       <p class="subtitle">揮手切水果・上肢活動練習</p>
@@ -237,7 +257,7 @@
       <div class="steps">
         <div class="step"><span class="n">1</span><p>把手機或平板立在前方，距離約 50～100 公分，坐穩面對鏡頭</p></div>
         <div class="step"><span class="n">2</span><p>按下「開鏡頭開始」，允許瀏覽器使用前置鏡頭</p></div>
-        <div class="step"><span class="n">3</span><p>水果掉下來時揮手劃過附近就能切開，雙手都可以切（左手藍色刀光、右手綠色）</p></div>
+        <div class="step"><span class="n">3</span><p>水果掉下來時揮手劃過附近就能切開，雙手都可以切（左手藍色刀光、右手綠色）；只練一隻手時，把另一隻手放下、只舉練習的手也可以</p></div>
       </div>
 
       <div class="group">
@@ -312,6 +332,7 @@
   <!-- ===== Result ===== -->
   <div class="panel-wrap" id="resultWrap" hidden>
     <section class="panel" aria-label="練習結果">
+      <a class="home-link" href="https://babypowder513-lgtm.github.io/nuanxin-tools/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/></svg>回到首頁</a>
       <div class="fruit-row" aria-hidden="true">🍉 🍎 🍊</div>
       <h1 style="font-size:38px;">練習完成！</h1>
       <p class="cheer" id="cheerText">做得很好！</p>
@@ -831,7 +852,7 @@
           ctx.save();
           ctx.strokeStyle = !tr.active ? "rgba(200,200,200,.35)"
             : isLeft ? "rgba(125,211,252," + (0.3 + frac * 0.7) + ")"
-            : "rgba(255,255,255," + (0.25 + frac * 0.75) + ")";
+            : "rgba(74,222,128," + (0.35 + frac * 0.65) + ")";
           ctx.lineWidth = 3 + frac * 11;
           ctx.lineCap = "round"; ctx.lineJoin = "round";
           if (tr.active) { ctx.shadowColor = isLeft ? "rgba(56,189,248,.95)" : "rgba(74,222,128,.9)"; ctx.shadowBlur = 14; }
@@ -1049,8 +1070,28 @@
       return false;
     });
 
+    // 指定練習手時不要只靠左右標籤決定能不能切：手指伸不直、半握拳、
+    // 手背朝鏡頭時，標籤很容易把右手誤判成左手（反之亦然），
+    // 整隻手就會變灰、感應不到。所以：
+    //  - 畫面中只有一隻手：就認定是練習的手（另一手放下即可）。
+    //  - 雙手都在、但標籤沒有一隻是練習手：取練習那一側的手啟用。
+    //  - 雙手都在且標籤正常：只啟用練習手，另一手顯示灰色。
     detections.forEach(function (det) {
-      handSeen[det.label] = now;
+      det.effectiveLabel = det.label;
+      det.active = settings.hand === "any" || settings.hand === det.label;
+    });
+    if (settings.hand !== "any" && detections.length &&
+        !detections.some(function (d) { return d.label === settings.hand; })) {
+      var pick = detections[0];
+      detections.forEach(function (d) {
+        if (settings.hand === "Right" ? d.x > pick.x : d.x < pick.x) pick = d;
+      });
+      pick.effectiveLabel = settings.hand;
+      pick.active = true;
+    }
+
+    detections.forEach(function (det) {
+      handSeen[det.effectiveLabel] = now;
       var s = smooth[det.trackId];
       if (!s || now - s.t > 600 ||
           Math.hypot(det.x - s.pts[0].x, det.y - s.pts[0].y) > Math.min(W, H) * 0.6) {
@@ -1065,12 +1106,10 @@
         s.pts[idx].y += (q.y - s.pts[idx].y) * 0.72;
       });
       s.t = now;
-      // 「不限」時任一手都能切；指定左/右手時只讓該手切，另一手顯示灰色
-      var active = settings.hand === "any" || settings.hand === det.label;
-      addTrailPoint("hand-" + det.trackId, s.pts[0].x, s.pts[0].y, active,
-        det.label === "Left" ? "左手" : "右手",
+      addTrailPoint("hand-" + det.trackId, s.pts[0].x, s.pts[0].y, det.active,
+        det.effectiveLabel === "Left" ? "左手" : "右手",
         s.pts.map(function (q) { return { x: q.x, y: q.y }; }),
-        det.label);
+        det.effectiveLabel);
     });
   }
 
@@ -1137,7 +1176,8 @@
         });
         hands.setOptions({
           maxNumHands: 2,   // 雙手同時追蹤，左手右手都能切
-          modelComplexity: 0,
+          selfieMode: false, // 送原始畫面進去，顯示與座標由我們自己鏡像（標籤已在上面左右互換）
+          modelComplexity: 1, // 完整模型：左右手判斷與半握拳時的追蹤比輕量模型穩
           // 門檻放低：第二隻手（常是左手）後舉起來時也抓得到，
           // 手指伸不直、半握拳時也不容易掉追蹤
           minDetectionConfidence: 0.3,
