@@ -109,6 +109,14 @@ background:#155e53; border-color:#155e53; color:#fff;
 .filter-btn[data-kind="audience"][aria-pressed="true"]{
 background:var(--ink); border-color:var(--ink); color:var(--bg);
 }
+.filter-btn[data-kind="ability"][aria-pressed="true"]{
+background:#9a4a13; border-color:#9a4a13; color:#fff;
+}
+.filter-btn .ab-dot{
+display:inline-block; width:13px; height:13px; border-radius:50%;
+background:var(--ab); margin-right:9px; vertical-align:1px;
+}
+.filter-btn[aria-pressed="true"] .ab-dot{background:#fff;}
 button:focus-visible, a:focus-visible, textarea:focus-visible{
 outline:3px solid #c05f1e; outline-offset:3px;
 }
@@ -188,6 +196,55 @@ transition:background .15s ease, transform .1s ease;
 @media (prefers-color-scheme: dark){.share-btn{color:var(--cat);}}
 .share-btn:active{transform:scale(.98);}
 .share-btn svg{flex:none;}
+
+/* ---------- 主要訓練能力標籤 ---------- */
+.ab-reaction{--ab:#a93226; --ab-tint:#fbe9e7;}
+.ab-memory{--ab:#563a96; --ab-tint:#ece7f7;}
+.ab-attention{--ab:#8a5a00; --ab-tint:#fdf0d5;}
+.ab-language{--ab:#1f5785; --ab-tint:#e1edf7;}
+.ab-calculation{--ab:#1f5c24; --ab-tint:#e3f2e4;}
+.ab-visual{--ab:#005f69; --ab-tint:#ddf2f4;}
+.ab-perception{--ab:#86198f; --ab-tint:#fae8ff;}
+.ab-motor{--ab:#9a4a13; --ab-tint:#faecdd;}
+.ab-life{--ab:#6f3863; --ab-tint:#f3e4ef;}
+.ab-executive{--ab:#374151; --ab-tint:#e8ebee;}
+.ab-leftright{--ab:#4338ca; --ab-tint:#e3e6fb;}
+.ab-rhythm{--ab:#be185d; --ab-tint:#fce7f3;}
+.ab-fine{--ab:#9f1239; --ab-tint:#ffe4e6;}
+.ab-balance{--ab:#0369a1; --ab-tint:#e0f2fe;}
+.ab-swallow{--ab:#0f766e; --ab-tint:#d7f2ee;}
+.ab-social{--ab:#b45309; --ab-tint:#fdeeda;}
+@media (prefers-color-scheme: dark){
+.ab-reaction{--ab:#f1948a; --ab-tint:#3a2222;}
+.ab-memory{--ab:#c3aef0; --ab-tint:#2c2440;}
+.ab-attention{--ab:#f7d774; --ab-tint:#38300f;}
+.ab-language{--ab:#8fc0e8; --ab-tint:#1c2f3f;}
+.ab-calculation{--ab:#9ccc9f; --ab-tint:#1e3320;}
+.ab-visual{--ab:#7fd6e0; --ab-tint:#14333a;}
+.ab-perception{--ab:#f0abfc; --ab-tint:#3b103f;}
+.ab-motor{--ab:#eda76a; --ab-tint:#38281a;}
+.ab-life{--ab:#e0a8d2; --ab-tint:#352233;}
+.ab-executive{--ab:#d1d5db; --ab-tint:#2b3038;}
+.ab-leftright{--ab:#a5b4fc; --ab-tint:#26264a;}
+.ab-rhythm{--ab:#f9a8d4; --ab-tint:#3d1a2a;}
+.ab-fine{--ab:#fda4af; --ab-tint:#3d1c24;}
+.ab-balance{--ab:#7dd3fc; --ab-tint:#17303f;}
+.ab-swallow{--ab:#5eead4; --ab-tint:#12332f;}
+.ab-social{--ab:#fbbf24; --ab-tint:#3a2a10;}
+}
+.ability-tags{
+display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+margin:0 0 14px;
+}
+.ability-label{font-size:16px; font-weight:800; color:var(--ink-soft); flex:none;}
+.ability-tag{
+appearance:none; cursor:pointer;
+font:inherit; font-size:17px; font-weight:800; line-height:1.2;
+min-height:42px; padding:8px 16px; border-radius:999px;
+color:var(--ab); background:var(--ab-tint); border:2px solid var(--ab);
+transition:transform .1s ease, filter .15s ease;
+}
+.ability-tag:active{transform:scale(.97); filter:brightness(1.05);}
 
 .no-results{
 margin:36px 4px; padding:32px 24px; text-align:center;
@@ -307,22 +364,44 @@ transition:opacity .2s ease, transform .2s ease;
 
 <header>
 <h1>認知教具</h1>
-<p class="sub">共 <strong>11 款</strong>練習工具，依<strong>認知訓練、語言溝通、生活功能、動作復健</strong>分類。用下方篩選找適合個案的工具，點「開始練習」開啟；想傳給別人，點卡片上的「分享」。</p>
+<p class="sub">共 <strong>18 款</strong>練習工具，依<strong>認知訓練、語言溝通、生活功能、動作復健</strong>四大分類，也可依<strong>訓練能力</strong>（反應力、記憶力、注意力等）篩選。用下方篩選找適合個案的工具，點「開始練習」開啟；想傳給別人，點卡片上的「分享」。</p>
 </header>
 
-<div class="controls">
+<div class="controls" id="controls">
 <label class="search">
 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
-<input type="search" id="searchInput" placeholder="搜尋：錢幣、命名、鏡頭…" aria-label="搜尋工具、訓練目標或標籤">
+<input type="search" id="searchInput" placeholder="搜尋：反應力、錢幣、命名、鏡頭…" aria-label="搜尋工具、訓練目標或標籤">
 </label>
 <div class="filter-row">
 <span class="filter-label" id="label-category">分類</span>
 <nav class="filters" aria-labelledby="label-category">
-<button type="button" class="filter-btn" data-kind="category" data-filter="all" aria-pressed="true">全部<span class="count">11</span></button>
-<button type="button" class="filter-btn" data-kind="category" data-filter="cog" aria-pressed="false">認知訓練<span class="count">2</span></button>
+<button type="button" class="filter-btn" data-kind="category" data-filter="all" aria-pressed="true">全部<span class="count">18</span></button>
+<button type="button" class="filter-btn" data-kind="category" data-filter="cog" aria-pressed="false">認知訓練<span class="count">6</span></button>
 <button type="button" class="filter-btn" data-kind="category" data-filter="lang" aria-pressed="false">語言溝通<span class="count">3</span></button>
 <button type="button" class="filter-btn" data-kind="category" data-filter="life" aria-pressed="false">生活功能<span class="count">2</span></button>
-<button type="button" class="filter-btn" data-kind="category" data-filter="move" aria-pressed="false">動作復健<span class="count">4</span></button>
+<button type="button" class="filter-btn" data-kind="category" data-filter="move" aria-pressed="false">動作復健<span class="count">7</span></button>
+</nav>
+</div>
+<div class="filter-row">
+<span class="filter-label" id="label-ability">訓練能力</span>
+<nav class="filters" aria-labelledby="label-ability">
+<button type="button" class="filter-btn" data-kind="ability" data-filter="all" aria-pressed="true">全部能力</button>
+<button type="button" class="filter-btn" data-kind="ability" data-filter="reaction" aria-pressed="false"><span class="ab-dot ab-reaction" aria-hidden="true"></span>反應力<span class="count">6</span></button>
+<button type="button" class="filter-btn" data-kind="ability" data-filter="memory" aria-pressed="false"><span class="ab-dot ab-memory" aria-hidden="true"></span>記憶力<span class="count">5</span></button>
+<button type="button" class="filter-btn" data-kind="ability" data-filter="attention" aria-pressed="false"><span class="ab-dot ab-attention" aria-hidden="true"></span>注意力<span class="count">7</span></button>
+<button type="button" class="filter-btn" data-kind="ability" data-filter="language" aria-pressed="false"><span class="ab-dot ab-language" aria-hidden="true"></span>語言<span class="count">3</span></button>
+<button type="button" class="filter-btn" data-kind="ability" data-filter="calculation" aria-pressed="false"><span class="ab-dot ab-calculation" aria-hidden="true"></span>計算<span class="count">2</span></button>
+<button type="button" class="filter-btn" data-kind="ability" data-filter="visual" aria-pressed="false"><span class="ab-dot ab-visual" aria-hidden="true"></span>視覺空間<span class="count">3</span></button>
+<button type="button" class="filter-btn" data-kind="ability" data-filter="perception" aria-pressed="false"><span class="ab-dot ab-perception" aria-hidden="true"></span>視知覺<span class="count">4</span></button>
+<button type="button" class="filter-btn" data-kind="ability" data-filter="executive" aria-pressed="false"><span class="ab-dot ab-executive" aria-hidden="true"></span>執行功能<span class="count">4</span></button>
+<button type="button" class="filter-btn" data-kind="ability" data-filter="leftright" aria-pressed="false"><span class="ab-dot ab-leftright" aria-hidden="true"></span>左右分辨<span class="count">3</span></button>
+<button type="button" class="filter-btn" data-kind="ability" data-filter="motor" aria-pressed="false"><span class="ab-dot ab-motor" aria-hidden="true"></span>動作協調<span class="count">7</span></button>
+<button type="button" class="filter-btn" data-kind="ability" data-filter="rhythm" aria-pressed="false"><span class="ab-dot ab-rhythm" aria-hidden="true"></span>節奏感<span class="count">3</span></button>
+<button type="button" class="filter-btn" data-kind="ability" data-filter="fine" aria-pressed="false"><span class="ab-dot ab-fine" aria-hidden="true"></span>精細動作<span class="count">1</span></button>
+<button type="button" class="filter-btn" data-kind="ability" data-filter="balance" aria-pressed="false"><span class="ab-dot ab-balance" aria-hidden="true"></span>平衡<span class="count">3</span></button>
+<button type="button" class="filter-btn" data-kind="ability" data-filter="life" aria-pressed="false"><span class="ab-dot ab-life" aria-hidden="true"></span>生活功能<span class="count">3</span></button>
+<button type="button" class="filter-btn" data-kind="ability" data-filter="swallow" aria-pressed="false"><span class="ab-dot ab-swallow" aria-hidden="true"></span>吞嚥口腔<span class="count">1</span></button>
+<button type="button" class="filter-btn" data-kind="ability" data-filter="social" aria-pressed="false"><span class="ab-dot ab-social" aria-hidden="true"></span>情緒社交<span class="count">2</span></button>
 </nav>
 </div>
 <div class="filter-row">
@@ -334,16 +413,16 @@ transition:opacity .2s ease, transform .2s ease;
 <button type="button" class="filter-btn" data-kind="audience" data-filter="move" aria-pressed="false">動作復健</button>
 </nav>
 </div>
-<p class="result-line" id="resultLine" aria-live="polite">顯示 <strong>11</strong> 款工具</p>
+<p class="result-line" id="resultLine" aria-live="polite">顯示 <strong>18</strong> 款工具</p>
 </div>
 
 <section class="group cat-cog" data-group="cog" aria-labelledby="title-cog">
 <div class="group-head">
-<h2 class="group-title" id="title-cog"><span class="dot" aria-hidden="true"></span>認知訓練<span class="group-count">2 款</span></h2>
-<p class="group-desc">記憶、專注、計算等認知領域練習；程度較輕選 24 款資料庫，中重度選溫和版。</p>
+<h2 class="group-title" id="title-cog"><span class="dot" aria-hidden="true"></span>認知訓練<span class="group-count">6 款</span></h2>
+<p class="group-desc">依能力分：<strong>記憶力、注意力、計算、視覺空間</strong>選認知訓練遊戲（24 款資料庫）；<strong>記憶力、注意力</strong>溫和練習選溫和認知遊戲；<strong>注意力、反應力</strong>選數字跑馬燈與疾速滅蚊蠅；<strong>執行功能、記憶力、計算</strong>選購物清單計畫；<strong>執行功能、視覺空間、生活功能</strong>選捷運路線規劃。也可用上方「訓練能力」直接篩選。</p>
 </div>
 <div class="grid">
-<article class="card cat-cog" data-name="認知訓練遊戲" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/ren-zhi-xun-lian-you-xi.html" data-category="cog" data-audience="light" data-keywords="24款 錢幣 找零 購物 運筆 視覺空間 注意力">
+<article class="card cat-cog" data-name="認知訓練遊戲" data-abilities="memory attention calculation visual perception" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/ren-zhi-xun-lian-you-xi.html" data-category="cog" data-audience="light" data-keywords="24款 錢幣 找零 購物 運筆 視覺空間 注意力 視知覺">
 <div class="motif" aria-hidden="true"><svg viewBox="0 0 120 90" fill="none">
 <rect x="18" y="14" width="28" height="28" rx="7" fill="#ffffff" stroke="#1f7a6d" stroke-width="3"/>
 <rect x="50" y="14" width="28" height="28" rx="7" fill="#e9a13b"/>
@@ -359,6 +438,7 @@ transition:opacity .2s ease, transform .2s ease;
 <path d="M88 70 Q94 56 100 70" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
 </svg></div>
 <h3>認知訓練遊戲</h3>
+<div class="ability-tags"><span class="ability-label">主要訓練</span><button type="button" class="ability-tag ab-memory" data-ability="memory" aria-label="只看記憶力的工具">記憶力</button><button type="button" class="ability-tag ab-attention" data-ability="attention" aria-label="只看注意力的工具">注意力</button><button type="button" class="ability-tag ab-calculation" data-ability="calculation" aria-label="只看計算的工具">計算</button><button type="button" class="ability-tag ab-visual" data-ability="visual" aria-label="只看視覺空間的工具">視覺空間</button><button type="button" class="ability-tag ab-perception" data-ability="perception" aria-label="只看視知覺的工具">視知覺</button></div>
 <p class="purpose">24 款小遊戲，涵蓋 8 大認知領域：計算（含錢幣找零）、注意力、記憶、邏輯、視覺空間、語言、生活功能、運筆。</p>
 <dl class="meta"><div class="meta-row"><dt>適用對象</dt><dd>輕度失智、一般長者</dd></div><div class="meta-row"><dt>訓練目標</dt><dd>記憶・專注・計算・金錢概念・邏輯・語言</dd></div><div class="meta-row"><dt>操作方式</dt><dd>點選（每款可選簡單／中等／挑戰）</dd></div><div class="meta-row"><dt>照顧者陪同</dt><dd>可自行練習，照顧者在旁更好</dd></div></dl>
 <div class="card-actions">
@@ -366,7 +446,7 @@ transition:opacity .2s ease, transform .2s ease;
 <button type="button" class="share-btn" aria-label="分享認知訓練遊戲"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg>分享</button>
 </div>
 </article>
-<article class="card cat-cog" data-name="溫和認知遊戲" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/wen-he-ren-zhi-you-xi.html" data-category="cog" data-audience="severe" data-keywords="老歌 台語歌 兒歌 日語兒歌 輕音樂 塗顏色 節奏 聲音 顏色配對">
+<article class="card cat-cog" data-name="溫和認知遊戲" data-abilities="memory attention perception social" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/wen-he-ren-zhi-you-xi.html" data-category="cog" data-audience="severe" data-keywords="老歌 台語歌 兒歌 日語兒歌 輕音樂 塗顏色 節奏 聲音 顏色配對 視知覺 情緒社交">
 <div class="motif" aria-hidden="true"><svg viewBox="0 0 120 90" fill="none">
 <circle cx="38" cy="34" r="13" fill="#f2b8c6"/>
 <circle cx="24" cy="48" r="13" fill="#f6cdd8"/>
@@ -380,11 +460,102 @@ transition:opacity .2s ease, transform .2s ease;
 <path d="M98 52 L100 58 L106 59 L101 63 L103 69 L98 65 L93 69 L95 63 L90 59 L96 58 Z" fill="#e9a13b"/>
 </svg></div>
 <h3>溫和認知遊戲</h3>
+<div class="ability-tags"><span class="ability-label">主要訓練</span><button type="button" class="ability-tag ab-memory" data-ability="memory" aria-label="只看記憶力的工具">記憶力</button><button type="button" class="ability-tag ab-attention" data-ability="attention" aria-label="只看注意力的工具">注意力</button><button type="button" class="ability-tag ab-perception" data-ability="perception" aria-label="只看視知覺的工具">視知覺</button><button type="button" class="ability-tag ab-social" data-ability="social" aria-label="只看情緒社交的工具">情緒社交</button></div>
 <p class="purpose">8 款溫和遊戲：點一點有驚喜、聽聲音找圖片、顏色配對、跟著點、懷舊音樂、大圖二選一、塗顏色、節奏拍拍。</p>
 <dl class="meta"><div class="meta-row"><dt>適用對象</dt><dd>中重度失智</dd></div><div class="meta-row"><dt>訓練目標</dt><dd>感官刺激・顏色辨識・音樂回憶・命名</dd></div><div class="meta-row"><dt>操作方式</dt><dd>點選（大按鈕、選項最多 2 個）</dd></div><div class="meta-row"><dt>照顧者陪同</dt><dd>建議照顧者陪同，沒有答錯懲罰、不計時</dd></div></dl>
 <div class="card-actions">
 <a class="start" href="https://babypowder513-lgtm.github.io/nuanxin-tools/wen-he-ren-zhi-you-xi.html" target="_blank" rel="noopener">開始練習<span class="arrow" aria-hidden="true">→</span></a>
 <button type="button" class="share-btn" aria-label="分享溫和認知遊戲"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg>分享</button>
+</div>
+</article>
+<article class="card cat-cog" data-name="數字跑馬燈" data-abilities="attention reaction executive" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/shu-zi-pao-ma-deng.html" data-category="cog" data-audience="light" data-keywords="數字 跑馬燈 拍手 注意力 反應 記憶 鏡頭 跟著做 不用鏡頭 團體 相機 執行功能">
+<div class="motif" aria-hidden="true"><svg viewBox="0 0 120 90" fill="none">
+<rect x="8" y="30" width="104" height="32" rx="16" fill="#ffffff" stroke="#1f7a6d" stroke-width="3"/>
+<circle cx="60" cy="46" r="19" fill="#e9a13b"/>
+<text x="26" y="55" text-anchor="middle" font-size="24" font-weight="800" fill="#8aa79d">3</text>
+<text x="60" y="56" text-anchor="middle" font-size="28" font-weight="800" fill="#ffffff">6</text>
+<text x="94" y="55" text-anchor="middle" font-size="24" font-weight="800" fill="#8aa79d">8</text>
+<path d="M14 46 L8 46 M106 46 L112 46" stroke="#1f7a6d" stroke-width="3" stroke-linecap="round"/>
+<path d="M44 14 Q60 6 76 14" stroke="#1f7a6d" stroke-width="4" stroke-linecap="round"/>
+<path d="M70 8 L77 14 L69 19" stroke="#1f7a6d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M40 78 Q48 72 54 78 M66 78 Q72 72 80 78" stroke="#e9a13b" stroke-width="4" stroke-linecap="round"/>
+</svg></div>
+<h3>數字跑馬燈</h3>
+<div class="ability-tags"><span class="ability-label">主要訓練</span><button type="button" class="ability-tag ab-attention" data-ability="attention" aria-label="只看注意力的工具">注意力</button><button type="button" class="ability-tag ab-reaction" data-ability="reaction" aria-label="只看反應力的工具">反應力</button><button type="button" class="ability-tag ab-executive" data-ability="executive" aria-label="只看執行功能的工具">執行功能</button></div>
+<p class="purpose">數字一個接一個跑出來，看到指定數字（例如 6）就拍手；可選鏡頭感應判定，或不用鏡頭跟著做，適合團體帶領。</p>
+<dl class="meta"><div class="meta-row"><dt>適用對象</dt><dd>輕度失智、一般長者</dd></div><div class="meta-row"><dt>訓練目標</dt><dd>注意力・反應・數字辨識・記憶</dd></div><div class="meta-row"><dt>操作方式</dt><dd>鏡頭感應判定（拍手）／不用鏡頭跟著做</dd></div><div class="meta-row"><dt>照顧者陪同</dt><dd>建議陪同帶領，速度依個案調整，累了隨時停</dd></div></dl>
+<div class="card-actions">
+<a class="start" href="https://babypowder513-lgtm.github.io/nuanxin-tools/shu-zi-pao-ma-deng.html" target="_blank" rel="noopener">開始練習<span class="arrow" aria-hidden="true">→</span></a>
+<button type="button" class="share-btn" aria-label="分享數字跑馬燈"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg>分享</button>
+</div>
+</article>
+<article class="card cat-cog" data-name="疾速滅蚊蠅" data-abilities="reaction attention executive" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/ji-su-mie-wen-ying.html" data-category="cog" data-audience="light" data-keywords="蚊子 蒼蠅 拍手 揮拍 反應力 注意力 執行功能 辨識 專注">
+<div class="motif" aria-hidden="true"><svg viewBox="0 0 120 90" fill="none">
+<ellipse cx="42" cy="52" rx="16" ry="11" fill="#374151" transform="rotate(-24 42 52)"/>
+<circle cx="28" cy="42" r="8" fill="#374151"/>
+<ellipse cx="46" cy="34" rx="17" ry="8" fill="#bfe0ea" opacity=".85" transform="rotate(-28 46 34)"/>
+<ellipse cx="58" cy="48" rx="15" ry="7" fill="#bfe0ea" opacity=".65" transform="rotate(18 58 48)"/>
+<path d="M34 60 L26 74 M46 62 L42 76 M54 58 L58 72" stroke="#374151" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M22 38 L8 30" stroke="#374151" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="92" cy="38" r="13" fill="#d64541"/>
+<circle cx="87" cy="34" r="3.5" fill="#ffffff"/><circle cx="97" cy="34" r="3.5" fill="#ffffff"/>
+<path d="M80 24 Q70 12 82 10 Q90 16 86 26 M104 24 Q114 12 102 10 Q94 16 98 26" fill="#bfe0ea" opacity=".85"/>
+<path d="M74 66 Q84 56 92 66 Q100 56 110 66" stroke="#e9a13b" stroke-width="5" stroke-linecap="round"/>
+<path d="M78 78 L106 78" stroke="#1f7a6d" stroke-width="4" stroke-linecap="round"/>
+</svg></div>
+<h3>疾速滅蚊蠅</h3>
+<div class="ability-tags"><span class="ability-label">主要訓練</span><button type="button" class="ability-tag ab-reaction" data-ability="reaction" aria-label="只看反應力的工具">反應力</button><button type="button" class="ability-tag ab-attention" data-ability="attention" aria-label="只看注意力的工具">注意力</button><button type="button" class="ability-tag ab-executive" data-ability="executive" aria-label="只看執行功能的工具">執行功能</button></div>
+<p class="purpose">看到蚊子拍手、看到蒼蠅揮拍，第三關交錯辨識，練專注與快速反應。</p>
+<dl class="meta"><div class="meta-row"><dt>適用對象</dt><dd>輕度失智、一般長者</dd></div><div class="meta-row"><dt>訓練目標</dt><dd>反應力・注意力・辨識・抑制衝動</dd></div><div class="meta-row"><dt>操作方式</dt><dd>依畫面指示拍手／揮拍</dd></div><div class="meta-row"><dt>照顧者陪同</dt><dd>建議陪同帶領，速度依個案調整，累了隨時停</dd></div></dl>
+<div class="card-actions">
+<a class="start" href="https://babypowder513-lgtm.github.io/nuanxin-tools/ji-su-mie-wen-ying.html" target="_blank" rel="noopener">開始練習<span class="arrow" aria-hidden="true">→</span></a>
+<button type="button" class="share-btn" aria-label="分享疾速滅蚊蠅"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg>分享</button>
+</div>
+</article>
+<article class="card cat-cog" data-name="購物清單計畫" data-abilities="executive memory calculation" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/gou-wu-qing-dan-ji-hua.html" data-category="cog" data-audience="light" data-keywords="購物 清單 計畫 預算 超市 價格 結帳 特價 替代品 執行功能 記憶力 計算">
+<div class="motif" aria-hidden="true"><svg viewBox="0 0 120 90" fill="none">
+<rect x="18" y="12" width="44" height="62" rx="7" fill="#ffffff" stroke="#1f7a6d" stroke-width="3"/>
+<rect x="32" y="6" width="16" height="12" rx="4" fill="#e9a13b"/>
+<path d="M27 32 L32 37 L40 28" stroke="#3d9e63" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="45" y1="33" x2="55" y2="33" stroke="#155e53" stroke-width="4" stroke-linecap="round"/>
+<path d="M27 50 L32 55 L40 46" stroke="#3d9e63" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="45" y1="51" x2="55" y2="51" stroke="#155e53" stroke-width="4" stroke-linecap="round"/>
+<circle cx="31" cy="67" r="4" fill="#ffffff" stroke="#1f7a6d" stroke-width="3"/>
+<line x1="45" y1="67" x2="55" y2="67" stroke="#8aa79d" stroke-width="4" stroke-linecap="round"/>
+<path d="M70 30 L78 30 L84 58 L106 58 L110 38 L82 38" stroke="#9a4a13" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="84" y1="46" x2="108" y2="46" stroke="#e9a13b" stroke-width="4" stroke-linecap="round"/>
+<circle cx="86" cy="70" r="6" fill="#374151"/>
+<circle cx="104" cy="70" r="6" fill="#374151"/>
+<circle cx="96" cy="20" r="11" fill="#e9a13b"/>
+<text x="96" y="26" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff">$</text>
+</svg></div>
+<h3>購物清單計畫</h3>
+<div class="ability-tags"><span class="ability-label">主要訓練</span><button type="button" class="ability-tag ab-executive" data-ability="executive" aria-label="只看執行功能的工具">執行功能</button><button type="button" class="ability-tag ab-memory" data-ability="memory" aria-label="只看記憶力的工具">記憶力</button><button type="button" class="ability-tag ab-calculation" data-ability="calculation" aria-label="只看計算的工具">計算</button></div>
+<p class="purpose">記住購物清單去超市選東西，比價格、守預算不能超支，結帳時自己算總額。</p>
+<dl class="meta"><div class="meta-row"><dt>適用對象</dt><dd>輕度失智、一般長者</dd></div><div class="meta-row"><dt>訓練目標</dt><dd>計畫・記憶清單・比價・預算控制・結帳計算</dd></div><div class="meta-row"><dt>操作方式</dt><dd>點選（初級 3 樣／進階 5 樣加預算／挑戰特價與替代品抉擇）</dd></div><div class="meta-row"><dt>照顧者陪同</dt><dd>可自行練習，照顧者在旁更好</dd></div></dl>
+<div class="card-actions">
+<a class="start" href="https://babypowder513-lgtm.github.io/nuanxin-tools/gou-wu-qing-dan-ji-hua.html" target="_blank" rel="noopener">開始練習<span class="arrow" aria-hidden="true">→</span></a>
+<button type="button" class="share-btn" aria-label="分享購物清單計畫"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg>分享</button>
+</div>
+</article>
+<article class="card cat-cog" data-name="捷運路線規劃" data-abilities="executive visual life" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/jie-yun-lu-xian-gui-hua.html" data-category="cog" data-audience="light" data-keywords="捷運 台北捷運 路線 轉乘 東門 小南門 車站 方向 執行功能 視覺空間 生活功能">
+<div class="motif" aria-hidden="true"><svg viewBox="0 0 120 90" fill="none">
+<path d="M14 68 L46 68 L66 34 L106 34" stroke="#d64541" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M22 14 L22 44 L58 44 L92 76" stroke="#2e7fc2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M14 82 L52 82 L84 50" stroke="#3d9e63" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
+<circle cx="22" cy="44" r="8" fill="#ffffff" stroke="#374151" stroke-width="4"/>
+<circle cx="46" cy="68" r="8" fill="#ffffff" stroke="#374151" stroke-width="4"/>
+<circle cx="66" cy="34" r="8" fill="#ffffff" stroke="#374151" stroke-width="4"/>
+<circle cx="106" cy="34" r="7" fill="#e9a13b" stroke="#ffffff" stroke-width="3"/>
+<circle cx="14" cy="68" r="7" fill="#374151" stroke="#ffffff" stroke-width="3"/>
+</svg></div>
+<h3>捷運路線規劃</h3>
+<div class="ability-tags"><span class="ability-label">主要訓練</span><button type="button" class="ability-tag ab-executive" data-ability="executive" aria-label="只看執行功能的工具">執行功能</button><button type="button" class="ability-tag ab-visual" data-ability="visual" aria-label="只看視覺空間的工具">視覺空間</button><button type="button" class="ability-tag ab-life" data-ability="life" aria-label="只看生活功能的工具">生活功能</button></div>
+<p class="purpose">看簡化台北捷運圖規劃路線：選搭哪條線、往哪個方向、在哪站轉乘、坐幾站。</p>
+<dl class="meta"><div class="meta-row"><dt>適用對象</dt><dd>輕度失智、一般長者</dd></div><div class="meta-row"><dt>訓練目標</dt><dd>路線計畫・方向判斷・轉乘推理・生活出行</dd></div><div class="meta-row"><dt>操作方式</dt><dd>點選（初級直達／進階轉乘一次／挑戰轉乘兩次或最短路線）</dd></div><div class="meta-row"><dt>照顧者陪同</dt><dd>可自行練習，答錯給提示不扣分</dd></div></dl>
+<div class="card-actions">
+<a class="start" href="https://babypowder513-lgtm.github.io/nuanxin-tools/jie-yun-lu-xian-gui-hua.html" target="_blank" rel="noopener">開始練習<span class="arrow" aria-hidden="true">→</span></a>
+<button type="button" class="share-btn" aria-label="分享捷運路線規劃"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg>分享</button>
 </div>
 </article>
 </div>
@@ -396,13 +567,14 @@ transition:opacity .2s ease, transform .2s ease;
 <p class="group-desc">命名、發音與懷舊對話，鼓勵長輩開口說話、慢慢表達。</p>
 </div>
 <div class="grid">
-<article class="card cat-lang" data-name="圖片教具" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/tu-pian-jiao-ju.html" data-category="lang" data-audience="light severe" data-keywords="詞彙 日常 失智 看圖">
+<article class="card cat-lang" data-name="圖片教具" data-abilities="language memory perception" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/tu-pian-jiao-ju.html" data-category="lang" data-audience="light severe" data-keywords="詞彙 日常 失智 看圖 視知覺">
 <div class="motif" aria-hidden="true"><svg viewBox="0 0 120 90" fill="none">
 <rect x="14" y="12" width="92" height="66" rx="8" fill="#ffffff" stroke="#1f7a6d" stroke-width="3"/>
 <circle cx="40" cy="34" r="8" fill="#e9a13b"/>
 <path d="M18 72 L46 46 L64 62 L78 50 L102 72 Z" fill="#3d9e63"/>
 </svg></div>
 <h3>圖片教具</h3>
+<div class="ability-tags"><span class="ability-label">主要訓練</span><button type="button" class="ability-tag ab-language" data-ability="language" aria-label="只看語言的工具">語言</button><button type="button" class="ability-tag ab-memory" data-ability="memory" aria-label="只看記憶力的工具">記憶力</button><button type="button" class="ability-tag ab-perception" data-ability="perception" aria-label="只看視知覺的工具">視知覺</button></div>
 <p class="purpose">240 個日常詞彙：看圖說名稱、聽指令選圖、詞彙分類。</p>
 <dl class="meta"><div class="meta-row"><dt>適用對象</dt><dd>輕度至中重度失智</dd></div><div class="meta-row"><dt>訓練目標</dt><dd>命名・詞彙・分類・看圖說話</dd></div><div class="meta-row"><dt>操作方式</dt><dd>點選／口頭回答</dd></div><div class="meta-row"><dt>照顧者陪同</dt><dd>建議照顧者陪同引導，慢慢來、不計時</dd></div></dl>
 <div class="card-actions">
@@ -410,7 +582,7 @@ transition:opacity .2s ease, transform .2s ease;
 <button type="button" class="share-btn" aria-label="分享圖片教具"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg>分享</button>
 </div>
 </article>
-<article class="card cat-lang" data-name="發音練習教具" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/fa-yin-lian-xi-jiao-ju.html" data-category="lang" data-audience="light" data-keywords="注音 跟讀 說話 短句 聲音">
+<article class="card cat-lang" data-name="發音練習教具" data-abilities="language" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/fa-yin-lian-xi-jiao-ju.html" data-category="lang" data-audience="light" data-keywords="注音 跟讀 說話 短句 聲音">
 <div class="motif" aria-hidden="true"><svg viewBox="0 0 120 90" fill="none">
 <path d="M20 18 Q20 12 26 12 L86 12 Q92 12 92 18 L92 52 Q92 58 86 58 L48 58 L30 76 L30 58 L26 58 Q20 58 20 52 Z" fill="#ffffff" stroke="#1f7a6d" stroke-width="3" stroke-linejoin="round"/>
 <text x="56" y="47" text-anchor="middle" font-size="30" font-weight="700" fill="#155e53">ㄅㄆ</text>
@@ -418,6 +590,7 @@ transition:opacity .2s ease, transform .2s ease;
 <path d="M106 22 Q120 38 106 54" stroke="#e9a13b" stroke-width="4" stroke-linecap="round" opacity=".55"/>
 </svg></div>
 <h3>發音練習教具</h3>
+<div class="ability-tags"><span class="ability-label">主要訓練</span><button type="button" class="ability-tag ab-language" data-ability="language" aria-label="只看語言的工具">語言</button></div>
 <p class="purpose">注音跟讀、日常詞彙與生活短句，長音示範慢慢念。</p>
 <dl class="meta"><div class="meta-row"><dt>適用對象</dt><dd>輕度失智、一般長者</dd></div><div class="meta-row"><dt>訓練目標</dt><dd>發音・注音・日常詞彙・生活短句</dd></div><div class="meta-row"><dt>操作方式</dt><dd>先聽示範，再跟著大聲念</dd></div><div class="meta-row"><dt>照顧者陪同</dt><dd>建議陪同，鼓勵大聲念出來</dd></div></dl>
 <div class="card-actions">
@@ -425,7 +598,7 @@ transition:opacity .2s ease, transform .2s ease;
 <button type="button" class="share-btn" aria-label="分享發音練習教具"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg>分享</button>
 </div>
 </article>
-<article class="card cat-lang" data-name="國文懷舊對話教具" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/guo-wen-huai-jiu-dui-hua-jiao-ju.html" data-category="lang" data-audience="light severe" data-keywords="詩詞 成語 課文 老師 回憶 聊天 對話">
+<article class="card cat-lang" data-name="國文懷舊對話教具" data-abilities="language memory social" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/guo-wen-huai-jiu-dui-hua-jiao-ju.html" data-category="lang" data-audience="light severe" data-keywords="詩詞 成語 課文 老師 回憶 聊天 對話 情緒社交">
 <div class="motif" aria-hidden="true"><svg viewBox="0 0 120 90" fill="none">
 <path d="M60 22 Q44 12 22 16 L22 74 Q44 70 60 80 Q76 70 98 74 L98 16 Q76 12 60 22 Z" fill="#ffffff" stroke="#1f7a6d" stroke-width="3" stroke-linejoin="round"/>
 <line x1="60" y1="22" x2="60" y2="80" stroke="#1f7a6d" stroke-width="2.5"/>
@@ -433,6 +606,7 @@ transition:opacity .2s ease, transform .2s ease;
 <text x="79" y="52" text-anchor="middle" font-size="24" font-weight="700" fill="#155e53">詞</text>
 </svg></div>
 <h3>國文懷舊對話教具</h3>
+<div class="ability-tags"><span class="ability-label">主要訓練</span><button type="button" class="ability-tag ab-language" data-ability="language" aria-label="只看語言的工具">語言</button><button type="button" class="ability-tag ab-memory" data-ability="memory" aria-label="只看記憶力的工具">記憶力</button><button type="button" class="ability-tag ab-social" data-ability="social" aria-label="只看情緒社交的工具">情緒社交</button></div>
 <p class="purpose">76 題詩詞、成語、課文懷舊對話，誘導長輩多說話。</p>
 <dl class="meta"><div class="meta-row"><dt>適用對象</dt><dd>輕度至中重度失智</dd></div><div class="meta-row"><dt>訓練目標</dt><dd>回憶・語言表達・詩詞成語</dd></div><div class="meta-row"><dt>操作方式</dt><dd>口頭對話（點選下一題）</dd></div><div class="meta-row"><dt>照顧者陪同</dt><dd>需要陪同對話引導，接下一句、聊當年回憶</dd></div></dl>
 <div class="card-actions">
@@ -449,7 +623,7 @@ transition:opacity .2s ease, transform .2s ease;
 <p class="group-desc">把練習放回日常：穿衣配對與吞嚥提醒，貼近每天的生活動作。</p>
 </div>
 <div class="grid">
-<article class="card cat-life" data-name="衣服更換鈕扣教具" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/yi-fu-geng-huan-niu-kou-jiao-ju.html" data-category="life" data-audience="light severe" data-keywords="襯衫 瓶蓋 顏色 配對 順序 穿衣">
+<article class="card cat-life" data-name="衣服更換鈕扣教具" data-abilities="life visual attention perception" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/yi-fu-geng-huan-niu-kou-jiao-ju.html" data-category="life" data-audience="light severe" data-keywords="襯衫 瓶蓋 顏色 配對 順序 穿衣 視知覺 配對遊戲">
 <div class="motif" aria-hidden="true"><svg viewBox="0 0 120 90" fill="none">
 <path d="M38 12 L18 26 L30 42 L38 36 L38 80 L82 80 L82 36 L90 42 L102 26 L82 12 Q60 26 38 12 Z" fill="#ffffff" stroke="#1f7a6d" stroke-width="3" stroke-linejoin="round"/>
 <line x1="60" y1="24" x2="60" y2="80" stroke="#1f7a6d" stroke-width="2.5"/>
@@ -459,6 +633,7 @@ transition:opacity .2s ease, transform .2s ease;
 <circle cx="60" cy="74" r="5" fill="#3d9e63"/>
 </svg></div>
 <h3>衣服更換鈕扣教具</h3>
+<div class="ability-tags"><span class="ability-label">主要訓練</span><button type="button" class="ability-tag ab-life" data-ability="life" aria-label="只看生活功能的工具">生活功能</button><button type="button" class="ability-tag ab-visual" data-ability="visual" aria-label="只看視覺空間的工具">視覺空間</button><button type="button" class="ability-tag ab-attention" data-ability="attention" aria-label="只看注意力的工具">注意力</button><button type="button" class="ability-tag ab-perception" data-ability="perception" aria-label="只看視知覺的工具">視知覺</button></div>
 <p class="purpose">瓶蓋顏色配對，照襯衫鈕扣顏色由上到下放好。</p>
 <dl class="meta"><div class="meta-row"><dt>適用對象</dt><dd>輕度至中重度失智、一般長者</dd></div><div class="meta-row"><dt>訓練目標</dt><dd>顏色辨識・順序・專注・穿衣生活功能</dd></div><div class="meta-row"><dt>操作方式</dt><dd>點選放瓶蓋</dd></div><div class="meta-row"><dt>照顧者陪同</dt><dd>可自行練習，照顧者在旁更好</dd></div></dl>
 <div class="card-actions">
@@ -466,7 +641,7 @@ transition:opacity .2s ease, transform .2s ease;
 <button type="button" class="share-btn" aria-label="分享衣服更換鈕扣教具"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg>分享</button>
 </div>
 </article>
-<article class="card cat-life" data-name="吞嚥練習教具" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/tun-yan-lian-xi-jiao-ju.html" data-category="life" data-audience="light severe" data-keywords="吞口水 口腔 清潔 提醒 嗆咳">
+<article class="card cat-life" data-name="吞嚥練習教具" data-abilities="life swallow" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/tun-yan-lian-xi-jiao-ju.html" data-category="life" data-audience="light severe" data-keywords="吞口水 口腔 清潔 提醒 嗆咳 吞嚥口腔">
 <div class="motif" aria-hidden="true"><svg viewBox="0 0 120 90" fill="none">
 <path d="M60 10 Q82 40 82 56 A22 22 0 1 1 38 56 Q38 40 60 10 Z" fill="#bfe0ea" stroke="#1f7a6d" stroke-width="3" stroke-linejoin="round"/>
 <path d="M48 58 Q54 70 66 70" stroke="#155e53" stroke-width="4" stroke-linecap="round"/>
@@ -474,6 +649,7 @@ transition:opacity .2s ease, transform .2s ease;
 <path d="M88 14 L88 20 L93 23" stroke="#155e53" stroke-width="3" stroke-linecap="round"/>
 </svg></div>
 <h3>吞嚥練習教具</h3>
+<div class="ability-tags"><span class="ability-label">主要訓練</span><button type="button" class="ability-tag ab-life" data-ability="life" aria-label="只看生活功能的工具">生活功能</button><button type="button" class="ability-tag ab-swallow" data-ability="swallow" aria-label="只看吞嚥口腔的工具">吞嚥口腔</button></div>
 <p class="purpose">定時提醒吞口水、吞嚥運動與口腔清潔步驟。</p>
 <dl class="meta"><div class="meta-row"><dt>適用對象</dt><dd>吞嚥困難／常嗆咳者（依治療師評估）</dd></div><div class="meta-row"><dt>訓練目標</dt><dd>吞口水提醒・吞嚥運動・口腔清潔</dd></div><div class="meta-row"><dt>操作方式</dt><dd>點選跟著步驟／定時提醒</dd></div><div class="meta-row"><dt>照顧者陪同</dt><dd>需要照顧者陪同，坐正、清醒時使用</dd></div></dl>
 <div class="card-actions">
@@ -486,11 +662,11 @@ transition:opacity .2s ease, transform .2s ease;
 
 <section class="group cat-move" data-group="move" aria-labelledby="title-move">
 <div class="group-head">
-<h2 class="group-title" id="title-move"><span class="dot" aria-hidden="true"></span>動作復健<span class="group-count">4 款</span></h2>
+<h2 class="group-title" id="title-move"><span class="dot" aria-hidden="true"></span>動作復健<span class="group-count">7 款</span></h2>
 <p class="group-desc">鏡頭感應身體動作，練手眼協調與軀幹活動；請在有支撐、有人陪同下進行。</p>
 </div>
 <div class="grid">
-<article class="card cat-move" data-name="切切樂遊戲" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/qie-qie-le-you-xi.html" data-category="move" data-audience="move" data-keywords="鏡頭 水果 手部 揮手 相機">
+<article class="card cat-move" data-name="切切樂遊戲" data-abilities="motor reaction" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/qie-qie-le-you-xi.html" data-category="move" data-audience="move" data-keywords="鏡頭 水果 手部 揮手 相機">
 <div class="motif" aria-hidden="true"><svg viewBox="0 0 120 90" fill="none">
 <circle cx="42" cy="56" r="24" fill="#d64541"/>
 <path d="M42 32 Q46 20 58 16 Q56 28 46 34" fill="#3d9e63"/>
@@ -499,6 +675,7 @@ transition:opacity .2s ease, transform .2s ease;
 <circle cx="92" cy="62" r="15" fill="#e9a13b"/>
 </svg></div>
 <h3>切切樂遊戲</h3>
+<div class="ability-tags"><span class="ability-label">主要訓練</span><button type="button" class="ability-tag ab-motor" data-ability="motor" aria-label="只看動作協調的工具">動作協調</button><button type="button" class="ability-tag ab-reaction" data-ability="reaction" aria-label="只看反應力的工具">反應力</button></div>
 <p class="purpose">前鏡頭手部感應切水果，練手眼協調。</p>
 <dl class="meta"><div class="meta-row"><dt>適用對象</dt><dd>動作復健（上肢活動）</dd></div><div class="meta-row"><dt>訓練目標</dt><dd>手眼協調・上肢活動・反應</dd></div><div class="meta-row"><dt>操作方式</dt><dd>鏡頭感應（手在鏡頭前揮動）</dd></div><div class="meta-row"><dt>照顧者陪同</dt><dd>建議陪同，注意活動空間</dd></div></dl>
 <div class="card-actions">
@@ -506,7 +683,7 @@ transition:opacity .2s ease, transform .2s ease;
 <button type="button" class="share-btn" aria-label="分享切切樂遊戲"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg>分享</button>
 </div>
 </article>
-<article class="card cat-move" data-name="軀幹訓練小遊戲" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/qu-gan-xun-lian-xiao-you-xi.html" data-category="move" data-audience="move" data-keywords="鏡頭 左右傾 蘋果 星星 坐姿 站姿 相機">
+<article class="card cat-move" data-name="軀幹訓練小遊戲" data-abilities="motor leftright balance" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/qu-gan-xun-lian-xiao-you-xi.html" data-category="move" data-audience="move" data-keywords="鏡頭 左右傾 蘋果 星星 坐姿 站姿 相機 左右分辨 平衡">
 <div class="motif" aria-hidden="true"><svg viewBox="0 0 120 90" fill="none">
 <path d="M22 30 Q14 45 22 60" stroke="#9a4a13" stroke-width="5" stroke-linecap="round"/>
 <path d="M14 38 L22 28 L30 38" stroke="#9a4a13" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -516,6 +693,7 @@ transition:opacity .2s ease, transform .2s ease;
 <path d="M60 38 L60 62 M60 46 L40 56 M60 46 L80 56 M60 62 L48 80 M60 62 L72 80" stroke="#9a4a13" stroke-width="6" stroke-linecap="round"/>
 </svg></div>
 <h3>軀幹訓練小遊戲</h3>
+<div class="ability-tags"><span class="ability-label">主要訓練</span><button type="button" class="ability-tag ab-motor" data-ability="motor" aria-label="只看動作協調的工具">動作協調</button><button type="button" class="ability-tag ab-leftright" data-ability="leftright" aria-label="只看左右分辨的工具">左右分辨</button><button type="button" class="ability-tag ab-balance" data-ability="balance" aria-label="只看平衡的工具">平衡</button></div>
 <p class="purpose">左右傾接蘋果、伸手摘星星、閃躲球，坐姿／站姿都能玩。</p>
 <dl class="meta"><div class="meta-row"><dt>適用對象</dt><dd>動作復健（坐姿／站姿）</dd></div><div class="meta-row"><dt>訓練目標</dt><dd>軀幹左右活動・伸手・平衡</dd></div><div class="meta-row"><dt>操作方式</dt><dd>鏡頭感應（身體左右移動）</dd></div><div class="meta-row"><dt>照顧者陪同</dt><dd>需要陪同，站姿要有支撐</dd></div></dl>
 <div class="card-actions">
@@ -523,7 +701,7 @@ transition:opacity .2s ease, transform .2s ease;
 <button type="button" class="share-btn" aria-label="分享軀幹訓練小遊戲"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg>分享</button>
 </div>
 </article>
-<article class="card cat-move" data-name="軀幹前後活動小遊戲" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/qu-gan-qian-hou-huo-dong-xiao-you-xi.html" data-category="move" data-audience="move" data-keywords="鏡頭 前傾 後仰 釣魚 站姿 相機">
+<article class="card cat-move" data-name="軀幹前後活動小遊戲" data-abilities="motor balance" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/qu-gan-qian-hou-huo-dong-xiao-you-xi.html" data-category="move" data-audience="move" data-keywords="鏡頭 前傾 後仰 釣魚 站姿 相機 平衡">
 <div class="motif" aria-hidden="true"><svg viewBox="0 0 120 90" fill="none">
 <path d="M28 68 Q60 84 92 68" stroke="#9a4a13" stroke-width="5" stroke-linecap="round"/>
 <path d="M36 62 L27 70 L38 74" stroke="#9a4a13" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -532,6 +710,7 @@ transition:opacity .2s ease, transform .2s ease;
 <path d="M60 32 L60 56 M60 40 L42 50 M60 40 L78 50 M60 56 L49 72 M60 56 L71 72" stroke="#9a4a13" stroke-width="6" stroke-linecap="round"/>
 </svg></div>
 <h3>軀幹前後活動小遊戲</h3>
+<div class="ability-tags"><span class="ability-label">主要訓練</span><button type="button" class="ability-tag ab-motor" data-ability="motor" aria-label="只看動作協調的工具">動作協調</button><button type="button" class="ability-tag ab-balance" data-ability="balance" aria-label="只看平衡的工具">平衡</button></div>
 <p class="purpose">前傾摘果、後仰躲樹枝與釣魚，練軀幹前後活動。</p>
 <dl class="meta"><div class="meta-row"><dt>適用對象</dt><dd>動作復健（站姿）</dd></div><div class="meta-row"><dt>訓練目標</dt><dd>軀幹前後活動・前傾後仰・平衡</dd></div><div class="meta-row"><dt>操作方式</dt><dd>鏡頭感應（身體前後移動）</dd></div><div class="meta-row"><dt>照顧者陪同</dt><dd>需要陪同，站姿要有支撐</dd></div></dl>
 <div class="card-actions">
@@ -539,7 +718,7 @@ transition:opacity .2s ease, transform .2s ease;
 <button type="button" class="share-btn" aria-label="分享軀幹前後活動小遊戲"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg>分享</button>
 </div>
 </article>
-<article class="card cat-move" data-name="站立體感遊戲" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/zhan-li-ti-gan-you-xi.html" data-category="move" data-audience="move" data-keywords="鏡頭 站姿 踏步 地鼠 重心 平衡 接球 摘果 水果 果園 分類 高低 下肢 相機">
+<article class="card cat-move" data-name="站立體感遊戲" data-abilities="motor attention balance" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/zhan-li-ti-gan-you-xi.html" data-category="move" data-audience="move" data-keywords="鏡頭 站姿 踏步 地鼠 重心 平衡 接球 摘果 水果 果園 分類 高低 下肢 相機">
 <div class="motif" aria-hidden="true"><svg viewBox="0 0 120 90" fill="none">
 <circle cx="52" cy="18" r="10" fill="#e9a13b"/>
 <path d="M52 30 L52 54 M52 38 L34 48 M52 38 L74 26 M52 54 L42 76 M52 54 L68 68 L82 68" stroke="#9a4a13" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -552,11 +731,87 @@ transition:opacity .2s ease, transform .2s ease;
 <circle cx="27" cy="70" r="1.8" fill="#ffffff"/>
 </svg></div>
 <h3>站立體感遊戲</h3>
+<div class="ability-tags"><span class="ability-label">主要訓練</span><button type="button" class="ability-tag ab-motor" data-ability="motor" aria-label="只看動作協調的工具">動作協調</button><button type="button" class="ability-tag ab-attention" data-ability="attention" aria-label="只看注意力的工具">注意力</button><button type="button" class="ability-tag ab-balance" data-ability="balance" aria-label="只看平衡的工具">平衡</button></div>
 <p class="purpose">站立 5 款：踏步踩地鼠、重心平衡接球、摘果子放籃子、果園分類、高低摘果。</p>
 <dl class="meta"><div class="meta-row"><dt>適用對象</dt><dd>動作復健（站姿）</dd></div><div class="meta-row"><dt>訓練目標</dt><dd>下肢踏步・重心平衡・伸手摘果</dd></div><div class="meta-row"><dt>操作方式</dt><dd>鏡頭感應（站約 1.5–2 公尺，先校正站姿）</dd></div><div class="meta-row"><dt>照顧者陪同</dt><dd>需要陪同，旁邊放椅子或扶手，累了隨時停</dd></div></dl>
 <div class="card-actions">
 <a class="start" href="https://babypowder513-lgtm.github.io/nuanxin-tools/zhan-li-ti-gan-you-xi.html" target="_blank" rel="noopener">開始練習<span class="arrow" aria-hidden="true">→</span></a>
 <button type="button" class="share-btn" aria-label="分享站立體感遊戲"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg>分享</button>
+</div>
+</article>
+<article class="card cat-move" data-name="腳步跳舞機" data-abilities="motor reaction leftright rhythm" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/zuo-zi-jiao-bu-tiao-wu-ji.html" data-category="move" data-audience="move" data-keywords="鏡頭 坐姿 站姿 踏步 前點 側點 踮腳 拍手 下肢 節奏 跳舞 相機 左右分辨 節奏感">
+<div class="motif" aria-hidden="true"><svg viewBox="0 0 120 90" fill="none">
+<rect x="14" y="62" width="38" height="18" rx="6" fill="#ffffff" stroke="#3d9e63" stroke-width="3"/>
+<rect x="68" y="62" width="38" height="18" rx="6" fill="#ffffff" stroke="#2e7fc2" stroke-width="3"/>
+<ellipse cx="33" cy="48" rx="11" ry="17" fill="#3d9e63" transform="rotate(-12 33 48)"/>
+<ellipse cx="24" cy="28" rx="5" ry="7" fill="#3d9e63" transform="rotate(-18 24 28)"/>
+<ellipse cx="34" cy="25" rx="5" ry="7" fill="#3d9e63"/>
+<ellipse cx="43" cy="28" rx="5" ry="7" fill="#3d9e63" transform="rotate(18 43 28)"/>
+<ellipse cx="87" cy="38" rx="11" ry="17" fill="#2e7fc2" transform="rotate(12 87 38)"/>
+<ellipse cx="78" cy="18" rx="5" ry="7" fill="#2e7fc2" transform="rotate(-18 78 18)"/>
+<ellipse cx="88" cy="15" rx="5" ry="7" fill="#2e7fc2"/>
+<ellipse cx="97" cy="18" rx="5" ry="7" fill="#2e7fc2" transform="rotate(18 97 18)"/>
+<path d="M60 14 L60 42" stroke="#9a4a13" stroke-width="4" stroke-linecap="round"/>
+<path d="M60 14 Q72 10 76 20 Q68 17 60 22" fill="#e9a13b"/>
+<ellipse cx="53" cy="44" rx="8" ry="6" fill="#9a4a13" transform="rotate(-18 53 44)"/>
+</svg></div>
+<h3>腳步跳舞機</h3>
+<div class="ability-tags"><span class="ability-label">主要訓練</span><button type="button" class="ability-tag ab-motor" data-ability="motor" aria-label="只看動作協調的工具">動作協調</button><button type="button" class="ability-tag ab-reaction" data-ability="reaction" aria-label="只看反應力的工具">反應力</button><button type="button" class="ability-tag ab-leftright" data-ability="leftright" aria-label="只看左右分辨的工具">左右分辨</button><button type="button" class="ability-tag ab-rhythm" data-ability="rhythm" aria-label="只看節奏感的工具">節奏感</button></div>
+<p class="purpose">坐姿／站姿都能玩：跟著節奏提示踏步、前點、側點、踮腳、拍手，鏡頭感應判定。</p>
+<dl class="meta"><div class="meta-row"><dt>適用對象</dt><dd>動作復健（坐姿／站姿）</dd></div><div class="meta-row"><dt>訓練目標</dt><dd>下肢活動・踏步節奏・平衡協調</dd></div><div class="meta-row"><dt>操作方式</dt><dd>鏡頭感應（腳步提示掉落，踩到發光框做動作）</dd></div><div class="meta-row"><dt>照顧者陪同</dt><dd>需要陪同，站姿要有支撐，累了隨時停</dd></div></dl>
+<div class="card-actions">
+<a class="start" href="https://babypowder513-lgtm.github.io/nuanxin-tools/zuo-zi-jiao-bu-tiao-wu-ji.html" target="_blank" rel="noopener">開始練習<span class="arrow" aria-hidden="true">→</span></a>
+<button type="button" class="share-btn" aria-label="分享腳步跳舞機"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg>分享</button>
+</div>
+</article>
+<article class="card cat-move" data-name="手勢跳舞機" data-abilities="motor reaction leftright rhythm" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/shou-shi-tiao-wu-ji.html" data-category="move" data-audience="move" data-keywords="鏡頭 坐姿 手勢 拍 拍手 握拳 敲 切 左右手 雙手 節奏 跳舞 跟著練 不用鏡頭 相機 左右分辨 節奏感">
+<div class="motif" aria-hidden="true"><svg viewBox="0 0 120 90" fill="none">
+<rect x="12" y="64" width="40" height="16" rx="6" fill="#ffffff" stroke="#3d9e63" stroke-width="3"/>
+<rect x="68" y="64" width="40" height="16" rx="6" fill="#ffffff" stroke="#2e7fc2" stroke-width="3"/>
+<path d="M32 8 L32 24 M25 17 L32 25 L39 17" stroke="#3d9e63" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M88 8 L88 24 M81 17 L88 25 L95 17" stroke="#2e7fc2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="32" cy="46" rx="13" ry="14" fill="#3d9e63"/>
+<rect x="19" y="28" width="6" height="16" rx="3" fill="#3d9e63"/>
+<rect x="27" y="25" width="6" height="18" rx="3" fill="#3d9e63"/>
+<rect x="35" y="27" width="6" height="16" rx="3" fill="#3d9e63"/>
+<rect x="42" y="32" width="6" height="13" rx="3" fill="#3d9e63" transform="rotate(18 45 38)"/>
+<circle cx="88" cy="44" r="15" fill="#2e7fc2"/>
+<path d="M76 38 Q88 32 100 38 M76 47 Q88 41 100 47" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M60 18 L60 44" stroke="#9a4a13" stroke-width="4" stroke-linecap="round"/>
+<path d="M60 18 Q72 14 76 24 Q68 21 60 26" fill="#e9a13b"/>
+<ellipse cx="53" cy="46" rx="8" ry="6" fill="#9a4a13" transform="rotate(-18 53 46)"/>
+</svg></div>
+<h3>手勢跳舞機</h3>
+<div class="ability-tags"><span class="ability-label">主要訓練</span><button type="button" class="ability-tag ab-motor" data-ability="motor" aria-label="只看動作協調的工具">動作協調</button><button type="button" class="ability-tag ab-reaction" data-ability="reaction" aria-label="只看反應力的工具">反應力</button><button type="button" class="ability-tag ab-leftright" data-ability="leftright" aria-label="只看左右分辨的工具">左右分辨</button><button type="button" class="ability-tag ab-rhythm" data-ability="rhythm" aria-label="只看節奏感的工具">節奏感</button></div>
+<p class="purpose">坐姿跟著節奏做手勢：拍、握拳敲、切，綠色左手、藍色右手；可選鏡頭感應判定，或不用鏡頭跟著練。</p>
+<dl class="meta"><div class="meta-row"><dt>適用對象</dt><dd>動作復健（坐姿）</dd></div><div class="meta-row"><dt>訓練目標</dt><dd>上肢活動・雙手協調・節奏反應</dd></div><div class="meta-row"><dt>操作方式</dt><dd>鏡頭感應判定／不用鏡頭跟著練（提示掉落，照顏色做手勢）</dd></div><div class="meta-row"><dt>照顧者陪同</dt><dd>建議陪同，累了隨時停</dd></div></dl>
+<div class="card-actions">
+<a class="start" href="https://babypowder513-lgtm.github.io/nuanxin-tools/shou-shi-tiao-wu-ji.html" target="_blank" rel="noopener">開始練習<span class="arrow" aria-hidden="true">→</span></a>
+<button type="button" class="share-btn" aria-label="分享手勢跳舞機"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg>分享</button>
+</div>
+</article>
+<article class="card cat-move" data-name="手指跳舞機" data-abilities="motor reaction attention rhythm fine" data-url="https://babypowder513-lgtm.github.io/nuanxin-tools/shou-zhi-tiao-wu-ji.html" data-category="move" data-audience="move" data-keywords="鏡頭 坐姿 手指 彎指 大拇指 食指 中指 無名指 小指 手部 精細動作 節奏 跳舞 跟著練 不用鏡頭 相機 節奏感">
+<div class="motif" aria-hidden="true"><svg viewBox="0 0 120 90" fill="none">
+<ellipse cx="60" cy="62" rx="26" ry="20" fill="#c05f1e"/>
+<rect x="30" y="42" width="11" height="26" rx="5.5" fill="#c05f1e" transform="rotate(-28 35 55)"/>
+<rect x="42" y="16" width="11" height="34" rx="5.5" fill="#e9a13b"/>
+<rect x="55" y="10" width="11" height="40" rx="5.5" fill="#c05f1e"/>
+<rect x="68" y="16" width="11" height="34" rx="5.5" fill="#c05f1e"/>
+<rect x="81" y="26" width="10" height="26" rx="5" fill="#c05f1e"/>
+<circle cx="47" cy="12" r="10" fill="none" stroke="#e9a13b" stroke-width="3"/>
+<path d="M47 44 Q47 54 38 58" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+<path d="M32 52 L38 59 L46 55" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M96 14 L96 38" stroke="#9a4a13" stroke-width="4" stroke-linecap="round"/>
+<path d="M96 14 Q108 10 112 20 Q104 17 96 22" fill="#e9a13b"/>
+<ellipse cx="89" cy="40" rx="8" ry="6" fill="#9a4a13" transform="rotate(-18 89 40)"/>
+</svg></div>
+<h3>手指跳舞機</h3>
+<div class="ability-tags"><span class="ability-label">主要訓練</span><button type="button" class="ability-tag ab-motor" data-ability="motor" aria-label="只看動作協調的工具">動作協調</button><button type="button" class="ability-tag ab-reaction" data-ability="reaction" aria-label="只看反應力的工具">反應力</button><button type="button" class="ability-tag ab-attention" data-ability="attention" aria-label="只看注意力的工具">注意力</button><button type="button" class="ability-tag ab-rhythm" data-ability="rhythm" aria-label="只看節奏感的工具">節奏感</button><button type="button" class="ability-tag ab-fine" data-ability="fine" aria-label="只看精細動作的工具">精細動作</button></div>
+<p class="purpose">坐姿一次只亮一根手指，彎那根手指就好，不用記順序；可選鏡頭感應判定，或不用鏡頭跟著練。</p>
+<dl class="meta"><div class="meta-row"><dt>適用對象</dt><dd>動作復健（坐姿）</dd></div><div class="meta-row"><dt>訓練目標</dt><dd>手指活動・手部精細動作・專注反應</dd></div><div class="meta-row"><dt>操作方式</dt><dd>鏡頭感應判定／不用鏡頭跟著練（亮起哪根手指就彎哪根）</dd></div><div class="meta-row"><dt>照顧者陪同</dt><dd>建議陪同，累了隨時停</dd></div></dl>
+<div class="card-actions">
+<a class="start" href="https://babypowder513-lgtm.github.io/nuanxin-tools/shou-zhi-tiao-wu-ji.html" target="_blank" rel="noopener">開始練習<span class="arrow" aria-hidden="true">→</span></a>
+<button type="button" class="share-btn" aria-label="分享手指跳舞機"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg>分享</button>
 </div>
 </article>
 </div>
@@ -610,6 +865,7 @@ transition:opacity .2s ease, transform .2s ease;
 (function(){
 var categoryButtons = document.querySelectorAll('.filter-btn[data-kind="category"]');
 var audienceButtons = document.querySelectorAll('.filter-btn[data-kind="audience"]');
+var abilityButtons = document.querySelectorAll('.filter-btn[data-kind="ability"]');
 var groups = document.querySelectorAll('.group');
 var cards = document.querySelectorAll('.card');
 var searchInput = document.getElementById('searchInput');
@@ -617,6 +873,8 @@ var noResults = document.getElementById('noResults');
 var resultLine = document.getElementById('resultLine');
 var activeCategory = 'all';
 var activeAudience = 'all';
+var activeAbility = 'all';
+var abilityNames = { reaction: '反應力', memory: '記憶力', attention: '注意力', language: '語言', calculation: '計算', visual: '視覺空間', perception: '視知覺', motor: '動作協調', life: '生活功能', executive: '執行功能', leftright: '左右分辨', rhythm: '節奏感', fine: '精細動作', balance: '平衡', swallow: '吞嚥口腔', social: '情緒社交' };
 
 function applyList(){
 var query = searchInput.value.trim().toLowerCase();
@@ -625,9 +883,11 @@ groups.forEach(function(group){
 var visibleInGroup = 0;
 group.querySelectorAll('.card').forEach(function(card){
 var audiences = (card.dataset.audience || '').split(' ');
+var abilities = (card.dataset.abilities || '').split(' ');
 var haystack = (card.dataset.name + ' ' + (card.dataset.keywords || '') + ' ' + card.textContent).toLowerCase();
 var show = (activeCategory === 'all' || card.dataset.category === activeCategory)
 && (activeAudience === 'all' || audiences.indexOf(activeAudience) !== -1)
+&& (activeAbility === 'all' || abilities.indexOf(activeAbility) !== -1)
 && (!query || haystack.indexOf(query) !== -1);
 card.hidden = !show;
 if (show) visibleInGroup++;
@@ -637,7 +897,7 @@ group.querySelector('.group-count').textContent = visibleInGroup + ' 款';
 visibleTotal += visibleInGroup;
 });
 noResults.hidden = visibleTotal !== 0;
-resultLine.innerHTML = '顯示 <strong>' + visibleTotal + '</strong> 款工具';
+resultLine.innerHTML = '顯示 <strong>' + visibleTotal + '</strong> 款工具' + (activeAbility === 'all' ? '' : '（訓練能力：' + abilityNames[activeAbility] + '）');
 }
 function wireFilter(buttons, setValue){
 buttons.forEach(function(btn){
@@ -652,13 +912,16 @@ applyList();
 }
 wireFilter(categoryButtons, function(v){ activeCategory = v; });
 wireFilter(audienceButtons, function(v){ activeAudience = v; });
+wireFilter(abilityButtons, function(v){ activeAbility = v; });
 searchInput.addEventListener('input', applyList);
 document.getElementById('resetBtn').addEventListener('click', function(){
 activeCategory = 'all';
 activeAudience = 'all';
+activeAbility = 'all';
 searchInput.value = '';
 categoryButtons.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.filter === 'all' ? 'true' : 'false'); });
 audienceButtons.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.filter === 'all' ? 'true' : 'false'); });
+abilityButtons.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.filter === 'all' ? 'true' : 'false'); });
 applyList();
 });
 
@@ -742,8 +1005,18 @@ card.querySelector('.share-btn').addEventListener('click', function(event){
 event.stopPropagation();
 openShare(name, url);
 });
+card.querySelectorAll('.ability-tag').forEach(function(tag){
+tag.addEventListener('click', function(event){
+event.stopPropagation();
+activeAbility = tag.dataset.ability;
+abilityButtons.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.filter === activeAbility ? 'true' : 'false'); });
+applyList();
+var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.getElementById('controls').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+});
+});
 card.addEventListener('click', function(event){
-if (event.target.closest('.share-btn') || event.target.closest('.start')) return;
+if (event.target.closest('.share-btn') || event.target.closest('.start') || event.target.closest('.ability-tag')) return;
 window.open(url, '_blank', 'noopener');
 });
 });

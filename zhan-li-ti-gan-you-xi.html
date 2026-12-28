@@ -352,15 +352,15 @@ var mode = "camera"; /* camera | touch */
 
 var DIFF = {
   easy:{ moleR:66, stepOffset:.20, stepNeed:.65, liftNeed:.028,
-         basketW:168, ballSpeed:.20, leanGain:1.7,
+         basketW:168, ballSpeed:.20, leanGain:1.15,
          fruitR:50, fruitSpread:.24, fruitTop:.30, pickBasketW:190,
          highY:.21, lowY:.67, bendNeed:.014 },
   mid: { moleR:56, stepOffset:.26, stepNeed:.70, liftNeed:.04,
-         basketW:144, ballSpeed:.27, leanGain:1.3,
+         basketW:144, ballSpeed:.27, leanGain:.95,
          fruitR:43, fruitSpread:.32, fruitTop:.24, pickBasketW:164,
          highY:.16, lowY:.72, bendNeed:.028 },
   hard:{ moleR:47, stepOffset:.32, stepNeed:.75, liftNeed:.055,
-         basketW:122, ballSpeed:.35, leanGain:1.0,
+         basketW:122, ballSpeed:.35, leanGain:.75,
          fruitR:37, fruitSpread:.38, fruitTop:.18, pickBasketW:140,
          highY:.12, lowY:.77, bendNeed:.042 }
 };
@@ -810,7 +810,7 @@ function sortSetup(){
 function newGame(){
   var g = { game:settings.game, phase:"play", score:0, done:0,
             target:null, nextAt:0, waitReturn:false, waitSince:0,
-            basketX:.5, ball:null, fruit:null, dwell:0, dwellBasket:null,
+            basketX:.5, leanSmooth:0, ball:null, fruit:null, dwell:0, dwellBasket:null,
             wrongCooldown:0, lastSide:null, sideStreak:0, returnStableSince:0, highNext:Math.random()<.5,
             banner:"", bannerUntil:0, startedAt:performance.now() };
   return g;
@@ -1037,14 +1037,23 @@ function hitMole(){
 
 function updateBalance(dt, now){
   var targetX = G.basketX;
+  var maxSpeed = .6; /* 觸控時維持原本的跟手速度 */
   if(mode === "camera" && P.seen && now - P.lastSeen < 1500){
-    var lean = Math.abs(P.lean) < .02 ? 0 : P.lean; /* 死區：小晃動籃子不動 */
+    /* 籃子不要太敏感：先把身體傾斜訊號平滑化，濾掉姿勢偵測的小抖動，
+       再套較寬的死區與較小的移動倍率，小晃動籃子幾乎不動。 */
+    G.leanSmooth += (P.lean - G.leanSmooth) * (1 - Math.exp(-dt * 4));
+    var lean = Math.abs(G.leanSmooth) < .04 ? 0 : G.leanSmooth;
     targetX = clamp(.5 + lean * D().leanGain, .07, .93);
+    maxSpeed = .3; /* 體感移動放慢一半，籃子平穩滑過去、不亂竄 */
   } else if(pointer.active){
     targetX = clamp(pointer.x, .07, .93);
   }
-  var maxStep = .6 * dt; /* 限制籃子速度，移動平穩不亂竄 */
-  G.basketX += clamp(targetX - G.basketX, -maxStep, maxStep);
+  /* 體感：指數平滑靠近目標（越接近越慢）再限制最高速度，移動更穩；
+     觸控維持原本的等速跟手。 */
+  var step = mode === "camera"
+    ? (targetX - G.basketX) * (1 - Math.exp(-dt * 5))
+    : targetX - G.basketX;
+  G.basketX += clamp(step, -maxSpeed * dt, maxSpeed * dt);
 
   if(!G.ball){
     if(G.done >= TOTAL){ finishRound(); return; }

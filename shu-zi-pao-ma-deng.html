@@ -1,0 +1,1160 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>數字跑馬燈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --bg:#0c1f30; --bg2:#102a40; --panel:#16324a; --panel2:#1b3d59;
+    --ink:#f4f8fb; --muted:#b9cfdd; --yellow:#ffd23f; --green:#3ddc84;
+    --coral:#ff7a59; --blue:#4cc3ff; --line:#2a4d6b;
+  }
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(1200px 700px at 50% -10%, #1a4066 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font-family:inherit;cursor:pointer;min-height:44px;}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 40px;}
+  .hidden{display:none !important;}
+
+  h1{font-size:clamp(1.7rem,5vw,2.6rem);font-weight:900;margin:6px 0 4px;line-height:1.25;}
+  h1 .hl{color:var(--yellow);}
+  .sub{color:var(--muted);font-size:1.05rem;margin:0 0 18px;line-height:1.6;}
+
+  /* ---------- setup ---------- */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:16px;}
+  .card h2{margin:0 0 12px;font-size:1.25rem;font-weight:900;}
+  .card h2 .step{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--yellow);color:#20303f;font-size:1rem;margin-right:8px;vertical-align:-6px;}
+  .opts{display:grid;gap:12px;}
+  .opts.two{grid-template-columns:1fr 1fr;}
+  .opts.three{grid-template-columns:repeat(3,1fr);}
+  @media (max-width:640px){
+    .opts.two,.opts.three{grid-template-columns:1fr;}
+    .opts.three.actions{grid-template-columns:repeat(3,1fr);}
+    .opts.three.actions .big{font-size:1.12rem;white-space:nowrap;}
+  }
+  .opt{
+    background:var(--panel2);border:3px solid transparent;border-radius:16px;color:var(--ink);
+    padding:16px 14px;text-align:left;font-size:1.15rem;font-weight:700;line-height:1.45;width:100%;
+  }
+  .opt small{display:block;color:var(--muted);font-weight:500;font-size:.95rem;margin-top:4px;line-height:1.5;}
+  .opt[aria-pressed="true"]{border-color:var(--yellow);background:#23486a;}
+  .opt .big{font-size:1.35rem;font-weight:900;}
+  .opt.center{text-align:center;}
+
+  .note{color:var(--muted);font-size:.98rem;line-height:1.6;margin:10px 2px 0;}
+
+  .sliderRow{display:flex;align-items:center;gap:14px;margin:10px 0;}
+  .sliderRow label{font-weight:700;font-size:1.05rem;min-width:92px;}
+  .sliderRow .val{min-width:64px;text-align:right;font-weight:900;color:var(--yellow);font-size:1.05rem;}
+  input[type=range]{flex:1;accent-color:var(--yellow);height:36px;}
+
+  .startBtn{
+    width:100%;background:var(--yellow);color:#20303f;border:none;border-radius:20px;
+    font-size:1.6rem;font-weight:900;padding:20px;margin-top:4px;
+    box-shadow:0 6px 0 #c79a12;
+  }
+  .startBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #c79a12;}
+  .ghostBtn{
+    background:transparent;border:2px solid var(--line);color:var(--ink);border-radius:14px;
+    font-size:1.05rem;font-weight:700;padding:10px 18px;
+  }
+  .topRow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+
+  /* ---------- rule banner ---------- */
+  .ruleBanner{
+    background:#fff7d6;color:#20303f;border-radius:18px;padding:14px 18px;
+    display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+    font-size:clamp(1.5rem,5.2vw,2.4rem);font-weight:900;line-height:1.3;text-align:center;
+    box-shadow:0 4px 0 rgba(0,0,0,.25);
+  }
+  .ruleBanner .digit{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:1.5em;height:1.5em;border-radius:50%;background:var(--coral);color:#fff;
+    font-size:1.05em;flex:none;
+  }
+  .ruleBanner .digit.d2{background:#2f9e6e;}
+  .ruleBanner .act{color:#c2410c;}
+  .ruleBanner .act.a2{color:#1d7a52;}
+  .ruleBanner .sep{color:#8a94a0;font-size:.7em;}
+
+  /* ---------- stage ---------- */
+  .stage{
+    position:relative;margin-top:16px;background:linear-gradient(180deg,#12314c,#0d2438);
+    border:2px solid var(--line);border-radius:24px;overflow:hidden;
+    min-height:min(58dvh,560px);display:flex;flex-direction:column;
+  }
+  .lights{display:flex;justify-content:space-between;padding:12px 16px 0;}
+  .lights i{width:14px;height:14px;border-radius:50%;background:#5a7186;flex:none;}
+  .lights i.on{background:var(--yellow);box-shadow:0 0 14px 4px rgba(255,210,63,.55);}
+  .stageMain{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 12px;position:relative;}
+  #bigDigit{
+    font-size:clamp(11rem,42vw,24rem);font-weight:900;line-height:1;color:#fff;
+    text-shadow:0 10px 0 rgba(0,0,0,.28);user-select:none;
+  }
+  #bigDigit.pop{animation:pop .28s ease-out;}
+  #bigDigit.hit{color:var(--green);}
+  @keyframes pop{0%{transform:scale(.72);opacity:.35;}60%{transform:scale(1.06);}100%{transform:scale(1);opacity:1;}}
+  #praise{
+    position:absolute;left:50%;top:8%;transform:translateX(-50%);
+    font-size:clamp(1.6rem,6vw,2.6rem);font-weight:900;color:var(--yellow);
+    text-shadow:0 3px 0 rgba(0,0,0,.4);opacity:0;pointer-events:none;white-space:nowrap;
+  }
+  #praise.show{animation:praiseUp 1.1s ease-out forwards;}
+  @keyframes praiseUp{0%{opacity:0;transform:translate(-50%,14px) scale(.8);}25%{opacity:1;transform:translate(-50%,0) scale(1.08);}70%{opacity:1;}100%{opacity:0;transform:translate(-50%,-16px);}}
+  .starBurst{position:absolute;left:50%;top:44%;pointer-events:none;}
+  .starBurst span{position:absolute;font-size:2rem;color:var(--yellow);animation:burst .9s ease-out forwards;}
+  @keyframes burst{0%{transform:translate(0,0) scale(.5);opacity:1;}100%{transform:translate(var(--dx),var(--dy)) scale(1.25) rotate(50deg);opacity:0;}}
+
+  .history{
+    display:flex;gap:8px;justify-content:flex-end;align-items:center;
+    padding:0 18px 14px;min-height:52px;overflow:hidden;
+  }
+  .history .chip{
+    flex:none;width:42px;height:42px;border-radius:12px;background:#1d3f5c;color:#9fb8ca;
+    display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:900;
+  }
+  .history .chip.targetSeen{background:#7a5a12;color:#ffe9a8;}
+  .history .chip.targetHit{background:#14532d;color:#b7f4cf;}
+
+  .demoBox{flex:none;width:min(232px,36vw);text-align:center;}
+  .demoBox .cap{color:var(--muted);font-weight:700;font-size:.98rem;margin-top:2px;min-height:1.7em;line-height:1.5;}
+  .demoBox .cap.active{color:var(--yellow);font-size:1.5rem;font-weight:900;line-height:1.25;}
+  @media (max-width:560px){
+    .demoBox{width:126px;}
+    .demoBox .cap{font-size:.85rem;}
+    .demoBox .cap.active{font-size:1.18rem;}
+  }
+
+  /* demo figure: seated person, one unmistakable pose per action */
+  .figure{width:100%;height:auto;overflow:visible;display:block;}
+  .ruleBanner .figure{width:1.8em;flex:none;}
+  .opt .figure{width:min(104px,26vw);max-width:100%;margin:0 auto 4px;}
+  .figure .pose,.figure .fx{opacity:0;}
+  .figure .pose-idle{opacity:1;}
+  .figure .fxText{
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    font-size:23px;font-weight:900;fill:#ff7a59;stroke:#20303f;stroke-width:4px;
+    paint-order:stroke;text-anchor:middle;
+  }
+  /* static pose (setup choices, rule banner, announce screen) */
+  .figure.show-clap .pose-idle,.figure.show-pat .pose-idle,.figure.show-raise .pose-idle{opacity:0;}
+  .figure.show-clap .pose-clap-closed,.figure.show-clap .fx-clap,
+  .figure.show-pat .pose-pat-down,.figure.show-pat .fx-pat-down,
+  .figure.show-raise .pose-raise,.figure.show-raise .fx-raise{opacity:1;}
+  /* animated pose: hands apart / together, up / down, so the action reads at a glance */
+  .figure.do-clap .pose-idle,.figure.do-pat .pose-idle,.figure.do-raise .pose-idle{opacity:0;}
+  .figure.do-clap .pose-clap-open{animation:poseA .64s linear 2;}
+  .figure.do-clap .fx-clap-open{animation:poseA .64s linear 2;}
+  .figure.do-clap .pose-clap-closed{opacity:1;animation:poseB .64s linear 2;}
+  .figure.do-clap .fx-clap{opacity:1;animation:poseB .64s linear 2;}
+  .figure.do-pat .pose-pat-up{animation:poseA .64s linear 2;}
+  .figure.do-pat .fx-pat-up{animation:poseA .64s linear 2;}
+  .figure.do-pat .pose-pat-down{opacity:1;animation:poseB .64s linear 2;}
+  .figure.do-pat .fx-pat-down{opacity:1;animation:poseB .64s linear 2;}
+  @keyframes poseA{0%,49%{opacity:1;}50%,100%{opacity:0;}}
+  @keyframes poseB{0%,49%{opacity:0;}50%,100%{opacity:1;}}
+  .figure.do-raise .pose-raise,.figure.do-raise .fx-raise{opacity:1;}
+  .figure .raiseArm{transform-box:view-box;transform-origin:140px 92px;}
+  .figure.do-raise .raiseArm{animation:wave .42s ease-in-out 3 alternate;}
+  @keyframes wave{from{transform:rotate(-7deg);}to{transform:rotate(8deg);}}
+  .figure .bodyG{transform-box:fill-box;transform-origin:50% 92%;}
+  .figure.do-clap .bodyG,.figure.do-pat .bodyG{animation:bob .32s ease-in-out 4 alternate;}
+  @keyframes bob{from{transform:translateY(0);}to{transform:translateY(3px);}}
+
+  /* ---------- game chrome ---------- */
+  .gameBar{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap;}
+  .gameBar .spacer{flex:1;}
+  .pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:900;font-size:1.05rem;}
+  .pill .star{color:var(--yellow);}
+  .progress{height:14px;background:#1d3f5c;border-radius:999px;overflow:hidden;margin-top:12px;}
+  .progress i{display:block;height:100%;width:0;background:var(--green);border-radius:999px;transition:width .3s;}
+  .actionBtns{display:grid;gap:12px;margin-top:14px;}
+  .actionBtns.one{grid-template-columns:1fr;}
+  .actionBtns.two{grid-template-columns:1fr 1fr;}
+  .actionBtn{
+    border:none;border-radius:20px;padding:22px 10px;font-size:clamp(1.5rem,5vw,2rem);font-weight:900;color:#fff;
+    background:var(--coral);box-shadow:0 6px 0 #b44a2e;
+  }
+  .actionBtn.second{background:#2f9e6e;box-shadow:0 6px 0 #1d6b49;}
+  .actionBtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.3);}
+  .hintLine{color:var(--muted);text-align:center;margin:10px 0 0;font-size:.98rem;line-height:1.6;}
+
+  /* camera */
+  .camBox{flex:none;width:min(240px,42vw);text-align:center;}
+  .camFrame{position:relative;border-radius:16px;overflow:hidden;border:3px solid var(--line);background:#000;aspect-ratio:4/3;}
+  .camFrame video,.camFrame canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);}
+  .camStatus{color:var(--muted);font-weight:700;font-size:.95rem;margin-top:6px;line-height:1.5;min-height:1.5em;}
+  .camStatus.ok{color:var(--green);}
+  @media (max-width:560px){ .camBox{width:132px;} }
+
+  /* overlay */
+  .overlay{
+    position:fixed;inset:0;background:rgba(6,18,29,.88);z-index:50;
+    display:flex;align-items:center;justify-content:center;padding:18px;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .overlayCard{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:26px 22px;max-width:640px;width:100%;max-height:92dvh;overflow:auto;}
+  .overlayCard h2{margin:0 0 14px;font-size:1.7rem;font-weight:900;text-align:center;}
+  .overlayCard .row{display:grid;gap:12px;margin-top:18px;}
+  .bigBtn{border:none;border-radius:18px;padding:18px;font-size:1.35rem;font-weight:900;background:var(--yellow);color:#20303f;box-shadow:0 5px 0 #c79a12;}
+  .bigBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #c79a12;}
+  .bigBtn.alt{background:var(--panel2);color:var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.35);}
+
+  /* announce / end */
+  .centerCol{text-align:center;padding:10px 0;}
+  .countNum{font-size:clamp(6rem,26vw,11rem);font-weight:900;color:var(--yellow);line-height:1.1;}
+  .endStars{font-size:clamp(2.6rem,11vw,4.2rem);letter-spacing:.12em;color:var(--yellow);line-height:1.2;}
+  .endStars .dim{color:#3d5a73;}
+  .endMsg{font-size:clamp(1.5rem,5.5vw,2.2rem);font-weight:900;margin:8px 0;}
+  .endSub{color:var(--muted);font-size:1.15rem;line-height:1.7;margin:0 0 8px;}
+
+  @media (prefers-reduced-motion: reduce){
+    #bigDigit.pop,#praise.show,.starBurst span,
+    .figure .pose,.figure .fx,.figure .raiseArm,.figure .bodyG{animation:none !important;}
+    #praise.show{opacity:1;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= SETUP ================= -->
+  <section id="setup">
+    <div class="topRow">
+      <h1>看到指定數字，<span class="hl">馬上做動作！</span></h1>
+      <button class="ghostBtn" id="fsBtn1" type="button">全螢幕</button>
+    </div>
+    <p class="sub">大數字會一個一個跑過去，專心看，看到指定的數字就做動作。沒做到也沒關係，不扣分，專心看下一個就好。</p>
+
+    <div class="card">
+      <h2><span class="step">1</span>怎麼玩</h2>
+      <div class="opts two" id="modeOpts">
+        <button class="opt" type="button" data-mode="follow" aria-pressed="true">
+          <span class="big">跟著做（不用鏡頭）</span>
+          <small>示範人物會陪著做，適合團體一起練、投影大螢幕。也可以點畫面上的大按鈕代替動作。</small>
+        </button>
+        <button class="opt" type="button" data-mode="camera" aria-pressed="false">
+          <span class="big">鏡頭判定拍手</span>
+          <small>打開前鏡頭，雙手在胸前拍手就會被感應到，拍對給星星。拍大腿、舉手也能感應。</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">2</span>看到指定數字，要做什麼動作？</h2>
+      <div class="opts three actions" id="action1Opts"></div>
+      <p class="note" id="action2Label">第三關會多一個指定數字，第二個動作是：</p>
+      <div class="opts three actions" id="action2Opts"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">3</span>選關卡</h2>
+      <div class="opts three" id="levelOpts">
+        <button class="opt center" type="button" data-level="1" aria-pressed="true">
+          <span class="big">第一關</span><small>慢慢來<br>一個指定數字<br>共 18 個數字</small>
+        </button>
+        <button class="opt center" type="button" data-level="2" aria-pressed="false">
+          <span class="big">第二關</span><small>快一點<br>一個指定數字<br>共 24 個數字</small>
+        </button>
+        <button class="opt center" type="button" data-level="3" aria-pressed="false">
+          <span class="big">第三關</span><small>最快，動動腦<br>兩個指定數字<br>兩個不同動作</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>速度和聲音</h2>
+      <div class="sliderRow">
+        <label for="speedRange">速度</label>
+        <input type="range" id="speedRange" min="0.6" max="1.5" step="0.1" value="1">
+        <span class="val" id="speedVal">適中</span>
+      </div>
+      <div class="sliderRow">
+        <label for="volRange">音量</label>
+        <input type="range" id="volRange" min="0" max="100" step="5" value="80">
+        <span class="val" id="volVal">80%</span>
+      </div>
+      <div class="sliderRow">
+        <label for="voiceToggle">語音提示</label>
+        <input type="range" id="voiceToggle" min="0" max="1" step="1" value="1" style="max-width:120px;">
+        <span class="val" id="voiceVal">開</span>
+      </div>
+      <p class="note">指定數字每一關會換新的，開始前會大字公布，遊戲中規則也會一直留在畫面上方，不用怕忘記。</p>
+    </div>
+
+    <button class="startBtn" id="startBtn" type="button">開始玩</button>
+  </section>
+
+  <!-- ================= ANNOUNCE ================= -->
+  <section id="announce" class="hidden">
+    <div class="centerCol">
+      <p class="sub" id="announceLevel" style="font-size:1.3rem;font-weight:900;color:var(--ink);margin-bottom:14px;">第一關</p>
+      <div class="ruleBanner" id="announceRule"></div>
+      <p class="sub" style="margin-top:16px;">記住規則，其他數字出現時不要動，<br>看到指定數字才做動作喔。</p>
+      <div class="demoBox" style="margin:6px auto 0;width:min(248px,60vw);">
+        <div id="announceFigure"></div>
+        <div class="cap" id="announceFigureCap">跟著示範人物一起做</div>
+      </div>
+      <div class="countNum hidden" id="countNum">3</div>
+      <div id="announceBtns" style="display:grid;gap:12px;max-width:480px;margin:20px auto 0;">
+        <button class="bigBtn" id="goBtn" type="button">我記住了，開始</button>
+        <button class="bigBtn alt" id="demoBtn" type="button">先示範一次</button>
+        <button class="ghostBtn" id="announceBack" type="button">回到設定</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section id="game" class="hidden">
+    <div class="ruleBanner" id="gameRule"></div>
+
+    <div class="stage" id="stage">
+      <div class="lights" id="lights" aria-hidden="true"></div>
+      <div class="stageMain">
+        <div class="demoBox" id="demoBox">
+          <div id="gameFigure"></div>
+          <div class="cap" id="gameFigureCap">跟著我做</div>
+        </div>
+        <div class="camBox hidden" id="camBox">
+          <div class="camFrame">
+            <video id="camVideo" playsinline muted></video>
+            <canvas id="camCanvas" width="320" height="240"></canvas>
+          </div>
+          <div class="camStatus" id="camStatus">鏡頭準備中…</div>
+        </div>
+        <div id="bigDigit" aria-live="off">?</div>
+        <div id="praise"></div>
+        <div class="starBurst" id="starBurst"></div>
+      </div>
+      <div class="history" id="history" aria-hidden="true"></div>
+    </div>
+
+    <div class="progress"><i id="progressBar"></i></div>
+
+    <div class="gameBar">
+      <span class="pill" id="levelPill">第一關</span>
+      <span class="pill"><span class="star">★</span> <span id="starCount">0</span></span>
+      <span class="pill" id="countPill">第 0 / 18 個</span>
+      <span class="spacer"></span>
+      <button class="ghostBtn" id="pauseBtn" type="button">暫停回想</button>
+      <button class="ghostBtn" id="fsBtn2" type="button">全螢幕</button>
+      <button class="ghostBtn" id="quitBtn" type="button">結束</button>
+    </div>
+
+    <div class="actionBtns one" id="actionBtns"></div>
+    <p class="hintLine" id="actionHint">看到指定數字，做完動作也可以點這個大按鈕。</p>
+  </section>
+
+  <!-- ================= END ================= -->
+  <section id="end" class="hidden">
+    <div class="centerCol">
+      <div class="endStars" id="endStars">★★★★★</div>
+      <p class="endMsg" id="endMsg">太棒了，眼睛好專心！</p>
+      <p class="endSub" id="endSub"></p>
+      <div style="display:grid;gap:12px;max-width:480px;margin:22px auto 0;">
+        <button class="bigBtn hidden" id="nextLevelBtn" type="button">下一關</button>
+        <button class="bigBtn alt" id="againBtn" type="button">再玩一次這一關</button>
+        <button class="ghostBtn" id="endBackBtn" type="button">回到設定</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= PAUSE OVERLAY ================= -->
+<div class="overlay hidden" id="pauseOverlay" role="dialog" aria-label="暫停">
+  <div class="overlayCard">
+    <h2>休息一下，想一想規則</h2>
+    <div class="ruleBanner" id="pauseRule"></div>
+    <div class="sliderRow" style="margin-top:20px;">
+      <label for="speedRange2">速度</label>
+      <input type="range" id="speedRange2" min="0.6" max="1.5" step="0.1" value="1">
+      <span class="val" id="speedVal2">適中</span>
+    </div>
+    <div class="sliderRow">
+      <label for="volRange2">音量</label>
+      <input type="range" id="volRange2" min="0" max="100" step="5" value="80">
+      <span class="val" id="volVal2">80%</span>
+    </div>
+    <div class="sliderRow hidden" id="sensRow">
+      <label for="sensRange">感應靈敏度</label>
+      <input type="range" id="sensRange" min="0" max="100" step="5" value="50">
+      <span class="val" id="sensVal">適中</span>
+    </div>
+    <div class="row">
+      <button class="bigBtn" id="resumeBtn" type="button">繼續玩</button>
+      <button class="bigBtn alt" id="pauseQuitBtn" type="button">結束這一關</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CAMERA FAIL OVERLAY ================= -->
+<div class="overlay hidden" id="camFailOverlay" role="dialog" aria-label="鏡頭無法使用">
+  <div class="overlayCard">
+    <h2>鏡頭打不開</h2>
+    <p class="endSub" style="text-align:center;">可能是沒有允許使用鏡頭，或這個畫面不支援鏡頭。<br>沒關係，可以改用「跟著做」模式，一樣好玩。</p>
+    <div class="row">
+      <button class="bigBtn" id="camFailFollowBtn" type="button">改用跟著做模式</button>
+      <button class="bigBtn alt" id="camFailBackBtn" type="button">回到設定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+
+/* ---------------- state ---------------- */
+var ACTIONS = {
+  clap:  { name:"拍手",   verb:"拍手" },
+  pat:   { name:"拍大腿", verb:"拍大腿" },
+  raise: { name:"舉手",   verb:"舉起手" }
+};
+var LEVELS = {
+  1:{ label:"第一關", interval:1750, count:18, targets:5 },
+  2:{ label:"第二關", interval:1350, count:24, targets:6 },
+  3:{ label:"第三關", interval:1080, count:30, targets:8 }
+};
+var PRAISES = ["太棒了！","反應真快！","就是這樣！","好專心！","拍得好！","眼睛好亮！","很厲害！","繼續加油！"];
+var GENTLES = ["沒關係，專心看下一個","慢慢來，看清楚再做","很好，繼續專心看"];
+
+var state = {
+  mode:"follow", action1:"clap", action2:"raise", level:1,
+  speed:1, volume:0.8, voice:true, sensitivity:0.5,
+  target1:6, target2:9,
+  seq:[], idx:-1, timer:null, playing:false, paused:false,
+  stars:0, found:0, targetTotal:0,
+  pending:null, prevPending:null, praiseIdx:0, gentleIdx:0, lastWrongAt:0, demoTimer:null
+};
+
+/* ---------------- figure svg ----------------
+   A seated person with big outlined hands. Each action has its own
+   drawn pose (hands meeting at the chest, palms landing on the thighs,
+   one arm straight up) plus arrows / impact marks, so the picture
+   alone says what to do. figureSVG("clap") shows that pose statically;
+   animateFigure alternates the two halves of the movement. */
+function figureSVG(pose){
+  var SKIN = "#ffd9b3", OUT = "#a96a3f";
+  function arm(pts){
+    return '<path d="M' + pts + '" fill="none" stroke="#8a6d1f" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/>'
+         + '<path d="M' + pts + '" fill="none" stroke="#ffd23f" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+  /* upright palm, fingers up */
+  function handV(x, y){
+    return '<g transform="translate(' + x + ' ' + y + ')">'
+      + '<ellipse rx="10.5" ry="16" fill="' + SKIN + '" stroke="' + OUT + '" stroke-width="2.6"/>'
+      + '<path d="M-5 -14 V-6 M0 -15 V-7 M5 -14 V-6" stroke="' + OUT + '" stroke-width="2.4" stroke-linecap="round"/></g>';
+  }
+  /* flat palm facing down, fingers pointing dir (+1 right, -1 left) */
+  function handFlat(x, y, dir){
+    return '<g transform="translate(' + x + ' ' + y + ')">'
+      + '<ellipse rx="17" ry="9.5" fill="' + SKIN + '" stroke="' + OUT + '" stroke-width="2.6"/>'
+      + '<path d="M' + (dir*5) + ' -5 H' + (dir*13) + ' M' + (dir*6) + ' 0 H' + (dir*15) + ' M' + (dir*5) + ' 5 H' + (dir*13)
+      + '" stroke="' + OUT + '" stroke-width="2.4" stroke-linecap="round"/></g>';
+  }
+  function fxLines(d, color, w){
+    return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + (w||5) + '" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+
+  var idle = '<g class="pose pose-idle">'
+    + arm("80 92 L56 122 L54 146") + handV(53, 156)
+    + arm("140 92 L164 122 L166 146") + handV(167, 156) + '</g>';
+
+  var clapOpen = '<g class="pose pose-clap-open">'
+    + arm("80 92 L54 126 L74 110") + handV(78, 99)
+    + arm("140 92 L166 126 L146 110") + handV(142, 99) + '</g>';
+  var clapClosed = '<g class="pose pose-clap-closed">'
+    + arm("80 92 L60 130 L94 116") + handV(101, 104)
+    + arm("140 92 L160 130 L126 116") + handV(119, 104) + '</g>';
+  var clapFxOpen = '<g class="fx fx-clap-open">'
+    + fxLines("M93 90 L104 103 L93 116 M127 90 L116 103 L127 116", "#3ddc84", 6) + '</g>';
+  var clapFx = '<g class="fx fx-clap">'
+    + fxLines("M110 74 V60 M83 82 L74 71 M137 82 L146 71 M76 106 H61 M144 106 H159", "#ffd23f", 5)
+    + '<text class="fxText" x="110" y="148">啪！</text></g>';
+
+  var patUp = '<g class="pose pose-pat-up">'
+    + arm("80 92 L52 120 L63 141") + handFlat(70, 149, 1)
+    + arm("140 92 L168 120 L157 141") + handFlat(150, 149, -1) + '</g>';
+  var patDown = '<g class="pose pose-pat-down">'
+    + arm("80 92 L56 126 L67 157") + handFlat(74, 167, 1)
+    + arm("140 92 L164 126 L153 157") + handFlat(146, 167, -1) + '</g>';
+  var patFxUp = '<g class="fx fx-pat-up">'
+    + fxLines("M70 112 V132 M59 121 L70 134 L81 121 M150 112 V132 M139 121 L150 134 L161 121", "#3ddc84", 5) + '</g>';
+  var patFx = '<g class="fx fx-pat-down">'
+    + fxLines("M47 154 L36 145 M48 178 L36 183 M173 154 L184 145 M172 178 L184 183", "#ffd23f", 5)
+    + '<text class="fxText" x="110" y="140">拍！</text></g>';
+
+  var raise = '<g class="pose pose-raise">'
+    + arm("80 92 L56 122 L54 146") + handV(53, 156)
+    + '<g class="raiseArm">' + arm("140 92 L167 63 L161 35") + handV(160, 23) + '</g></g>';
+  var raiseFx = '<g class="fx fx-raise">'
+    + fxLines("M133 14 Q124 34 135 52 M188 14 Q197 34 186 52", "#ffd23f", 5) + '</g>';
+
+  return '<svg class="figure' + (pose ? ' show-' + pose : '') + '" data-pose="' + (pose || '') + '" viewBox="0 0 220 244" aria-hidden="true">'
+    + '<g class="bodyG">'
+    /* chair */
+    + '<rect x="57" y="62" width="106" height="102" rx="18" fill="#1d425f" stroke="#35617f" stroke-width="3"/>'
+    + '<path d="M64 172 V224 M156 172 V224" stroke="#35617f" stroke-width="8" stroke-linecap="round"/>'
+    + '<rect x="48" y="156" width="124" height="15" rx="7" fill="#2a4d6b"/>'
+    /* legs: thighs slant to the knees, shins straight down */
+    + '<path d="M92 148 L68 184 M128 148 L152 184" fill="none" stroke="#2f6fb4" stroke-width="28" stroke-linecap="round"/>'
+    + '<path d="M68 184 V220 M152 184 V220" fill="none" stroke="#2f6fb4" stroke-width="22" stroke-linecap="round"/>'
+    + '<ellipse cx="61" cy="228" rx="19" ry="8" fill="#f4f8fb" stroke="#9fb8ca" stroke-width="2"/>'
+    + '<ellipse cx="159" cy="228" rx="19" ry="8" fill="#f4f8fb" stroke="#9fb8ca" stroke-width="2"/>'
+    /* neck, shirt, head */
+    + '<rect x="101" y="60" width="18" height="18" rx="6" fill="' + SKIN + '"/>'
+    + '<path d="M74 84 Q110 70 146 84 L153 148 Q110 161 67 148 Z" fill="#ffd23f" stroke="#8a6d1f" stroke-width="2.5"/>'
+    + '<path d="M96 78 Q110 90 124 78" fill="none" stroke="#8a6d1f" stroke-width="3" stroke-linecap="round"/>'
+    + '<circle cx="110" cy="40" r="27" fill="' + SKIN + '" stroke="' + OUT + '" stroke-width="2.5"/>'
+    + '<circle cx="110" cy="13" r="9" fill="#d7dee5" stroke="#9fb0bd" stroke-width="2"/>'
+    + '<path d="M82 43 Q83 13 110 13 Q137 13 138 43 Q126 27 110 28 Q94 27 82 43 Z" fill="#d7dee5" stroke="#9fb0bd" stroke-width="2"/>'
+    + '<circle cx="100" cy="43" r="3" fill="#20303f"/><circle cx="120" cy="43" r="3" fill="#20303f"/>'
+    + '<path d="M101 54 Q110 61 119 54" fill="none" stroke="#20303f" stroke-width="3" stroke-linecap="round"/>'
+    + '<circle cx="90" cy="53" r="5" fill="#ff9d8a" opacity=".55"/><circle cx="130" cy="53" r="5" fill="#ff9d8a" opacity=".55"/>'
+    + idle + clapOpen + clapClosed + patUp + patDown + raise
+    + clapFxOpen + clapFx + patFxUp + patFx + raiseFx
+    + '</g></svg>';
+}
+function resetFigure(containerId, pose){
+  var box = $(containerId);
+  var old = box.querySelector(".figure");
+  if(old && old._timer) clearTimeout(old._timer);
+  box.innerHTML = figureSVG(pose);
+  var wrap = box.closest(".demoBox");
+  var cap = wrap ? wrap.querySelector(".cap") : null;
+  if(cap) cap.classList.remove("active");
+}
+resetFigure("announceFigure", null);
+resetFigure("gameFigure", null);
+function animateFigureEl(fig, action, cap){
+  if(!fig) return;
+  if(fig._timer) clearTimeout(fig._timer);
+  fig.classList.remove("do-clap","do-pat","do-raise","show-clap","show-pat","show-raise");
+  void fig.getBoundingClientRect();
+  fig.classList.add("do-" + action);
+  if(cap){
+    if(!cap.classList.contains("active")) cap.dataset.def = cap.textContent;
+    cap.textContent = ACTIONS[action].name + "！";
+    cap.classList.add("active");
+  }
+  fig._timer = setTimeout(function(){
+    fig.classList.remove("do-" + action);
+    if(fig.dataset.pose) fig.classList.add("show-" + fig.dataset.pose);
+    if(cap){
+      cap.textContent = cap.dataset.def || "";
+      cap.classList.remove("active");
+    }
+  }, 1350);
+}
+function animateFigure(containerId, action){
+  var box = $(containerId);
+  var wrap = box.closest(".demoBox");
+  animateFigureEl(box.querySelector(".figure"), action, wrap ? wrap.querySelector(".cap") : null);
+}
+
+/* ---------------- audio ---------------- */
+var audioCtx = null;
+function ensureAudio(){
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
+  }
+  if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+function tone(freq, dur, type, vol, delay){
+  if(!audioCtx || state.volume <= 0) return;
+  var t = audioCtx.currentTime + (delay||0);
+  var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type||"sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.001,(vol||0.25)*state.volume), t+0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(t); o.stop(t+dur+0.05);
+}
+function sndTick(){ tone(660, 0.09, "triangle", 0.10); }
+function sndHit(){ tone(880,0.16,"sine",0.30); tone(1318,0.28,"sine",0.30,0.10); }
+function sndSoft(){ tone(392,0.20,"sine",0.14); }
+function sndCount(final){ tone(final?1046:587, final?0.4:0.18, "sine", 0.28); }
+function sndFanfare(){ [523,659,784,1046].forEach(function(f,i){ tone(f,0.35,"triangle",0.30,i*0.14); }); }
+
+function speak(text){
+  if(!state.voice || !("speechSynthesis" in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "zh-TW"; u.rate = 0.92; u.pitch = 1.1; u.volume = Math.max(0.15, state.volume);
+    var vs = window.speechSynthesis.getVoices();
+    for(var i=0;i<vs.length;i++){ if(vs[i].lang && vs[i].lang.replace("_","-").toLowerCase().indexOf("zh-tw")===0){ u.voice = vs[i]; break; } }
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ---------------- setup controls ---------------- */
+function buildActionOpts(containerId, key){
+  var box = $(containerId); box.innerHTML = "";
+  Object.keys(ACTIONS).forEach(function(k){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "opt center"; b.dataset.action = k;
+    b.setAttribute("aria-pressed", state[key]===k ? "true":"false");
+    b.innerHTML = figureSVG(k) + '<span class="big">'+ACTIONS[k].name+'</span>';
+    b.addEventListener("click", function(){
+      ensureAudio();
+      animateFigureEl(b.querySelector(".figure"), k, null);
+      state[key] = k;
+      if(key==="action1" && state.action2===k){
+        state.action2 = Object.keys(ACTIONS).filter(function(x){return x!==k;})[0];
+        refreshActionOpts();
+      }
+      if(key==="action2" && state.action1===k){
+        state.action1 = Object.keys(ACTIONS).filter(function(x){return x!==k;})[0];
+        refreshActionOpts();
+      }
+      refreshActionOpts();
+    });
+    box.appendChild(b);
+  });
+}
+function refreshActionOpts(){
+  [["action1Opts","action1"],["action2Opts","action2"]].forEach(function(pair){
+    var btns = $(pair[0]).querySelectorAll("button");
+    btns.forEach(function(b){ b.setAttribute("aria-pressed", state[pair[1]]===b.dataset.action ? "true":"false"); });
+  });
+}
+buildActionOpts("action1Opts","action1");
+buildActionOpts("action2Opts","action2");
+
+$("modeOpts").querySelectorAll("button").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.mode = b.dataset.mode;
+    $("modeOpts").querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x===b?"true":"false"); });
+  });
+});
+$("levelOpts").querySelectorAll("button").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.level = parseInt(b.dataset.level,10);
+    $("levelOpts").querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x===b?"true":"false"); });
+  });
+});
+
+function speedLabel(v){ return v<=0.75 ? "很慢" : v<=0.95 ? "慢一點" : v<=1.15 ? "適中" : v<=1.35 ? "快一點" : "很快"; }
+function sensLabel(v){ return v<=0.3 ? "低" : v<=0.7 ? "適中" : "高"; }
+function syncSliders(){
+  ["speedRange","speedRange2"].forEach(function(id){ $(id).value = state.speed; });
+  $("speedVal").textContent = speedLabel(state.speed);
+  $("speedVal2").textContent = speedLabel(state.speed);
+  ["volRange","volRange2"].forEach(function(id){ $(id).value = Math.round(state.volume*100); });
+  $("volVal").textContent = Math.round(state.volume*100)+"%";
+  $("volVal2").textContent = Math.round(state.volume*100)+"%";
+  $("sensRange").value = Math.round(state.sensitivity*100);
+  $("sensVal").textContent = sensLabel(state.sensitivity);
+}
+["speedRange","speedRange2"].forEach(function(id){
+  $(id).addEventListener("input", function(){ state.speed = parseFloat(this.value); syncSliders(); });
+});
+["volRange","volRange2"].forEach(function(id){
+  $(id).addEventListener("input", function(){ state.volume = parseInt(this.value,10)/100; ensureAudio(); syncSliders(); });
+});
+$("sensRange").addEventListener("input", function(){ state.sensitivity = parseInt(this.value,10)/100; syncSliders(); });
+$("voiceToggle").addEventListener("input", function(){
+  state.voice = this.value === "1";
+  $("voiceVal").textContent = state.voice ? "開" : "關";
+  if(!state.voice && "speechSynthesis" in window) window.speechSynthesis.cancel();
+});
+syncSliders();
+
+function toggleFullscreen(){
+  try{
+    if(document.fullscreenElement){ document.exitFullscreen(); }
+    else if(document.documentElement.requestFullscreen){ document.documentElement.requestFullscreen(); }
+  }catch(e){}
+}
+$("fsBtn1").addEventListener("click", toggleFullscreen);
+$("fsBtn2").addEventListener("click", toggleFullscreen);
+
+/* marquee lights */
+(function(){
+  var box = $("lights");
+  for(var i=0;i<18;i++){ var d=document.createElement("i"); if(i%2===0)d.className="on"; box.appendChild(d); }
+  var flip=false;
+  setInterval(function(){
+    flip=!flip;
+    var dots=box.children;
+    for(var j=0;j<dots.length;j++){ dots[j].className = ((j%2===0)===flip) ? "on":""; }
+  }, 550);
+})();
+
+/* ---------------- screens ---------------- */
+function show(id){
+  ["setup","announce","game","end"].forEach(function(s){ $(s).classList.toggle("hidden", s!==id); });
+  window.scrollTo(0,0);
+}
+function ruleHTML(){
+  var h = '看到 <span class="digit">'+state.target1+'</span> 就 ' + figureSVG(state.action1)
+        + ' <span class="act">'+ACTIONS[state.action1].verb+'</span>';
+  if(state.level===3){
+    h += ' <span class="sep">·</span> 看到 <span class="digit d2">'+state.target2+'</span> 就 ' + figureSVG(state.action2)
+       + ' <span class="act a2">'+ACTIONS[state.action2].verb+'</span>';
+  }
+  return h;
+}
+function ruleSpeech(){
+  var s = "這一關，看到 "+state.target1+"，就"+ACTIONS[state.action1].verb+"。";
+  if(state.level===3) s += "看到 "+state.target2+"，就"+ACTIONS[state.action2].verb+"。";
+  return s;
+}
+function pickTargets(){
+  var pool=[2,3,4,5,6,7,8,9];
+  state.target1 = pool[Math.floor(Math.random()*pool.length)];
+  do{ state.target2 = pool[Math.floor(Math.random()*pool.length)]; }while(state.target2===state.target1);
+}
+
+/* ---------------- sequence ---------------- */
+function buildSequence(){
+  var cfg = LEVELS[state.level];
+  var targets = state.level===3 ? [state.target1,state.target2] : [state.target1];
+  var seq = new Array(cfg.count).fill(null);
+  var positions = [];
+  var tries = 0;
+  while(positions.length < cfg.targets && tries < 600){
+    tries++;
+    var p = 2 + Math.floor(Math.random()*(cfg.count-2));
+    var ok = true;
+    for(var i=0;i<positions.length;i++){ if(Math.abs(positions[i]-p) < 2){ ok=false; break; } }
+    if(ok) positions.push(p);
+  }
+  positions.sort(function(a,b){return a-b;});
+  positions.forEach(function(p,i){
+    seq[p] = state.level===3 ? targets[i%2] : targets[0];
+  });
+  for(var j=0;j<cfg.count;j++){
+    if(seq[j]!==null) continue;
+    var n, guard=0;
+    do{
+      n = 1 + Math.floor(Math.random()*9); guard++;
+    }while((targets.indexOf(n)>=0 || (j>=2 && seq[j-1]===n && seq[j-2]===n)) && guard<40);
+    seq[j]=n;
+  }
+  state.seq = seq;
+  state.targetTotal = positions.length;
+}
+
+/* ---------------- flow ---------------- */
+$("startBtn").addEventListener("click", function(){ ensureAudio(); startLevel(state.level); });
+
+function startLevel(level){
+  state.level = level;
+  pickTargets();
+  buildSequence();
+  state.stars = 0; state.found = 0; state.idx = -1; state.pending = null; state.paused=false;
+  $("announceLevel").textContent = LEVELS[level].label + (level===3 ? " · 兩個指定數字，動動腦" : "");
+  $("announceRule").innerHTML = ruleHTML();
+  resetFigure("announceFigure", state.action1);
+  $("announceFigureCap").textContent = state.mode==="camera"
+    ? "等一下雙手要在鏡頭前做動作"
+    : "跟著示範人物一起做";
+  $("countNum").classList.add("hidden");
+  $("announceBtns").classList.remove("hidden");
+  show("announce");
+  speak(ruleSpeech());
+  animateFigure("announceFigure", state.action1);
+}
+
+$("demoBtn").addEventListener("click", function(){
+  ensureAudio();
+  var demo = [3, state.target1, 5];
+  if(state.level===3) demo = [3, state.target1, 5, state.target2, 7];
+  var i = 0;
+  $("demoBtn").disabled = true;
+  speak("示範一次，專心看。");
+  function step(){
+    if(i >= demo.length){
+      $("demoBtn").disabled = false;
+      $("announceLevel").textContent = LEVELS[state.level].label;
+      return;
+    }
+    var n = demo[i];
+    $("announceLevel").innerHTML = '示範：<span style="font-size:2.2em;color:var(--yellow);vertical-align:-0.18em;">'+n+'</span>';
+    sndTick();
+    if(n===state.target1){ setTimeout(function(){ animateFigure("announceFigure", state.action1); sndHit(); }, 350); }
+    if(state.level===3 && n===state.target2){ setTimeout(function(){ animateFigure("announceFigure", state.action2); sndHit(); }, 350); }
+    i++;
+    state.demoTimer = setTimeout(step, 1250);
+  }
+  step();
+});
+
+$("announceBack").addEventListener("click", function(){
+  clearTimeout(state.demoTimer);
+  if("speechSynthesis" in window) window.speechSynthesis.cancel();
+  show("setup");
+});
+
+$("goBtn").addEventListener("click", function(){
+  ensureAudio();
+  clearTimeout(state.demoTimer);
+  $("demoBtn").disabled = false;
+  if(state.mode==="camera"){
+    startCamera(function(ok){
+      if(ok) countdownThenPlay();
+      else $("camFailOverlay").classList.remove("hidden");
+    });
+  }else{
+    countdownThenPlay();
+  }
+});
+$("camFailFollowBtn").addEventListener("click", function(){
+  $("camFailOverlay").classList.add("hidden");
+  state.mode = "follow";
+  $("modeOpts").querySelectorAll("button").forEach(function(x){
+    x.setAttribute("aria-pressed", x.dataset.mode==="follow" ? "true":"false");
+  });
+  countdownThenPlay();
+});
+$("camFailBackBtn").addEventListener("click", function(){
+  $("camFailOverlay").classList.add("hidden");
+  show("setup");
+});
+
+function countdownThenPlay(){
+  $("announceBtns").classList.add("hidden");
+  var c = $("countNum"); c.classList.remove("hidden");
+  var n = 3;
+  c.textContent = n; sndCount(false);
+  var iv = setInterval(function(){
+    n--;
+    if(n>0){ c.textContent=n; sndCount(false); }
+    else if(n===0){ c.textContent="開始！"; sndCount(true); }
+    else{ clearInterval(iv); beginPlay(); }
+  }, 750);
+}
+
+function beginPlay(){
+  show("game");
+  $("gameRule").innerHTML = ruleHTML();
+  $("levelPill").textContent = LEVELS[state.level].label;
+  $("starCount").textContent = "0";
+  $("history").innerHTML = "";
+  $("bigDigit").textContent = "?";
+  $("bigDigit").classList.remove("hit");
+  $("progressBar").style.width = "0%";
+  $("countPill").textContent = "第 0 / " + state.seq.length + " 個";
+  var isCam = state.mode==="camera";
+  resetFigure("gameFigure", null);
+  $("gameFigureCap").textContent = "跟著我做";
+  $("demoBox").classList.toggle("hidden", isCam);
+  $("camBox").classList.toggle("hidden", !isCam);
+  $("sensRow").classList.toggle("hidden", !isCam);
+  $("actionHint").textContent = isCam
+    ? "在鏡頭前做動作就可以，感應不到時也可以點大按鈕（觸控備援）。"
+    : "跟著示範人物一起做，做完也可以點大按鈕，拍對會有星星。";
+  buildActionButtons();
+  state.playing = true; state.paused = false; state.idx = -1; state.pending = null;
+  nextNumber();
+}
+
+function buildActionButtons(){
+  var box = $("actionBtns"); box.innerHTML = "";
+  box.className = "actionBtns " + (state.level===3 ? "two":"one");
+  var mk = function(action, second){
+    var b = document.createElement("button");
+    b.type="button"; b.className = "actionBtn" + (second?" second":"");
+    b.textContent = ACTIONS[action].name + "！";
+    b.addEventListener("click", function(){ ensureAudio(); doAction(action); });
+    box.appendChild(b);
+  };
+  mk(state.action1, false);
+  if(state.level===3) mk(state.action2, true);
+}
+
+function intervalMs(){ return LEVELS[state.level].interval / state.speed; }
+
+function nextNumber(){
+  if(!state.playing || state.paused) return;
+  state.idx++;
+  if(state.idx >= state.seq.length){ finishLevel(); return; }
+  var n = state.seq[state.idx];
+  var el = $("bigDigit");
+  el.textContent = n;
+  el.classList.remove("hit","pop");
+  void el.getBoundingClientRect();
+  el.classList.add("pop");
+  sndTick();
+  $("countPill").textContent = "第 " + (state.idx+1) + " / " + state.seq.length + " 個";
+  $("progressBar").style.width = ((state.idx+1)/state.seq.length*100) + "%";
+
+  var expected = null;
+  if(n === state.target1) expected = state.action1;
+  else if(state.level===3 && n === state.target2) expected = state.action2;
+  state.pending = expected ? { action:expected, digit:n, idx:state.idx, deadline:Date.now()+intervalMs()+350, done:false } : null;
+
+  if(expected && state.mode==="follow"){
+    /* demo figure does the action a beat after the number appears */
+    var act = expected, atIdx = state.idx;
+    setTimeout(function(){
+      if(state.playing && !state.paused && state.idx===atIdx) animateFigure("gameFigure", act);
+    }, Math.min(420, intervalMs()*0.32));
+  }
+  state.timer = setTimeout(function(){
+    pushHistory(n, expected);
+    if(state.pending && state.pending.idx===state.idx && !state.pending.done){
+      /* keep a short grace window into the next number; gentle, no deduction */
+      var missed = state.pending;
+      state.prevPending = missed;
+      setTimeout(function(){
+        if(!missed.done && state.playing && !state.paused && Math.random() < 0.45){
+          showPraise(GENTLES[state.gentleIdx++ % GENTLES.length], true);
+        }
+      }, 380);
+    }
+    nextNumber();
+  }, intervalMs());
+}
+
+function pushHistory(n, expected){
+  var box = $("history");
+  var chip = document.createElement("span");
+  chip.className = "chip" + (expected ? (state.pending && state.pending.done ? " targetHit":" targetSeen") : "");
+  chip.textContent = n;
+  box.appendChild(chip);
+  while(box.children.length > 12) box.removeChild(box.firstChild);
+}
+
+function showPraise(text, gentle){
+  var p = $("praise");
+  p.textContent = text;
+  p.style.color = gentle ? "#b9cfdd" : "var(--yellow)";
+  p.classList.remove("show");
+  void p.getBoundingClientRect();
+  p.classList.add("show");
+}
+function burstStars(){
+  var box = $("starBurst"); box.innerHTML = "";
+  for(var i=0;i<8;i++){
+    var s = document.createElement("span");
+    s.textContent = "★";
+    var ang = (i/8)*Math.PI*2;
+    s.style.setProperty("--dx", Math.cos(ang)*120+"px");
+    s.style.setProperty("--dy", Math.sin(ang)*100+"px");
+    box.appendChild(s);
+  }
+  setTimeout(function(){ box.innerHTML=""; }, 950);
+}
+
+/* action from touch, keyboard, or camera */
+function doAction(action){
+  if(!state.playing || state.paused) return;
+  var p = state.pending;
+  if((!p || p.done) && state.prevPending && !state.prevPending.done && Date.now() <= state.prevPending.deadline){
+    p = state.prevPending;
+  }
+  if(p && !p.done && Date.now() <= p.deadline){
+    if(action === p.action){
+      p.done = true;
+      state.found++; state.stars++;
+      $("starCount").textContent = state.stars;
+      $("bigDigit").classList.add("hit");
+      sndHit(); burstStars();
+      showPraise(PRAISES[state.praiseIdx++ % PRAISES.length], false);
+      if(state.mode==="camera") animateFigure("gameFigure", action);
+      return;
+    }else{
+      var now = Date.now();
+      if(now - state.lastWrongAt > 900){
+        state.lastWrongAt = now;
+        sndSoft();
+        showPraise("這次要"+ACTIONS[p.action].verb+"喔", true);
+      }
+      return;
+    }
+  }
+  /* acted on a non-target number: gentle reminder, no deduction */
+  var now2 = Date.now();
+  if(now2 - state.lastWrongAt > 1200){
+    state.lastWrongAt = now2;
+    sndSoft();
+    showPraise("等一下喔，這個不是指定數字", true);
+  }
+}
+document.addEventListener("keydown", function(e){
+  if(!state.playing || state.paused) return;
+  if(e.code==="Space" || e.code==="Enter"){ e.preventDefault(); ensureAudio(); doAction(state.action1); }
+  if(state.level===3 && (e.code==="ArrowRight" || e.code==="KeyL")){ ensureAudio(); doAction(state.action2); }
+});
+
+/* pause / quit */
+$("pauseBtn").addEventListener("click", function(){
+  if(!state.playing) return;
+  state.paused = true;
+  clearTimeout(state.timer);
+  $("pauseRule").innerHTML = ruleHTML();
+  syncSliders();
+  $("pauseOverlay").classList.remove("hidden");
+  speak("休息一下。" + ruleSpeech());
+});
+$("resumeBtn").addEventListener("click", function(){
+  $("pauseOverlay").classList.add("hidden");
+  state.paused = false;
+  /* replay current number with a fresh window */
+  state.idx--;
+  nextNumber();
+});
+function quitToSetup(){
+  state.playing = false; state.paused = false;
+  clearTimeout(state.timer);
+  stopCamera();
+  $("pauseOverlay").classList.add("hidden");
+  show("setup");
+}
+$("pauseQuitBtn").addEventListener("click", quitToSetup);
+$("quitBtn").addEventListener("click", quitToSetup);
+
+function finishLevel(){
+  state.playing = false;
+  clearTimeout(state.timer);
+  stopCamera();
+  var ratio = state.targetTotal ? state.found/state.targetTotal : 0;
+  var starN = ratio>=0.85 ? 5 : ratio>=0.65 ? 4 : ratio>=0.45 ? 3 : ratio>=0.25 ? 2 : 1;
+  var html = "";
+  for(var i=0;i<5;i++) html += i<starN ? "★" : '<span class="dim">★</span>';
+  $("endStars").innerHTML = html;
+  $("endMsg").textContent = ratio>=0.85 ? "太棒了，眼睛好專心！" :
+                             ratio>=0.5  ? "做得很好，越來越快了！" :
+                                           "完成這一關了，很努力喔！";
+  $("endSub").textContent = LEVELS[state.level].label + "完成，找到 " + state.found + " 個指定數字，得到 " + state.stars + " 顆星星。";
+  $("nextLevelBtn").classList.toggle("hidden", state.level>=3);
+  $("nextLevelBtn").textContent = state.level<3 ? "下一關：" + LEVELS[state.level+1].label : "";
+  show("end");
+  sndFanfare();
+  speak($("endMsg").textContent + "找到 " + state.found + " 個指定數字。");
+}
+$("nextLevelBtn").addEventListener("click", function(){ ensureAudio(); startLevel(Math.min(3, state.level+1)); });
+$("againBtn").addEventListener("click", function(){ ensureAudio(); startLevel(state.level); });
+$("endBackBtn").addEventListener("click", function(){ show("setup"); });
+
+/* ---------------- camera (MediaPipe Hands, loaded lazily) ---------------- */
+var cam = { stream:null, hands:null, raf:0, running:false, prevDist:null, prevWristY:{}, lastGestureAt:0, handsSeen:0 };
+function loadScript(src){
+  return new Promise(function(resolve, reject){
+    var s = document.createElement("script");
+    s.src = src; s.onload = resolve; s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+function startCamera(done){
+  if(cam.running){ done(true); return; }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ done(false); return; }
+  var handsReady = window.Hands ? Promise.resolve()
+    : loadScript("https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js");
+  handsReady.then(function(){
+    return navigator.mediaDevices.getUserMedia({ video:{ facingMode:"user", width:{ideal:640}, height:{ideal:480} }, audio:false });
+  }).then(function(stream){
+    cam.stream = stream;
+    var video = $("camVideo");
+    video.srcObject = stream;
+    return video.play();
+  }).then(function(){
+    if(!cam.hands){
+      cam.hands = new window.Hands({ locateFile:function(f){ return "https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/" + f; } });
+      cam.hands.setOptions({ maxNumHands:2, modelComplexity:0, minDetectionConfidence:0.5, minTrackingConfidence:0.5 });
+      cam.hands.onResults(onHandResults);
+    }
+    cam.running = true;
+    cam.prevDist = null; cam.prevWristY = {}; cam.handsSeen = 0;
+    setCamStatus("把雙手放在胸前，讓鏡頭看得到", false);
+    camLoop();
+    done(true);
+  }).catch(function(){ stopCamera(); done(false); });
+}
+function stopCamera(){
+  cam.running = false;
+  cancelAnimationFrame(cam.raf);
+  if(cam.stream){ cam.stream.getTracks().forEach(function(t){ t.stop(); }); cam.stream = null; }
+  var video = $("camVideo"); if(video) video.srcObject = null;
+}
+function camLoop(){
+  if(!cam.running) return;
+  var video = $("camVideo");
+  if(video.readyState >= 2 && cam.hands){
+    cam.hands.send({ image: video }).catch(function(){});
+  }
+  cam.raf = requestAnimationFrame(camLoop);
+}
+function setCamStatus(text, ok){
+  var el = $("camStatus");
+  el.textContent = text;
+  el.classList.toggle("ok", !!ok);
+}
+function onHandResults(results){
+  var canvas = $("camCanvas"), ctx = canvas.getContext("2d");
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  var hands = results.multiHandLandmarks || [];
+  ctx.fillStyle = "#3ddc84";
+  hands.forEach(function(lm){
+    [0,4,8,12,16,20].forEach(function(i){
+      ctx.beginPath();
+      ctx.arc(lm[i].x*canvas.width, lm[i].y*canvas.height, 5, 0, Math.PI*2);
+      ctx.fill();
+    });
+  });
+  if(!state.playing || state.paused){ return; }
+
+  if(hands.length===0){
+    if(cam.handsSeen>0) setCamStatus("看不到手了，把雙手放回鏡頭前", false);
+    cam.prevDist = null;
+    return;
+  }
+  cam.handsSeen++;
+  setCamStatus(hands.length>=2 ? "看到雙手了，很好" : "看到一隻手，拍手要兩隻手喔", hands.length>=2);
+
+  var now = Date.now();
+  var cooldown = now - cam.lastGestureAt < 650;
+  var clapThresh = 0.10 + state.sensitivity*0.13;   /* 0.10 .. 0.23 */
+
+  /* clap: two hands come together */
+  if(hands.length>=2){
+    var a = hands[0][9], b = hands[1][9];
+    var dist = Math.hypot(a.x-b.x, a.y-b.y);
+    if(!cooldown && cam.prevDist!==null && cam.prevDist > clapThresh+0.05 && dist <= clapThresh){
+      cam.lastGestureAt = now;
+      doAction("clap");
+    }
+    cam.prevDist = dist;
+  }else{
+    cam.prevDist = null;
+  }
+
+  /* raise: a wrist goes high */
+  var raised = hands.some(function(lm){ return lm[0].y < 0.30; });
+  if(!cooldown && raised && !cam.wasRaised){
+    cam.lastGestureAt = now;
+    doAction("raise");
+  }
+  cam.wasRaised = raised;
+
+  /* pat thighs: both wrists low and moving down together */
+  if(hands.length>=2 && !cooldown){
+    var y0 = hands[0][0].y, y1 = hands[1][0].y;
+    var py = cam.prevWristY;
+    if(py.y0!==undefined && y0>0.68 && y1>0.68 && (y0-py.y0)>0.045 && (y1-py.y1)>0.045){
+      cam.lastGestureAt = now;
+      doAction("pat");
+    }
+    cam.prevWristY = { y0:y0, y1:y1 };
+  }
+}
+})();
+</script>
+</body>
+</html>

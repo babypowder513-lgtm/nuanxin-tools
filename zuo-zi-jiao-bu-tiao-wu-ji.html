@@ -1,0 +1,1499 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>坐姿腳步跳舞機</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js" crossorigin="anonymous"></script>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#0d1226;--bg2:#151b3d;--panel:#1c2450;--panel2:#232c5e;
+    --ink:#f4f6ff;--muted:#aab3dd;--line:#39437c;
+    --green:#2ee66b;--green-d:#0e7a38;--blue:#35a7ff;--blue-d:#0d5fa8;
+    --amber:#ffb52e;--pink:#ff5d8f;--purple:#9b6bff;
+    --radius:20px;
+  }
+  html,body{height:100%}
+  body{
+    margin:0;background:
+      radial-gradient(900px 500px at 15% -10%,#2a3570 0,transparent 60%),
+      radial-gradient(800px 500px at 90% 110%,#3a1f5e 0,transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    overflow-x:hidden;
+  }
+  button{font-family:inherit;cursor:pointer;min-height:44px}
+  button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 16px 28px}
+  .hidden{display:none!important}
+
+  /* ---------- shared controls ---------- */
+  .topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .topbar .spacer{flex:1}
+  .chipbtn{
+    display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);
+    background:var(--panel);color:var(--ink);border-radius:999px;
+    padding:8px 16px;font-size:16px;font-weight:700;min-height:44px;
+  }
+  .chipbtn:active{transform:translateY(1px)}
+  .chipbtn svg{width:20px;height:20px;flex:none}
+  .volbox{display:inline-flex;align-items:center;gap:8px;background:var(--panel);
+    border:2px solid var(--line);border-radius:999px;padding:6px 14px;min-height:44px}
+  .volbox label{font-size:15px;font-weight:700;color:var(--muted)}
+  .volbox input[type=range]{width:110px;accent-color:var(--amber);height:32px}
+  .bigbtn{
+    border:0;border-radius:999px;padding:16px 34px;font-size:22px;font-weight:900;
+    background:linear-gradient(180deg,#ffd34d,#ff9d1c);color:#3a2100;
+    box-shadow:0 6px 0 #b96a00,0 14px 28px rgba(0,0,0,.4);letter-spacing:.02em;
+  }
+  .bigbtn:active{transform:translateY(3px);box-shadow:0 3px 0 #b96a00}
+  .bigbtn:disabled{filter:grayscale(.7);opacity:.55;cursor:not-allowed}
+  .ghostbtn{
+    border:2px solid var(--line);background:transparent;color:var(--ink);
+    border-radius:999px;padding:13px 26px;font-size:18px;font-weight:700;
+  }
+  .ghostbtn:disabled{opacity:.45;cursor:not-allowed}
+
+  /* ---------- setup ---------- */
+  h1{font-size:clamp(28px,4.6vw,44px);font-weight:900;margin:6px 0 4px;line-height:1.2}
+  .lede{color:var(--muted);font-size:clamp(16px,2.4vw,20px);margin:0 0 20px;line-height:1.6}
+  .lede b.g{color:var(--green)} .lede b.b{color:var(--blue)} .lede b.a{color:var(--amber)}
+  .postures{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+  .posture{
+    text-align:left;border:3px solid var(--line);background:var(--panel);
+    border-radius:var(--radius);padding:20px;color:var(--ink);width:100%;
+    display:flex;gap:16px;align-items:flex-start;transition:border-color .15s,background .15s;
+  }
+  .posture .fig{flex:none;width:104px;height:128px;background:var(--bg2);border-radius:14px;
+    display:flex;align-items:center;justify-content:center}
+  .posture .fig svg{height:112px}
+  .posture h2{margin:2px 0 6px;font-size:28px;font-weight:900}
+  .posture p{margin:0 0 10px;color:var(--muted);font-size:16px;line-height:1.55}
+  .posture .acts{display:flex;flex-wrap:wrap;gap:6px}
+  .posture .acts span{background:var(--panel2);border:1px solid var(--line);
+    border-radius:999px;padding:3px 12px;font-size:15px;font-weight:700}
+  .posture[aria-pressed="true"]{border-color:var(--amber);background:#262a55;
+    box-shadow:0 0 0 2px rgba(255,181,46,.35),0 12px 30px rgba(0,0,0,.35)}
+  .posture .pick{margin-left:auto;flex:none;width:30px;height:30px;border-radius:50%;
+    border:3px solid var(--line);display:flex;align-items:center;justify-content:center;
+    font-size:18px;font-weight:900;color:#3a2100}
+  .posture[aria-pressed="true"] .pick{background:var(--amber);border-color:var(--amber)}
+  .safety{
+    border:2px solid #8a5a12;background:#2c2110;border-radius:var(--radius);
+    padding:16px 20px;margin-bottom:16px;font-size:17px;line-height:1.65;
+  }
+  .safety b{color:var(--amber)}
+  .safety .confirm{margin-top:12px;display:inline-flex;align-items:center;gap:10px;
+    border:2px solid var(--amber);background:transparent;color:var(--ink);
+    border-radius:999px;padding:10px 20px;font-size:17px;font-weight:800;min-height:48px}
+  .safety .confirm[aria-pressed="true"]{background:var(--amber);color:#3a2100}
+  .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+  .levelcard{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px 16px}
+  .levelcard .lv{font-family:"Baloo 2",sans-serif;font-size:15px;font-weight:800;color:var(--amber);letter-spacing:.08em}
+  .levelcard h3{margin:2px 0 4px;font-size:20px;font-weight:900}
+  .levelcard p{margin:0;color:var(--muted);font-size:15px;line-height:1.55}
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+  .modecard{text-align:left;border:3px solid var(--line);background:var(--panel);
+    border-radius:var(--radius);padding:18px 20px;color:var(--ink);width:100%;
+    display:flex;gap:14px;align-items:flex-start;transition:border-color .15s,background .15s}
+  .modecard .mic{flex:none;width:56px;height:56px;border-radius:16px;background:var(--bg2);
+    display:flex;align-items:center;justify-content:center}
+  .modecard .mic svg{width:34px;height:34px}
+  .modecard h2{margin:0 0 5px;font-size:24px;font-weight:900}
+  .modecard p{margin:0;color:var(--muted);font-size:16px;line-height:1.55}
+  .modecard[aria-pressed="true"]{border-color:var(--amber);background:#262a55;
+    box-shadow:0 0 0 2px rgba(255,181,46,.35),0 12px 30px rgba(0,0,0,.35)}
+  .modecard .pick{margin-left:auto;flex:none;width:30px;height:30px;border-radius:50%;
+    border:3px solid var(--line);display:flex;align-items:center;justify-content:center;
+    font-size:18px;font-weight:900;color:#3a2100}
+  .modecard[aria-pressed="true"] .pick{background:var(--amber);border-color:var(--amber)}
+  .speedrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+  .speedrow .slabel{font-size:18px;font-weight:900}
+  .speedrow .snote{color:var(--muted);font-size:15px}
+  .speedchip{border:2px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:999px;padding:9px 22px;font-size:17px;font-weight:800;min-height:48px}
+  .speedchip[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#3a2100}
+  .startrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .startrow .note{color:var(--muted);font-size:15px;line-height:1.5;flex:1;min-width:220px}
+
+  /* ---------- camera / calibration ---------- */
+  .camstage{position:relative;background:#000;border-radius:var(--radius);overflow:hidden;
+    border:3px solid var(--line);aspect-ratio:16/10;max-height:62vh;width:100%}
+  .camstage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+  .camstage canvas{position:absolute;inset:0;width:100%;height:100%}
+  .camstage .frameguide{position:absolute;inset:6% 18%;border:3px dashed rgba(255,255,255,.55);
+    border-radius:18px;pointer-events:none}
+  .camstage .cammsg{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;
+    align-items:center;justify-content:center;text-align:center;padding:24px;
+    background:rgba(10,13,32,.72);font-size:19px;line-height:1.6}
+  .calibgrid{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;align-items:start}
+  .sidecard{background:var(--panel);border:2px solid var(--line);border-radius:var(--radius);padding:18px}
+  .sidecard h2{margin:0 0 10px;font-size:24px;font-weight:900}
+  .sidecard ol{margin:0 0 14px;padding-left:24px;font-size:17px;line-height:1.75;color:var(--ink)}
+  .statusline{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;
+    padding:9px 0;border-top:1px solid var(--line)}
+  .dot{width:16px;height:16px;border-radius:50%;background:#5a6396;flex:none}
+  .dot.ok{background:var(--green);box-shadow:0 0 10px var(--green)}
+  .dot.warn{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+  .meterwrap{margin:12px 0 4px}
+  .meterwrap .mlabel{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);font-weight:700;margin-bottom:6px}
+  .meter{position:relative;height:18px;background:var(--bg2);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+  .meter .fill{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,var(--blue),var(--green),var(--amber));transition:width .08s linear}
+  .meter .thresh{position:absolute;top:-2px;bottom:-2px;width:3px;background:#fff;left:62%}
+  .countdown{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:"Baloo 2",sans-serif;font-size:150px;font-weight:800;color:#fff;
+    text-shadow:0 6px 40px rgba(0,0,0,.7);background:rgba(10,13,32,.35);pointer-events:none}
+  .btncol{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+  .btncol .bigbtn,.btncol .ghostbtn{width:100%}
+
+  /* ---------- game ---------- */
+  .hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .hud .lvl{font-size:22px;font-weight:900}
+  .phasebadge{border-radius:999px;padding:6px 18px;font-size:17px;font-weight:900;color:#10142e}
+  .phasebadge.demo{background:var(--purple);color:#fff}
+  .phasebadge.play{background:var(--green)}
+  .phasebadge.follow{background:var(--pink);color:#fff}
+  .starpill{display:inline-flex;align-items:center;gap:7px;background:var(--panel);
+    border:2px solid var(--line);border-radius:999px;padding:6px 16px;font-size:19px;font-weight:900}
+  .starpill svg{width:22px;height:22px}
+  .progress{flex:1;min-width:120px;height:16px;background:var(--panel);border:2px solid var(--line);
+    border-radius:999px;overflow:hidden}
+  .progress .fill{height:100%;width:0%;background:linear-gradient(90deg,var(--green),var(--amber));transition:width .3s}
+  .gamestage{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:stretch}
+  .lanes{
+    position:relative;border-radius:var(--radius);overflow:hidden;border:3px solid var(--line);
+    background:
+      linear-gradient(180deg,rgba(53,167,255,.10),transparent 40%),
+      repeating-linear-gradient(180deg,transparent 0 63px,rgba(255,255,255,.05) 63px 65px),
+      var(--bg2);
+    min-height:520px;height:min(72vh,680px);
+  }
+  .lane{position:absolute;top:0;bottom:0;width:33.333%}
+  .lane.l{left:0;background:linear-gradient(180deg,rgba(46,230,107,.10),rgba(46,230,107,.02))}
+  .lane.c{left:33.333%}
+  .lane.r{left:66.666%;background:linear-gradient(180deg,rgba(53,167,255,.12),rgba(53,167,255,.02))}
+  .lane .lanelabel{position:absolute;top:10px;left:0;right:0;text-align:center;
+    font-size:17px;font-weight:900;letter-spacing:.06em}
+  .lane.l .lanelabel{color:var(--green)} .lane.r .lanelabel{color:var(--blue)} .lane.c .lanelabel{color:var(--amber)}
+  .hitframe{position:absolute;left:2%;right:2%;bottom:96px;height:104px;border-radius:22px;
+    border:4px solid rgba(255,255,255,.75);box-shadow:0 0 22px rgba(255,255,255,.45),inset 0 0 26px rgba(255,255,255,.14);
+    pointer-events:none}
+  .hitframe.pulse{animation:framepulse .32s ease-out}
+  @keyframes framepulse{0%{box-shadow:0 0 44px rgba(255,213,77,.95),inset 0 0 40px rgba(255,213,77,.5)}100%{box-shadow:0 0 22px rgba(255,255,255,.45),inset 0 0 26px rgba(255,255,255,.14)}}
+  .prompt{
+    position:absolute;top:0;width:104px;height:104px;margin-left:-52px;border-radius:28px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    color:#0c1026;font-weight:900;will-change:transform;z-index:3;
+    box-shadow:0 10px 24px rgba(0,0,0,.45);
+  }
+  .prompt svg{width:44px;height:44px}
+  .prompt .ptext{font-size:19px;line-height:1.1}
+  .prompt .pside{font-size:14px;line-height:1.1;opacity:.75}
+  .prompt.left{background:linear-gradient(180deg,#7dffab,var(--green));border:3px solid #baffd2}
+  .prompt.right{background:linear-gradient(180deg,#8fd0ff,var(--blue));border:3px solid #c9e8ff}
+  .prompt.clap{background:linear-gradient(180deg,#ffd97a,var(--amber));border:3px solid #ffe9b0}
+  .prompt.hit{animation:pop .38s ease-out forwards}
+  .prompt.miss{filter:grayscale(.85);opacity:.45}
+  @keyframes pop{40%{scale:1.22}100%{scale:1.45;opacity:0}}
+  .praise{position:absolute;left:0;right:0;bottom:214px;text-align:center;z-index:5;pointer-events:none;
+    font-size:clamp(30px,5vw,46px);font-weight:900;color:#ffd34d;
+    text-shadow:0 3px 0 rgba(0,0,0,.35),0 8px 30px rgba(0,0,0,.5);opacity:0}
+  .praise.show{animation:praisein .9s ease-out}
+  @keyframes praisein{0%{opacity:0;transform:translateY(14px) scale(.9)}25%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
+  .starburst{position:absolute;z-index:6;pointer-events:none;width:34px;height:34px}
+  .touchrow{position:absolute;left:10px;right:10px;bottom:10px;display:grid;
+    grid-template-columns:1fr .8fr 1fr;gap:10px;z-index:7}
+  .touchbtn{border:0;border-radius:18px;padding:12px 6px;font-size:19px;font-weight:900;color:#0c1026;
+    min-height:64px;box-shadow:0 5px 0 rgba(0,0,0,.4)}
+  .touchbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.4)}
+  .touchbtn.tl{background:var(--green)} .touchbtn.tr{background:var(--blue)} .touchbtn.tc{background:var(--amber)}
+  .touchbtn small{display:block;font-size:13px;font-weight:700;opacity:.7}
+  .gamestage.follow{grid-template-columns:minmax(0,1fr) 370px}
+  .gamestage.follow .democard{flex:1;flex-direction:column;justify-content:center;text-align:center;padding:20px}
+  .gamestage.follow .democard .fig{width:190px;height:236px}
+  .gamestage.follow .democard .fig svg{height:220px}
+  .gamestage.follow .democard .actname{font-size:40px}
+  .gamestage.follow .democard .acttip{font-size:18px}
+  .lanes.follow .touchrow{display:none}
+  .lanes.follow .hitframe{bottom:34px}
+  .lanes.follow .praise{bottom:170px}
+  .gamecol{display:flex;flex-direction:column;gap:12px}
+  .pip{position:relative;background:#000;border-radius:16px;overflow:hidden;border:3px solid var(--line);
+    aspect-ratio:4/3}
+  .pip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+  .pip canvas{position:absolute;inset:0;width:100%;height:100%}
+  .pip .piplabel{position:absolute;left:8px;top:8px;background:rgba(10,13,32,.75);border-radius:999px;
+    padding:3px 12px;font-size:14px;font-weight:800;z-index:2}
+  .pip .touchonly{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    text-align:center;padding:16px;font-size:17px;font-weight:700;line-height:1.6;background:var(--panel)}
+  .democard{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 16px;
+    display:flex;gap:14px;align-items:center}
+  .democard .fig{flex:none;width:84px;height:104px;background:var(--bg2);border-radius:12px;
+    display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .democard .fig svg{height:96px}
+  .democard .now{font-size:15px;color:var(--muted);font-weight:700}
+  .democard .actname{font-size:27px;font-weight:900;line-height:1.25}
+  .democard .acttip{font-size:15px;color:var(--muted);line-height:1.5}
+  .sensrow{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 16px}
+  .sensrow label{display:flex;justify-content:space-between;font-size:16px;font-weight:800;margin-bottom:4px}
+  .sensrow label span{color:var(--muted);font-weight:700}
+  .sensrow input{width:100%;accent-color:var(--green);height:36px}
+
+  /* demo figure animation */
+  .fig .legL,.fig .legR,.fig .armL,.fig .armR{transition:transform .18s}
+  .fig[data-anim="march-left"] .legL{animation:lift .55s ease-in-out infinite alternate}
+  .fig[data-anim="march-right"] .legR{animation:lift .55s ease-in-out infinite alternate}
+  .fig[data-anim="front-left"] .legL{animation:front .55s ease-in-out infinite alternate}
+  .fig[data-anim="front-right"] .legR{animation:front .55s ease-in-out infinite alternate}
+  .fig[data-anim="side-left"] .legL{animation:sideL .55s ease-in-out infinite alternate}
+  .fig[data-anim="side-right"] .legR{animation:sideR .55s ease-in-out infinite alternate}
+  .fig[data-anim="tiptoe-left"] .legL,.fig[data-anim="tiptoe-right"] .legR{animation:tip .5s ease-in-out infinite alternate}
+  .fig[data-anim="clap"] .armL{animation:clapL .32s ease-in-out infinite alternate}
+  .fig[data-anim="clap"] .armR{animation:clapR .32s ease-in-out infinite alternate}
+  @keyframes lift{from{transform:translateY(0)}to{transform:translateY(-9px)}}
+  @keyframes front{from{transform:translate(0,0)}to{transform:translate(0,5px) scale(1.06)}}
+  @keyframes sideL{from{transform:translateX(0)}to{transform:translateX(-10px)}}
+  @keyframes sideR{from{transform:translateX(0)}to{transform:translateX(10px)}}
+  @keyframes tip{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+  @keyframes clapL{from{transform:rotate(0deg)}to{transform:rotate(-26deg)}}
+  @keyframes clapR{from{transform:rotate(0deg)}to{transform:rotate(26deg)}}
+  @media (prefers-reduced-motion:reduce){
+    .fig *{animation:none!important}
+    .prompt.hit{animation:none;opacity:0}
+  }
+
+  /* overlays */
+  .overlay{position:fixed;inset:0;background:rgba(8,10,26,.78);z-index:50;
+    display:flex;align-items:center;justify-content:center;padding:18px}
+  .sheet{background:var(--panel);border:3px solid var(--line);border-radius:26px;
+    max-width:520px;width:100%;padding:30px 28px;text-align:center;
+    box-shadow:0 30px 70px rgba(0,0,0,.55)}
+  .sheet h2{margin:0 0 8px;font-size:34px;font-weight:900}
+  .sheet p{color:var(--muted);font-size:18px;line-height:1.65;margin:0 0 18px}
+  .sheet .bigstars{display:flex;justify-content:center;gap:6px;margin:6px 0 10px;flex-wrap:wrap}
+  .sheet .bigstars svg{width:40px;height:40px}
+  .sheet .btncol{margin-top:6px}
+
+  @media (max-width:860px){
+    .postures{grid-template-columns:1fr}
+    .modes{grid-template-columns:1fr}
+    .gamestage.follow{grid-template-columns:1fr}
+    .gamestage.follow .democard{flex-direction:row;text-align:left}
+    .gamestage.follow .democard .fig{width:104px;height:128px}
+    .gamestage.follow .democard .fig svg{height:118px}
+    .gamestage.follow .democard .actname{font-size:30px}
+    .levels{grid-template-columns:1fr}
+    .calibgrid{grid-template-columns:1fr}
+    .gamestage{grid-template-columns:1fr}
+    .lanes{height:58vh;min-height:440px}
+    .gamecol{flex-direction:row;flex-wrap:wrap}
+    .pip{flex:1 1 46%;aspect-ratio:4/3}
+    .democard{flex:1 1 46%}
+    .sensrow{flex:1 1 100%}
+    .prompt{width:88px;height:88px;margin-left:-44px;border-radius:24px}
+    .prompt svg{width:36px;height:36px}
+    .prompt .ptext{font-size:17px}
+    .hitframe{bottom:92px;height:92px}
+    .volbox input[type=range]{width:80px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= SETUP ================= -->
+  <section id="screen-setup">
+    <div class="topbar">
+      <span class="phasebadge play" style="font-size:15px">鏡頭判定 ＋ 免鏡頭跟練</span>
+      <div class="spacer"></div>
+      <div class="volbox">
+        <label for="vol-setup">音量</label>
+        <input id="vol-setup" type="range" min="0" max="100" value="75" aria-label="音量">
+      </div>
+      <button class="chipbtn" id="fs-setup" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        全螢幕
+      </button>
+    </div>
+
+    <h1>今天怎麼練？</h1>
+    <p class="lede">先選姿勢，再選玩法。提示會從上面掉下來，碰到發光框時做動作：
+      <b class="g">綠色＝左腳</b>、<b class="b">藍色＝右腳</b>、<b class="a">黃色＝拍手</b>。</p>
+
+    <div class="postures" role="group" aria-label="選擇姿勢">
+      <button class="posture" id="posture-seated" type="button" aria-pressed="true">
+        <span class="fig" id="fig-seated-card"></span>
+        <span>
+          <h2>坐姿</h2>
+          <p>坐在穩固的椅子上，雙腳平放地面。適合一對一治療與居家練習。</p>
+          <span class="acts"><span>踏步</span><span>前點</span><span>側點</span><span>踮腳</span><span>拍手</span></span>
+        </span>
+        <span class="pick" aria-hidden="true">✓</span>
+      </button>
+      <button class="posture" id="posture-standing" type="button" aria-pressed="false">
+        <span class="fig" id="fig-standing-card"></span>
+        <span>
+          <h2>站姿</h2>
+          <p>站著跟著節奏踏步，請扶著扶手、椅背或桌邊，並有人陪同。</p>
+          <span class="acts"><span>踏步</span><span>側踏</span><span>前點</span><span>踮腳</span><span>拍手</span></span>
+        </span>
+        <span class="pick" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <div class="safety hidden" id="standing-safety">
+      <b>站姿安全提醒：</b>開始前請先扶好扶手、椅背或穩固桌邊，旁邊最好有人陪同；
+      地面保持乾燥、沒有雜物。覺得頭暈或不穩時，立刻扶好坐下休息，不用勉強完成。
+      <br>
+      <button class="confirm" id="safety-confirm" type="button" aria-pressed="false">我已扶好扶手／有人陪同</button>
+    </div>
+
+    <div class="modes" role="group" aria-label="選擇玩法">
+      <button class="modecard" id="mode-camera" type="button" aria-pressed="true">
+        <span class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="#2ee66b" stroke-width="2" stroke-linecap="round"><path d="M3 8h3l2-2.5h8L18 8h3v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></span>
+        <span>
+          <h2>鏡頭感應判定</h2>
+          <p>前置鏡頭感應腳步，命中給星星、沒命中不扣分。適合一對一治療與居家練習。</p>
+        </span>
+        <span class="pick" aria-hidden="true">✓</span>
+      </button>
+      <button class="modecard" id="mode-follow" type="button" aria-pressed="false">
+        <span class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="#ff5d8f" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="8" r="2.5"/><path d="M3.5 20c.6-3.4 2.3-5 4.5-5s3.9 1.6 4.5 5M14.5 15.4c2.9-.6 5.2 1.1 6 4.6"/></svg></span>
+        <span>
+          <h2>不用鏡頭跟著練</h2>
+          <p>不開相機、不判定對錯，示範人物全程陪做，跟著音樂節奏動就好。適合團體帶領與投影大螢幕。</p>
+        </span>
+        <span class="pick" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <div class="speedrow" role="group" aria-label="選擇速度">
+      <span class="slabel">速度</span>
+      <button class="speedchip" type="button" data-speed="1.3" aria-pressed="false">慢一點</button>
+      <button class="speedchip" type="button" data-speed="1" aria-pressed="true">標準</button>
+      <button class="speedchip" type="button" data-speed="0.8" aria-pressed="false">快一點</button>
+      <span class="snote">兩種玩法共用，遊戲中切換模式也會保留</span>
+    </div>
+
+    <div class="levels">
+      <div class="levelcard"><div class="lv">LEVEL 1</div><h3>暖身踏步</h3>
+        <p>踏步＋前點，速度最慢。鏡頭版先看示範再自己做；跟練版直接跟著做。</p></div>
+      <div class="levelcard"><div class="lv">LEVEL 2</div><h3>左右開步</h3>
+        <p>加入<span id="lv2-side">側點</span>，速度加快一點。</p></div>
+      <div class="levelcard"><div class="lv">LEVEL 3</div><h3>踮腳拍手</h3>
+        <p>加入踮腳＋拍手，節奏最快，挑戰完成整首。</p></div>
+    </div>
+
+    <div class="startrow">
+      <button class="bigbtn" id="btn-start" type="button">開啟鏡頭並校正</button>
+      <p class="note" id="start-note">鏡頭只在本機感應動作，不會錄影或上傳。平板／筆電請橫放，
+        讓雙腳和雙手都進到畫面裡。</p>
+    </div>
+  </section>
+
+  <!-- ================= CALIBRATION ================= -->
+  <section id="screen-calib" class="hidden">
+    <div class="topbar">
+      <span class="lvl" style="font-size:24px;font-weight:900" id="calib-title">坐姿校正</span>
+      <div class="spacer"></div>
+      <button class="chipbtn" id="fs-calib" type="button">全螢幕</button>
+      <button class="chipbtn" id="calib-back" type="button">返回</button>
+    </div>
+    <div class="calibgrid">
+      <div class="camstage" id="camstage">
+        <video id="cam-video" playsinline muted></video>
+        <canvas id="cam-canvas"></canvas>
+        <div class="frameguide"></div>
+        <div class="cammsg hidden" id="cam-msg"></div>
+        <div class="countdown hidden" id="calib-count">3</div>
+      </div>
+      <div class="sidecard">
+        <h2>校正站／坐姿</h2>
+        <ol id="calib-steps"></ol>
+        <div class="statusline"><span class="dot" id="st-pose"></span><span id="st-pose-t">等待鏡頭畫面…</span></div>
+        <div class="statusline"><span class="dot" id="st-feet"></span><span id="st-feet-t">雙腳要進到畫面裡</span></div>
+        <div class="statusline"><span class="dot" id="st-center"></span><span id="st-center-t">身體置中、距離剛好</span></div>
+        <div class="meterwrap">
+          <div class="mlabel"><span>動作幅度（抬腳試試）</span><span>白線＝判定門檻</span></div>
+          <div class="meter"><div class="fill" id="amp-fill"></div><div class="thresh"></div></div>
+        </div>
+        <div class="btncol">
+          <button class="bigbtn" id="btn-calibrate" type="button">開始 3 秒校正</button>
+          <button class="ghostbtn" id="btn-calib-follow" type="button">感應不到，改不用鏡頭跟著練</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section id="screen-game" class="hidden">
+    <div class="hud">
+      <span class="lvl" id="hud-level">第 1 關</span>
+      <span class="phasebadge demo" id="hud-phase">先看示範</span>
+      <span class="starpill" id="hud-starpill" aria-label="星星數">
+        <svg viewBox="0 0 24 24" fill="#ffb52e"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>
+        <span id="hud-stars">0</span>
+      </span>
+      <div class="progress" aria-hidden="true"><div class="fill" id="hud-progress"></div></div>
+      <button class="chipbtn hidden" id="btn-skip-demo" type="button">跳過示範</button>
+      <button class="chipbtn" id="btn-pause" type="button">暫停</button>
+      <button class="chipbtn" id="btn-recalib" type="button">重新校正</button>
+      <button class="chipbtn" id="btn-switch-mode" type="button">改不用鏡頭跟著練</button>
+      <div class="volbox">
+        <label for="vol-game">音量</label>
+        <input id="vol-game" type="range" min="0" max="100" value="75" aria-label="音量">
+      </div>
+      <button class="chipbtn" id="fs-game" type="button">全螢幕</button>
+    </div>
+
+    <div class="gamestage" id="gamestage">
+      <div class="lanes" id="lanes">
+        <div class="lane l"><div class="lanelabel">左腳</div></div>
+        <div class="lane c"><div class="lanelabel">拍手</div></div>
+        <div class="lane r"><div class="lanelabel">右腳</div></div>
+        <div class="hitframe" id="hitframe"></div>
+        <div class="praise" id="praise"></div>
+        <div class="touchrow">
+          <button class="touchbtn tl" id="touch-left" type="button">左腳動作<small>觸控備援</small></button>
+          <button class="touchbtn tc" id="touch-clap" type="button">拍手<small>觸控備援</small></button>
+          <button class="touchbtn tr" id="touch-right" type="button">右腳動作<small>觸控備援</small></button>
+        </div>
+      </div>
+
+      <div class="gamecol">
+        <div class="pip" id="pip">
+          <span class="piplabel" id="pip-label">鏡頭感應中</span>
+          <video id="pip-video" playsinline muted></video>
+          <canvas id="pip-canvas"></canvas>
+          <div class="touchonly hidden" id="pip-touchonly">不用鏡頭<br>跟著示範人物一起做</div>
+        </div>
+        <div class="democard">
+          <div class="fig" id="demo-fig"></div>
+          <div>
+            <div class="now" id="demo-now">示範動作</div>
+            <div class="actname" id="demo-act">準備開始</div>
+            <div class="acttip" id="demo-tip">提示碰到發光框時做動作</div>
+          </div>
+        </div>
+        <div class="sensrow" id="sensrow">
+          <label for="sens">感應靈敏度 <span id="sens-val">標準</span></label>
+          <input id="sens" type="range" min="60" max="150" value="100" aria-label="感應靈敏度">
+          <div class="meterwrap" style="margin-top:2px">
+            <div class="mlabel"><span>目前動作幅度</span><span>白線＝判定門檻</span></div>
+            <div class="meter"><div class="fill" id="amp-fill-game"></div><div class="thresh"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- pause / level done / final overlay -->
+<div class="overlay hidden" id="overlay">
+  <div class="sheet">
+    <h2 id="ov-title">暫停</h2>
+    <div class="bigstars" id="ov-stars"></div>
+    <p id="ov-text"></p>
+    <div class="btncol" id="ov-buttons"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   坐姿／站姿腳步跳舞機 — 鏡頭感應判定版
+   MediaPipe Pose landmarks:
+   11/12 shoulders, 15/16 wrists, 23/24 hips, 25/26 knees,
+   27/28 ankles, 29/30 heels, 31/32 foot index (toes)
+   Anatomical left = landmark 27 side. Preview is mirrored,
+   so display x = 1 - raw x; anatomical left appears on the
+   left of the mirrored preview (like a real mirror).
+   ============================================================ */
+var $ = function(id){ return document.getElementById(id); };
+
+var ACTIONS = {
+  march:  {name:"踏步", tip:"把腳抬起來，再輕輕放下"},
+  front:  {name:"前點", tip:"腳往前伸，腳尖點地再收回"},
+  side:   {name:"側點", tip:"腳往旁邊打開，點地再收回"},
+  sidestep:{name:"側踏", tip:"腳往旁邊踏一步，再收回來"},
+  tiptoe: {name:"踮腳", tip:"腳尖不動，腳跟抬起來"},
+  clap:   {name:"拍手", tip:"雙手在胸前拍一下"}
+};
+var LEVELS = [
+  {title:"暖身踏步", beat:1600, fall:3200, win:680, count:12,
+   seated:["march","front"], standing:["march","front"]},
+  {title:"左右開步", beat:1350, fall:2700, win:600, count:14,
+   seated:["march","front","side"], standing:["march","front","sidestep"]},
+  {title:"踮腳拍手", beat:1120, fall:2240, win:540, count:16,
+   seated:["march","front","side","tiptoe","clap"],
+   standing:["march","front","sidestep","tiptoe","clap"]}
+];
+var PRAISE = ["好棒！","做得好！","就是這樣！","太厲害了！","節奏抓到了！","漂亮！","繼續保持！","好有精神！"];
+var STAR_SVG = '<svg viewBox="0 0 24 24" fill="#ffb52e"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>';
+function footSVG(flip){
+  return '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"'+(flip?' style="transform:scaleX(-1)"':'')+'>'+
+    '<ellipse cx="22" cy="30" rx="10" ry="15" transform="rotate(-12 22 30)"/>'+
+    '<circle cx="12" cy="12" r="4.6"/><circle cx="21" cy="9" r="4"/><circle cx="29" cy="10" r="3.5"/>'+
+    '<circle cx="36" cy="13" r="3"/><circle cx="41" cy="18" r="2.5"/></svg>';
+}
+function handSVG(){
+  return '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">'+
+    '<path d="M14 44V22a4 4 0 0 1 8 0V12a4 4 0 0 1 8 0v10V10a4 4 0 0 1 8 0v16c0 10-6 18-13 18S14 40 14 44z" opacity=".92"/>'+
+    '<path d="M6 20l-3-4M42 20l3-4M24 4V1" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg>';
+}
+function figureSVG(posture){
+  /* Simple friendly figure; legs/arms are groups the CSS animates. */
+  var skin="#ffd9b3", shirt="#35a7ff", pants="#2ee66b", shoeL="#2ee66b", shoeR="#35a7ff";
+  if(posture==="seated"){
+    return '<svg viewBox="0 0 100 124" aria-hidden="true">'+
+      '<rect x="22" y="58" width="8" height="52" rx="3" fill="#5a6396"/>'+
+      '<rect x="18" y="56" width="52" height="9" rx="4" fill="#39437c"/>'+
+      '<circle cx="46" cy="18" r="13" fill="'+skin+'"/>'+
+      '<path d="M33 16a13 13 0 0 1 26 0l-2-7a15 15 0 0 0-22 0z" fill="#4a3525"/>'+
+      '<rect x="34" y="30" width="24" height="30" rx="9" fill="'+shirt+'"/>'+
+      '<g class="armL" style="transform-origin:36px 36px"><rect x="26" y="34" width="9" height="30" rx="4.5" fill="'+shirt+'"/><circle cx="30" cy="66" r="5.5" fill="'+skin+'"/></g>'+
+      '<g class="armR" style="transform-origin:56px 36px"><rect x="57" y="34" width="9" height="30" rx="4.5" fill="'+shirt+'"/><circle cx="62" cy="66" r="5.5" fill="'+skin+'"/></g>'+
+      '<g class="legL"><rect x="34" y="56" width="30" height="11" rx="5.5" fill="'+pants+'"/><rect x="58" y="62" width="10" height="38" rx="5" fill="'+pants+'"/><ellipse cx="66" cy="104" rx="11" ry="6" fill="'+shoeL+'"/></g>'+
+      '<g class="legR"><rect x="40" y="66" width="28" height="11" rx="5.5" fill="#25c25c"/><rect x="64" y="72" width="10" height="32" rx="5" fill="#25c25c"/><ellipse cx="72" cy="108" rx="11" ry="6" fill="'+shoeR+'"/></g>'+
+      '</svg>';
+  }
+  return '<svg viewBox="0 0 100 124" aria-hidden="true">'+
+    '<rect x="6" y="52" width="88" height="7" rx="3.5" fill="#8a5a12"/>'+
+    '<rect x="8" y="52" width="7" height="58" rx="3" fill="#5a6396"/><rect x="85" y="52" width="7" height="58" rx="3" fill="#5a6396"/>'+
+    '<circle cx="50" cy="16" r="13" fill="'+skin+'"/>'+
+    '<path d="M37 14a13 13 0 0 1 26 0l-2-7a15 15 0 0 0-22 0z" fill="#4a3525"/>'+
+    '<rect x="38" y="28" width="24" height="32" rx="9" fill="'+shirt+'"/>'+
+    '<g class="armL" style="transform-origin:40px 34px"><rect x="28" y="32" width="9" height="28" rx="4.5" fill="'+shirt+'"/><circle cx="30" cy="62" r="5.5" fill="'+skin+'"/></g>'+
+    '<g class="armR" style="transform-origin:60px 34px"><rect x="63" y="32" width="9" height="28" rx="4.5" fill="'+shirt+'"/><circle cx="70" cy="62" r="5.5" fill="'+skin+'"/></g>'+
+    '<g class="legL"><rect x="39" y="58" width="11" height="44" rx="5.5" fill="'+pants+'"/><ellipse cx="42" cy="106" rx="11" ry="6" fill="'+shoeL+'"/></g>'+
+    '<g class="legR"><rect x="51" y="58" width="11" height="44" rx="5.5" fill="#25c25c"/><ellipse cx="59" cy="106" rx="11" ry="6" fill="'+shoeR+'"/></g>'+
+    '</svg>';
+}
+$("fig-seated-card").innerHTML = figureSVG("seated");
+$("fig-standing-card").innerHTML = figureSVG("standing");
+
+/* ---------------- state ---------------- */
+var state = {
+  posture:"seated", safetyOK:false,
+  mode:"camera",           // camera | follow
+  speed:1,                 // beat multiplier, shared by both modes
+  afterCalib:null, calibFromFollow:false,
+  level:0, phase:"demo",   // demo | play
+  stars:0, levelStars:0, judged:0, total:0, combo:0, praiseIdx:0,
+  prompts:[], startAt:0, nextBeatAt:0, beatCount:0,
+  paused:false, pausedAt:0, running:false,
+  baseline:null, sens:1.0, volume:0.75,
+  triggers:[],             // {action, side, t}
+  recalibrating:false
+};
+var stream=null, pose=null, poseBusy=false, lastLandmarks=null, lastPoseAt=0;
+var calibSamples=null, calibUntil=0;
+var smooth={};             // smoothed landmark positions by index
+var actionState={};        // hysteresis flags "march-left" etc.
+
+/* ---------------- audio ---------------- */
+var AC=null, masterGain=null;
+function ensureAudio(){
+  if(AC){ if(AC.state==="suspended") AC.resume(); return; }
+  try{
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    masterGain=AC.createGain(); masterGain.gain.value=state.volume;
+    masterGain.connect(AC.destination);
+  }catch(e){ AC=null; }
+}
+function tone(freq,dur,type,vol,when,slideTo){
+  if(!AC) return;
+  var t=AC.currentTime+(when||0);
+  var o=AC.createOscillator(), g=AC.createGain();
+  o.type=type||"sine"; o.frequency.setValueAtTime(freq,t);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol||0.3,t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g); g.connect(masterGain); o.start(t); o.stop(t+dur+0.05);
+}
+function kick(){ tone(120,0.16,"sine",0.55,0,48); }
+function hat(){ tone(6200,0.045,"square",0.05); }
+function bassNote(i){
+  var notes=[131,131,165,196,131,131,175,147];
+  tone(notes[i%notes.length],0.34,"triangle",0.22);
+}
+function hitSound(){
+  tone(784,0.14,"sine",0.32); tone(1047,0.2,"sine",0.32,0.07); tone(1568,0.3,"sine",0.22,0.14);
+}
+function missSound(){ tone(330,0.22,"sine",0.12,0,262); }
+function fanfare(){
+  [523,659,784,1047].forEach(function(f,i){ tone(f,0.34,"triangle",0.3,i*0.13); });
+}
+function speak(text){
+  try{
+    if(!window.speechSynthesis || state.volume<=0.02) return;
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang="zh-TW"; u.rate=0.95; u.pitch=1.15; u.volume=state.volume;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function setVolume(v){
+  state.volume=v;
+  if(masterGain) masterGain.gain.value=v;
+  $("vol-setup").value=Math.round(v*100);
+  $("vol-game").value=Math.round(v*100);
+}
+$("vol-setup").addEventListener("input",function(){ ensureAudio(); setVolume(this.value/100); });
+$("vol-game").addEventListener("input",function(){ ensureAudio(); setVolume(this.value/100); });
+
+function toggleFullscreen(){
+  try{
+    if(document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }catch(e){}
+}
+["fs-setup","fs-calib","fs-game"].forEach(function(id){
+  $(id).addEventListener("click",toggleFullscreen);
+});
+
+/* ---------------- screens ---------------- */
+function showScreen(name){
+  ["setup","calib","game"].forEach(function(s){
+    $("screen-"+s).classList.toggle("hidden",s!==name);
+  });
+  window.scrollTo(0,0);
+}
+function setPosture(p){
+  state.posture=p;
+  $("posture-seated").setAttribute("aria-pressed",p==="seated"?"true":"false");
+  $("posture-standing").setAttribute("aria-pressed",p==="standing"?"true":"false");
+  $("posture-seated").querySelector(".pick").textContent = p==="seated"?"✓":"";
+  $("posture-standing").querySelector(".pick").textContent = p==="standing"?"✓":"";
+  $("standing-safety").classList.toggle("hidden",p!=="standing");
+  $("lv2-side").textContent = p==="standing"?"側踏":"側點";
+  updateStartBtn();
+}
+function updateStartBtn(){
+  var ok = state.posture==="seated" || state.safetyOK;
+  $("btn-start").disabled=!ok;
+  $("btn-start").textContent = !ok ? "請先確認站姿安全"
+    : state.mode==="follow" ? "開始跟著練" : "開啟鏡頭並校正";
+  $("start-note").textContent = state.mode==="follow"
+    ? "不用開相機，也不會判定對錯。投影到大螢幕，大家一起跟著示範人物和節奏做。"
+    : "鏡頭只在本機感應動作，不會錄影或上傳。平板／筆電請橫放，讓雙腳和雙手都進到畫面裡。";
+}
+function setMode(m){
+  state.mode=m;
+  $("mode-camera").setAttribute("aria-pressed",m==="camera"?"true":"false");
+  $("mode-follow").setAttribute("aria-pressed",m==="follow"?"true":"false");
+  $("mode-camera").querySelector(".pick").textContent=m==="camera"?"✓":"";
+  $("mode-follow").querySelector(".pick").textContent=m==="follow"?"✓":"";
+  updateStartBtn();
+}
+$("mode-camera").addEventListener("click",function(){ setMode("camera"); });
+$("mode-follow").addEventListener("click",function(){ setMode("follow"); });
+document.querySelectorAll(".speedchip").forEach(function(chip){
+  chip.addEventListener("click",function(){
+    state.speed=parseFloat(chip.dataset.speed);
+    document.querySelectorAll(".speedchip").forEach(function(c){
+      c.setAttribute("aria-pressed",c===chip?"true":"false");
+    });
+  });
+});
+$("posture-seated").addEventListener("click",function(){ setPosture("seated"); });
+$("posture-standing").addEventListener("click",function(){ setPosture("standing"); });
+$("safety-confirm").addEventListener("click",function(){
+  state.safetyOK=!state.safetyOK;
+  this.setAttribute("aria-pressed",state.safetyOK?"true":"false");
+  this.textContent = state.safetyOK ? "✓ 已扶好扶手／有人陪同" : "我已扶好扶手／有人陪同";
+  updateStartBtn();
+});
+
+/* ---------------- camera + pose ---------------- */
+function camMessage(html){
+  var m=$("cam-msg");
+  if(html){ m.innerHTML=html; m.classList.remove("hidden"); }
+  else m.classList.add("hidden");
+}
+function startCamera(){
+  return new Promise(function(resolve,reject){
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      reject(new Error("no-camera-api")); return;
+    }
+    navigator.mediaDevices.getUserMedia({
+      video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}},audio:false
+    }).then(function(s){
+      stream=s;
+      ["cam-video","pip-video"].forEach(function(id){
+        var v=$(id); v.srcObject=s;
+        var p=v.play(); if(p&&p.catch) p.catch(function(){});
+      });
+      resolve(s);
+    }).catch(reject);
+  });
+}
+function initPose(){
+  if(pose) return true;
+  if(typeof Pose==="undefined") return false;
+  pose=new Pose({locateFile:function(f){
+    return "https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/"+f;
+  }});
+  pose.setOptions({modelComplexity:1,smoothLandmarks:true,
+    minDetectionConfidence:0.5,minTrackingConfidence:0.5});
+  pose.onResults(onPoseResults);
+  return true;
+}
+var poseLoopRunning=false;
+function poseLoop(){
+  if(poseLoopRunning) return;
+  poseLoopRunning=true;
+  function step(){
+    requestAnimationFrame(step);
+    if(!pose || !stream || poseBusy) return;
+    var v = !$("screen-calib").classList.contains("hidden") ? $("cam-video") : $("pip-video");
+    if(v.readyState<2) return;
+    poseBusy=true;
+    pose.send({image:v}).then(function(){ poseBusy=false; })
+      .catch(function(){ poseBusy=false; });
+  }
+  step();
+}
+function disp(lm){ return {x:1-lm.x, y:lm.y, z:lm.z||0, v:(lm.visibility==null?1:lm.visibility)}; }
+function onPoseResults(res){
+  if(!res.poseLandmarks){ lastLandmarks=null; updateCalibStatus(); drawSkeleton(); return; }
+  lastLandmarks=res.poseLandmarks;
+  lastPoseAt=performance.now();
+  /* smooth key points */
+  [11,12,15,16,23,24,25,26,27,28,29,30,31,32].forEach(function(i){
+    var d=disp(res.poseLandmarks[i]);
+    if(!smooth[i]) smooth[i]=d;
+    else{
+      smooth[i].x=smooth[i].x*0.55+d.x*0.45;
+      smooth[i].y=smooth[i].y*0.55+d.y*0.45;
+      smooth[i].z=smooth[i].z*0.55+d.z*0.45;
+      smooth[i].v=d.v;
+    }
+  });
+  if(calibSamples && performance.now()<calibUntil){
+    calibSamples.push(snapshotPoints());
+  }
+  detectActions();
+  updateCalibStatus();
+  drawSkeleton();
+  updateAmplitude();
+}
+function snapshotPoints(){
+  var o={};
+  [11,12,15,16,23,24,27,28,29,30,31,32].forEach(function(i){
+    if(smooth[i]) o[i]={x:smooth[i].x,y:smooth[i].y,z:smooth[i].z,v:smooth[i].v};
+  });
+  return o;
+}
+function bodyScale(pts){
+  pts=pts||smooth;
+  if(pts[11]&&pts[12]){
+    var d=Math.hypot(pts[11].x-pts[12].x,pts[11].y-pts[12].y);
+    if(d>0.05) return d;
+  }
+  if(pts[23]&&pts[24]){
+    var h=Math.hypot(pts[23].x-pts[24].x,pts[23].y-pts[24].y);
+    if(h>0.03) return h*1.5;
+  }
+  return 0.3;
+}
+function feetVisible(){
+  return !!(smooth[27]&&smooth[28]&&smooth[31]&&smooth[32]&&
+    smooth[27].v>0.4&&smooth[28].v>0.4&&smooth[31].v>0.35&&smooth[32].v>0.35);
+}
+function drawSkeleton(){
+  [["cam-canvas","cam-video"],["pip-canvas","pip-video"]].forEach(function(pair){
+    var c=$(pair[0]), v=$(pair[1]);
+    if(!c||!v) return;
+    var w=c.clientWidth,h=c.clientHeight;
+    if(!w||!h) return;
+    if(c.width!==w*2){ c.width=w*2; c.height=h*2; }
+    var ctx=c.getContext("2d");
+    ctx.clearRect(0,0,c.width,c.height);
+    if(!lastLandmarks) return;
+    /* object-fit:cover mapping */
+    var vw=v.videoWidth||1280, vh=v.videoHeight||720;
+    var scale=Math.max(c.width/vw,c.height/vh);
+    var ox=(c.width-vw*scale)/2, oy=(c.height-vh*scale)/2;
+    function px(p){ return [ox+p.x*vw*scale, oy+p.y*vh*scale]; }
+    var links=[[11,12],[11,23],[12,24],[23,24],[23,25],[24,26],[25,27],[26,28],
+               [27,29],[28,30],[27,31],[28,32],[11,15],[12,16]];
+    ctx.lineWidth=5; ctx.strokeStyle="rgba(255,255,255,.75)"; ctx.lineCap="round";
+    links.forEach(function(l){
+      if(!smooth[l[0]]||!smooth[l[1]]) return;
+      var a=px(smooth[l[0]]), b=px(smooth[l[1]]);
+      ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
+    });
+    [[27,"#2ee66b"],[31,"#2ee66b"],[28,"#35a7ff"],[32,"#35a7ff"],
+     [15,"#ffb52e"],[16,"#ffb52e"]].forEach(function(pt){
+      if(!smooth[pt[0]]) return;
+      var a=px(smooth[pt[0]]);
+      ctx.beginPath(); ctx.arc(a[0],a[1],13,0,Math.PI*2);
+      ctx.fillStyle=pt[1]; ctx.fill();
+      ctx.lineWidth=4; ctx.strokeStyle="#fff"; ctx.stroke();
+    });
+  });
+}
+
+/* ---------------- action detection ----------------
+   Metrics are normalized by shoulder width (body scale),
+   so distance from the camera does not change the demand. */
+var THRESH={march:0.17, frontY:0.13, frontZ:0.20, side:0.15, tiptoe:0.10};
+function footMetrics(side){
+  var b=state.baseline; if(!b) return null;
+  var ai=side==="left"?27:28, hi=side==="left"?29:30, ti=side==="left"?31:32;
+  if(!smooth[ai]||!smooth[hi]||!smooth[ti]||!b[ai]||!b[hi]||!b[ti]) return null;
+  var S=bodyScale();
+  var outward = side==="left" ? (b[ai].x-smooth[ai].x) : (smooth[ai].x-b[ai].x);
+  var outwardToe = side==="left" ? (b[ti].x-smooth[ti].x) : (smooth[ti].x-b[ti].x);
+  return {
+    ankleLift:(b[ai].y-smooth[ai].y)/S,
+    toeLift:(b[ti].y-smooth[ti].y)/S,
+    heelLift:(b[hi].y-smooth[hi].y)/S,
+    frontY:(smooth[ti].y-b[ti].y)/S,
+    frontZ:(b[ti].z-smooth[ti].z)/S,
+    side:Math.max(outward,outwardToe)/S,
+    vis:Math.min(smooth[ai].v,smooth[ti].v)
+  };
+}
+function clapMetric(){
+  if(!smooth[15]||!smooth[16]) return null;
+  var S=bodyScale();
+  var dist=Math.hypot(smooth[15].x-smooth[16].x,smooth[15].y-smooth[16].y)/S;
+  var hipY=(smooth[23]&&smooth[24])?(smooth[23].y+smooth[24].y)/2:0.75;
+  var raised=(smooth[15].y<hipY+0.05&&smooth[16].y<hipY+0.05);
+  return {dist:dist,raised:raised,vis:Math.min(smooth[15].v,smooth[16].v)};
+}
+function currentAmplitude(){
+  /* 0..~1.6 relative to threshold, for the meter */
+  if(!state.baseline){
+    /* pre-calibration: show raw foot movement from a rolling reference */
+    return preCalibAmp();
+  }
+  var best=0;
+  ["left","right"].forEach(function(side){
+    var m=footMetrics(side); if(!m) return;
+    best=Math.max(best,
+      m.ankleLift/THRESH.march, m.side/THRESH.side,
+      m.frontY/THRESH.frontY, m.heelLift/THRESH.tiptoe);
+  });
+  var c=clapMetric();
+  if(c&&c.raised) best=Math.max(best,(0.9-c.dist)/0.45);
+  return best*state.sens;
+}
+var rollingRef=null;
+function preCalibAmp(){
+  if(!smooth[27]||!smooth[28]) return 0;
+  if(!rollingRef) rollingRef={l:smooth[27].y,r:smooth[28].y};
+  rollingRef.l+=(smooth[27].y-rollingRef.l)*0.02;
+  rollingRef.r+=(smooth[28].y-rollingRef.r)*0.02;
+  var S=bodyScale();
+  return Math.max(Math.abs(smooth[27].y-rollingRef.l),
+                  Math.abs(smooth[28].y-rollingRef.r))/S/THRESH.march*state.sens;
+}
+function updateAmplitude(){
+  var pct=Math.min(100,currentAmplitude()/1.6*100);
+  $("amp-fill").style.width=pct+"%";
+  $("amp-fill-game").style.width=pct+"%";
+}
+function emitTrigger(action,side){
+  state.triggers.push({action:action,side:side,t:performance.now()});
+  if(state.triggers.length>40) state.triggers.shift();
+}
+function detectActions(){
+  if(!state.baseline || state.mode!=="camera") return;
+  var k=1/state.sens; /* higher sensitivity -> lower thresholds */
+  ["left","right"].forEach(function(side){
+    var m=footMetrics(side);
+    if(!m||m.vis<0.3) return;
+    var cand=[
+      {a:"march",   score:m.ankleLift/(THRESH.march*k),
+       on:m.ankleLift>THRESH.march*k && m.toeLift>THRESH.march*0.45*k},
+      {a: state.posture==="standing"?"sidestep":"side",
+       score:m.side/(THRESH.side*k), on:m.side>THRESH.side*k},
+      {a:"front",   score:Math.max(m.frontY/(THRESH.frontY*k),m.frontZ/(THRESH.frontZ*k)),
+       on:(m.frontY>THRESH.frontY*k||m.frontZ>THRESH.frontZ*k) && m.toeLift<THRESH.march*0.6*k},
+      {a:"tiptoe",  score:m.heelLift/(THRESH.tiptoe*k),
+       on:m.heelLift>THRESH.tiptoe*k && m.toeLift<THRESH.march*0.55*k && m.side<THRESH.side*k}
+    ];
+    cand.sort(function(x,y){return y.score-x.score;});
+    cand.forEach(function(c){
+      var key=c.a+"-"+side;
+      if(c.on && !actionState[key] && c===cand[0]){
+        actionState[key]=true;
+        emitTrigger(c.a,side);
+      }else if(!c.on && c.score<0.5){
+        actionState[key]=false;
+      }
+    });
+  });
+  var c=clapMetric();
+  if(c&&c.vis>0.3){
+    var on=c.raised && c.dist<0.48/state.sens;
+    if(on&&!actionState["clap"]){ actionState["clap"]=true; emitTrigger("clap","both"); }
+    else if(c.dist>0.75/state.sens) actionState["clap"]=false;
+  }
+}
+
+/* ---------------- calibration ---------------- */
+function calibStepsHTML(){
+  if(state.posture==="seated"){
+    return "<li>坐在穩固的椅子上，雙腳平放地面</li>"+
+           "<li>裝置放低一點、往後退，讓<b>雙腳和雙手</b>都進畫面</li>"+
+           "<li>保持不動，按下校正鈕 3 秒</li>";
+  }
+  return "<li>扶好扶手或椅背，雙腳與肩同寬站好</li>"+
+         "<li>往後退，讓<b>全身、雙腳和雙手</b>都進畫面</li>"+
+         "<li>保持不動，按下校正鈕 3 秒</li>";
+}
+function openCalibration(recalib){
+  state.recalibrating=!!recalib;
+  $("calib-title").textContent=(state.posture==="seated"?"坐姿":"站姿")+
+    (recalib?"重新校正":"校正");
+  $("calib-steps").innerHTML=calibStepsHTML();
+  showScreen("calib");
+  updateCalibStatus();
+}
+function setStatus(dotId,textId,cls,text){
+  $(dotId).className="dot"+(cls?" "+cls:"");
+  $(textId).textContent=text;
+}
+function updateCalibStatus(){
+  if($("screen-calib").classList.contains("hidden")) return;
+  var hasPose=!!lastLandmarks && performance.now()-lastPoseAt<1200;
+  if(!stream){ setStatus("st-pose","st-pose-t","warn","鏡頭尚未開啟"); return; }
+  if(!hasPose){
+    setStatus("st-pose","st-pose-t","warn","還沒看到人，請站／坐在鏡頭前");
+    setStatus("st-feet","st-feet-t","","雙腳要進到畫面裡");
+    setStatus("st-center","st-center-t","","身體置中、距離剛好");
+    return;
+  }
+  setStatus("st-pose","st-pose-t","ok","已偵測到身體");
+  if(feetVisible()) setStatus("st-feet","st-feet-t","ok","雙腳都在畫面裡");
+  else setStatus("st-feet","st-feet-t","warn","雙腳還沒進畫面：裝置放低或往後退");
+  var hipX=(smooth[23]&&smooth[24])?(smooth[23].x+smooth[24].x)/2:0.5;
+  var S=bodyScale();
+  if(Math.abs(hipX-0.5)>0.22)
+    setStatus("st-center","st-center-t","warn","請往畫面中間移動一點");
+  else if(S>0.55)
+    setStatus("st-center","st-center-t","warn","太近了，請往後退一點");
+  else if(S<0.16)
+    setStatus("st-center","st-center-t","warn","太遠了，請靠近一點");
+  else
+    setStatus("st-center","st-center-t","ok","位置剛好，可以校正");
+}
+function runCalibration(){
+  ensureAudio();
+  var countEl=$("calib-count");
+  countEl.classList.remove("hidden");
+  calibSamples=[];
+  calibUntil=performance.now()+3000;
+  var n=3;
+  countEl.textContent=n; tone(660,0.15,"sine",0.3);
+  var iv=setInterval(function(){
+    n--;
+    if(n>0){ countEl.textContent=n; tone(660,0.15,"sine",0.3); }
+    else{
+      clearInterval(iv);
+      countEl.classList.add("hidden");
+      finishCalibration();
+    }
+  },1000);
+}
+function finishCalibration(){
+  var samples=calibSamples||[];
+  calibSamples=null;
+  var good=samples.filter(function(s){ return s[27]&&s[28]&&s[31]&&s[32]; });
+  if(good.length<8){
+    camMessage("<b>感應不到雙腳</b><span>請把裝置放低、往後退，讓雙腳進到畫面，<br>再按一次「開始 3 秒校正」。<br>也可以改不用鏡頭跟著練。</span>");
+    setTimeout(function(){ camMessage(null); },4200);
+    return;
+  }
+  var base={};
+  [11,12,15,16,23,24,27,28,29,30,31,32].forEach(function(i){
+    var xs=good.map(function(s){return s[i]?s[i].x:null;}).filter(function(v){return v!=null;}).sort(function(a,b){return a-b;});
+    var ys=good.map(function(s){return s[i]?s[i].y:null;}).filter(function(v){return v!=null;}).sort(function(a,b){return a-b;});
+    var zs=good.map(function(s){return s[i]?s[i].z:null;}).filter(function(v){return v!=null;}).sort(function(a,b){return a-b;});
+    if(xs.length) base[i]={x:xs[Math.floor(xs.length/2)],y:ys[Math.floor(ys.length/2)],z:zs[Math.floor(zs.length/2)]};
+  });
+  state.baseline=base;
+  actionState={}; state.triggers=[];
+  tone(880,0.2,"sine",0.3); tone(1175,0.3,"sine",0.3,0.12);
+  if(state.afterCalib){
+    var a=state.afterCalib;
+    state.afterCalib=null; state.calibFromFollow=false; state.recalibrating=false;
+    startLevel(a.level,a.phase);
+  }else if(state.recalibrating){
+    state.recalibrating=false;
+    startLevel(state.level,"play");
+  }else{
+    state.stars=0;
+    startLevel(0,"demo");
+  }
+}
+$("btn-calibrate").addEventListener("click",runCalibration);
+$("calib-back").addEventListener("click",function(){
+  if(state.calibFromFollow){
+    state.afterCalib=null; state.calibFromFollow=false;
+    switchToFollow(state.level);
+  }else if(state.recalibrating){
+    state.recalibrating=false; showScreen("game"); resumeGame();
+  }else{
+    state.afterCalib=null; stopCamera(); showScreen("setup");
+  }
+});
+$("btn-calib-follow").addEventListener("click",function(){
+  switchToFollow(state.afterCalib?state.afterCalib.level:state.level);
+});
+
+/* ---------------- start flows ---------------- */
+function stopCamera(){
+  if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream=null; }
+  lastLandmarks=null; smooth={};
+  ["cam-video","pip-video"].forEach(function(id){ $(id).srcObject=null; });
+}
+function beginCameraCalibration(level,phase,fromFollow){
+  state.mode="camera";
+  state.afterCalib={level:level,phase:phase};
+  state.calibFromFollow=!!fromFollow;
+  state.recalibrating=false;
+  openCalibration(false);
+  if(stream){ camMessage(null); poseLoop(); return; }
+  camMessage("<b>正在開啟鏡頭…</b><span>如果瀏覽器詢問，請按「允許」</span>");
+  if(!initPose()){
+    camMessage("<b>感應程式載入失敗</b><span>請檢查網路後重新整理，<br>或改不用鏡頭跟著練。</span>");
+    return;
+  }
+  startCamera().then(function(){
+    camMessage(null);
+    poseLoop();
+  }).catch(function(){
+    camMessage("<b>鏡頭打不開</b><span>可能是沒有允許鏡頭權限。<br>請在瀏覽器設定允許後重試，<br>或改不用鏡頭跟著練。</span>");
+  });
+}
+function switchToFollow(level){
+  ensureAudio();
+  stopCamera();
+  state.mode="follow"; state.baseline=null;
+  state.afterCalib=null; state.calibFromFollow=false; state.recalibrating=false;
+  state.stars=0; state.paused=false;
+  hideOverlay();
+  startLevel(level==null?state.level:level,"follow");
+}
+function switchToCamera(){
+  ensureAudio();
+  state.stars=0; state.paused=false; state.running=false;
+  hideOverlay();
+  beginCameraCalibration(state.level,"demo",state.mode==="follow");
+}
+function goHome(){
+  hideOverlay();
+  state.paused=false; state.running=false;
+  stopCamera();
+  setMode(state.mode);
+  showScreen("setup");
+}
+$("btn-start").addEventListener("click",function(){
+  ensureAudio();
+  state.stars=0;
+  if(state.mode==="follow"){
+    stopCamera(); state.baseline=null;
+    startLevel(0,"follow");
+  }else{
+    beginCameraCalibration(0,"demo",false);
+  }
+});
+$("btn-switch-mode").addEventListener("click",function(){
+  if(state.mode==="camera") switchToFollow(state.level);
+  else switchToCamera();
+});
+
+/* ---------------- game engine ---------------- */
+function buildSequence(levelIdx){
+  var lv=LEVELS[levelIdx];
+  var acts=lv[state.posture];
+  var seq=[], sideFlip=Math.random()<0.5;
+  var pool=acts.filter(function(a){return a!=="clap";});
+  for(var i=0;i<lv.count;i++){
+    if(acts.indexOf("clap")>=0 && i>0 && i%5===4){
+      seq.push({action:"clap",side:"both"});
+      continue;
+    }
+    var a=pool[i%pool.length];
+    /* rotate pool order a little each cycle for variety */
+    if(i>0 && i%pool.length===0) pool.push(pool.shift());
+    seq.push({action:a,side:((i+(sideFlip?1:0))%2===0)?"left":"right"});
+  }
+  return seq;
+}
+function laneX(side){
+  var lanes=$("lanes"), w=lanes.clientWidth;
+  return side==="left"?w/6 : side==="right"?w*5/6 : w/2;
+}
+function clearPrompts(){
+  state.prompts.forEach(function(p){ if(p.el) p.el.remove(); });
+  state.prompts=[];
+  document.querySelectorAll(".starburst").forEach(function(e){e.remove();});
+}
+function startLevel(levelIdx,phase){
+  if(state.mode==="follow") phase="follow";
+  state.level=levelIdx;
+  state.phase=phase;
+  state.levelStars=0; state.judged=0; state.combo=0;
+  state.paused=false; state.running=true;
+  state.triggers=[]; actionState={};
+  hideOverlay();
+  showScreen("game");
+  var lv=LEVELS[levelIdx];
+  $("hud-level").textContent="第 "+(levelIdx+1)+" 關・"+lv.title;
+  var badge=$("hud-phase");
+  badge.textContent=phase==="demo"?"先看示範":phase==="follow"?"跟著示範做":"自己做";
+  badge.className="phasebadge "+phase;
+  $("btn-skip-demo").classList.toggle("hidden",phase!=="demo");
+  $("btn-recalib").classList.toggle("hidden",state.mode!=="camera");
+  $("btn-switch-mode").textContent=state.mode==="camera"
+    ? "改不用鏡頭跟著練" : "改用鏡頭判定";
+  $("hud-starpill").classList.toggle("hidden",state.mode==="follow");
+  $("pip").classList.toggle("hidden",state.mode==="follow");
+  $("sensrow").classList.toggle("hidden",state.mode==="follow");
+  $("gamestage").classList.toggle("follow",state.mode==="follow");
+  $("lanes").classList.toggle("follow",state.mode==="follow");
+  $("demo-fig").innerHTML=figureSVG(state.posture);
+  $("demo-fig").dataset.anim="";
+  $("demo-now").textContent=phase==="demo"?"示範動作":
+    phase==="follow"?"跟著我一起做":"下一個動作";
+  $("demo-act").textContent="準備開始";
+  $("demo-act").style.color="";
+  $("demo-tip").textContent=phase==="demo"
+    ? "看著提示，碰到發光框時就是做動作的時機"
+    : phase==="follow"
+    ? "提示碰到發光框時，跟著示範人物一起做，不用管對錯"
+    : "提示碰到發光框時做動作，命中給星星";
+  updateHUD();
+  clearPrompts();
+  var seq=buildSequence(levelIdx);
+  if(phase==="follow") seq=seq.concat(buildSequence(levelIdx)); /* two rounds */
+  state.total=seq.length;
+  var beat=(lv.beat+(phase==="demo"?250:0))*state.speed;
+  var now=performance.now();
+  state.startAt=now+1400;               /* first hit time */
+  state.nextBeatAt=state.startAt-beat;  /* count-in beat */
+  state.beatCount=0;
+  state.prompts=seq.map(function(s,i){
+    return {action:s.action,side:s.side,
+      hitAt:state.startAt+i*beat, beat:beat,
+      fall:Math.max(1700,lv.fall*state.speed), win:lv.win*state.speed,
+      judged:false, el:null, spawned:false};
+  });
+  if(phase==="demo") speak("第"+(levelIdx+1)+"關，先看示範");
+  else if(phase==="follow") speak("第"+(levelIdx+1)+"關，跟著示範一起做");
+  else speak("換你做囉");
+}
+function updateHUD(){
+  $("hud-stars").textContent=state.stars;
+  var pct=state.total?Math.round(state.judged/state.total*100):0;
+  $("hud-progress").style.width=pct+"%";
+}
+function spawnPrompt(p){
+  var el=document.createElement("div");
+  el.className="prompt "+(p.side==="both"?"clap":p.side);
+  var icon=p.action==="clap"?handSVG():footSVG(p.side==="right");
+  var sideText=p.side==="left"?"左腳":p.side==="right"?"右腳":"雙手";
+  el.innerHTML=icon+'<div class="ptext">'+ACTIONS[p.action].name+'</div>'+
+               '<div class="pside">'+sideText+'</div>';
+  el.style.left=laneX(p.side)+"px";
+  $("lanes").appendChild(el);
+  p.el=el; p.spawned=true;
+}
+function setDemoFigure(p){
+  var fig=$("demo-fig");
+  fig.dataset.anim=p.action==="clap"?"clap":p.action+"-"+p.side;
+  $("demo-act").textContent=
+    (p.side==="left"?"左腳":p.side==="right"?"右腳":"")+
+    ACTIONS[p.action].name;
+  $("demo-act").style.color=p.side==="left"?"var(--green)":
+    p.side==="right"?"var(--blue)":"var(--amber)";
+  $("demo-tip").textContent=ACTIONS[p.action].tip;
+}
+function showPraise(text){
+  var el=$("praise");
+  el.textContent=text;
+  el.classList.remove("show");
+  void el.offsetWidth;
+  el.classList.add("show");
+}
+function starBurst(x,y){
+  for(var i=0;i<6;i++){
+    var s=document.createElement("div");
+    s.className="starburst"; s.innerHTML=STAR_SVG;
+    s.style.left=(x-17)+"px"; s.style.top=(y-17)+"px";
+    $("lanes").appendChild(s);
+    var ang=(i/6)*Math.PI*2, dist=64+Math.random()*36;
+    s.animate([
+      {transform:"translate(0,0) scale(.6) rotate(0deg)",opacity:1},
+      {transform:"translate("+Math.cos(ang)*dist+"px,"+(Math.sin(ang)*dist-26)+"px) scale(1.15) rotate(140deg)",opacity:0}
+    ],{duration:640,easing:"ease-out"}).onfinish=(function(el){return function(){el.remove();};})(s);
+  }
+}
+function judgeHit(p,viaTouch){
+  p.judged=true; state.judged++;
+  if(p.el){ p.el.classList.add("hit"); setTimeout(function(){ if(p.el)p.el.remove(); },400); }
+  var lanes=$("lanes");
+  starBurst(laneX(p.side),lanes.clientHeight-148);
+  $("hitframe").classList.remove("pulse"); void $("hitframe").offsetWidth;
+  $("hitframe").classList.add("pulse");
+  if(state.phase==="play"){
+    state.stars++; state.levelStars++; state.combo++;
+    hitSound();
+    showPraise(PRAISE[state.praiseIdx++%PRAISE.length]);
+    if(state.combo>0&&state.combo%6===0) speak("連續命中，好棒");
+  }else if(state.phase==="follow"){
+    tone(988,0.18,"sine",0.2);
+    if(state.judged===Math.floor(state.total/2)) showPraise("很好，再來一輪！");
+    else if(state.judged%6===0) showPraise(PRAISE[state.praiseIdx++%PRAISE.length]);
+    else showPraise(ACTIONS[p.action].name+"！");
+  }else{
+    tone(988,0.18,"sine",0.22);
+    showPraise(ACTIONS[p.action].name+"！");
+  }
+  updateHUD();
+}
+function judgeMiss(p){
+  p.judged=true; state.judged++; state.combo=0;
+  if(p.el){
+    p.el.classList.add("miss");
+    setTimeout(function(){ if(p.el)p.el.remove(); },520);
+  }
+  if(state.phase==="play"){ missSound(); showPraise("沒關係，下一個"); }
+  updateHUD();
+}
+function triggerMatches(tr,p){
+  if(p.action==="clap") return tr.action==="clap";
+  return tr.side===p.side && tr.action===p.action;
+}
+function gameLoop(){
+  requestAnimationFrame(gameLoop);
+  if(!state.running||state.paused) return;
+  if($("screen-game").classList.contains("hidden")) return;
+  var now=performance.now();
+  var lv=LEVELS[state.level];
+  var lanes=$("lanes");
+  var hf=$("hitframe");
+  var hitY=hf.offsetTop+hf.offsetHeight/2; /* center of hit frame */
+
+  /* beat track */
+  var beat=state.prompts.length?state.prompts[0].beat:lv.beat;
+  while(now>=state.nextBeatAt){
+    kick(); bassNote(state.beatCount);
+    if(state.beatCount%2===1) setTimeout(hat,beat/2);
+    state.beatCount++;
+    state.nextBeatAt+=beat;
+    if(state.nextBeatAt<now-beat) state.nextBeatAt=now+beat;
+  }
+
+  var nextUnjudged=null;
+  state.prompts.forEach(function(p){
+    if(!p.spawned && now>=p.hitAt-p.fall) spawnPrompt(p);
+    if(p.el&&!p.judged){
+      var prog=1-(p.hitAt-now)/p.fall;
+      var y=-110+prog*(hitY+110)-52;
+      p.el.style.transform="translateY("+y+"px)";
+      p.el.style.left=laneX(p.side)+"px";
+    }
+    if(!p.judged&&!nextUnjudged) nextUnjudged=p;
+  });
+  if(nextUnjudged) setDemoFigure(nextUnjudged);
+
+  /* judging */
+  state.prompts.forEach(function(p){
+    if(p.judged) return;
+    if(state.phase==="demo"||state.phase==="follow"){
+      if(now>=p.hitAt) judgeHit(p,false);
+      return;
+    }
+    var win=p.win||lv.win;
+    if(now>=p.hitAt-win && now<=p.hitAt+win){
+      for(var i=0;i<state.triggers.length;i++){
+        var tr=state.triggers[i];
+        if(tr.t>=p.hitAt-win-260 && tr.t<=now && triggerMatches(tr,p)){
+          state.triggers.splice(i,1);
+          judgeHit(p,false);
+          return;
+        }
+      }
+    }
+    if(now>p.hitAt+win) judgeMiss(p);
+  });
+  /* drop stale triggers */
+  state.triggers=state.triggers.filter(function(tr){return now-tr.t<1600;});
+
+  /* phase / level end */
+  if(state.judged>=state.total && state.total>0){
+    var last=state.prompts[state.prompts.length-1];
+    if(now>last.hitAt+900){
+      state.running=false;
+      if(state.phase==="demo") startLevel(state.level,"play");
+      else levelComplete();
+    }
+  }
+}
+requestAnimationFrame(gameLoop);
+
+function levelComplete(){
+  fanfare();
+  var isLast=state.level>=LEVELS.length-1;
+  if(state.mode==="follow"){
+    speak(isLast?"全部完成，大家太棒了":"這一關完成了，很好");
+    var heart='<svg viewBox="0 0 24 24" fill="#ff5d8f" style="width:52px;height:52px"><path d="M12 21s-8-5.3-10.3-10A5.6 5.6 0 0 1 12 5.4 5.6 5.6 0 0 1 22.3 11C20 15.7 12 21 12 21z"/></svg>';
+    showOverlay(
+      isLast?"全部完成，大家太棒了！":"第 "+(state.level+1)+" 關完成！",
+      heart,
+      isLast?"三關都跟著做完了，今天活動量很夠，記得喝水、坐下休息。"
+            :"跟著節奏做完這一關了，休息一下，下一關速度會再快一點。",
+      isLast?[
+        {label:"再練一次",primary:true,fn:function(){ startLevel(0,"follow"); }},
+        {label:"改用鏡頭判定玩",fn:switchToCamera},
+        {label:"換姿勢／回開始畫面",fn:goHome}
+      ]:[
+        {label:"下一關："+LEVELS[state.level+1].title,primary:true,
+         fn:function(){ startLevel(state.level+1,"follow"); }},
+        {label:"重練這一關",fn:function(){ startLevel(state.level,"follow"); }},
+        {label:"改用鏡頭判定玩",fn:switchToCamera},
+        {label:"回開始畫面",fn:goHome}
+      ]
+    );
+    return;
+  }
+  var got=state.levelStars, total=state.total;
+  speak(isLast?"全部完成，太棒了":"這一關完成了");
+  var starsHtml="";
+  var showN=Math.min(got,10);
+  for(var i=0;i<showN;i++) starsHtml+=STAR_SVG;
+  if(got===0) starsHtml='<span style="font-size:22px;font-weight:900;color:var(--green)">有跟著動就很好</span>';
+  showOverlay(
+    isLast?"全部完成！":"第 "+(state.level+1)+" 關完成！",
+    starsHtml,
+    "這一關命中 "+got+"／"+total+"，累積星星 "+state.stars+" 顆。"+
+    (isLast?"今天的腳步練習做完了，記得喝水休息。":"休息一下，下一關速度會再快一點。"),
+    isLast?[
+      {label:"再玩一次",primary:true,fn:function(){ state.stars=0; startLevel(0,"demo"); }},
+      {label:"改不用鏡頭跟著練",fn:function(){ switchToFollow(0); }},
+      {label:"換姿勢／回開始畫面",fn:goHome}
+    ]:[
+      {label:"下一關："+LEVELS[state.level+1].title,primary:true,
+       fn:function(){ startLevel(state.level+1,"demo"); }},
+      {label:"重玩這一關",fn:function(){ state.stars-=state.levelStars; startLevel(state.level,"play"); }},
+      {label:"改不用鏡頭跟著練",fn:function(){ switchToFollow(state.level); }},
+      {label:"回開始畫面",fn:goHome}
+    ]
+  );
+}
+
+/* ---------------- overlay / pause ---------------- */
+function showOverlay(title,starsHtml,text,buttons){
+  $("ov-title").textContent=title;
+  $("ov-stars").innerHTML=starsHtml||"";
+  $("ov-text").textContent=text;
+  var box=$("ov-buttons"); box.innerHTML="";
+  buttons.forEach(function(b){
+    var btn=document.createElement("button");
+    btn.type="button";
+    btn.className=b.primary?"bigbtn":"ghostbtn";
+    btn.textContent=b.label;
+    btn.addEventListener("click",b.fn);
+    box.appendChild(btn);
+  });
+  $("overlay").classList.remove("hidden");
+}
+function hideOverlay(){ $("overlay").classList.add("hidden"); }
+function pauseGame(){
+  if(!state.running||state.paused) return;
+  state.paused=true; state.pausedAt=performance.now();
+  try{ speechSynthesis.cancel(); }catch(e){}
+  showOverlay("暫停休息","","扶好、坐穩，休息一下再繼續。",[
+    {label:"繼續",primary:true,fn:resumeGame},
+    {label:"重玩這一關",fn:function(){
+      hideOverlay(); state.paused=false;
+      if(state.phase==="play") state.stars-=state.levelStars;
+      startLevel(state.level,state.phase);
+    }},
+    {label:state.mode==="camera"?"改不用鏡頭跟著練":"改用鏡頭判定",
+     fn:function(){ if(state.mode==="camera") switchToFollow(state.level); else switchToCamera(); }},
+    {label:"回開始畫面",fn:goHome}
+  ]);
+}
+function resumeGame(){
+  if(!state.paused){ hideOverlay(); return; }
+  var delta=performance.now()-state.pausedAt;
+  state.prompts.forEach(function(p){ p.hitAt+=delta; });
+  state.nextBeatAt+=delta; state.startAt+=delta;
+  state.paused=false;
+  hideOverlay();
+}
+$("btn-pause").addEventListener("click",pauseGame);
+$("btn-skip-demo").addEventListener("click",function(){
+  if(state.phase==="demo") startLevel(state.level,"play");
+});
+$("btn-recalib").addEventListener("click",function(){
+  if(state.mode!=="camera") return;
+  state.paused=true; state.pausedAt=performance.now();
+  try{ speechSynthesis.cancel(); }catch(e){}
+  openCalibration(true);
+});
+
+/* ---------------- touch fallback ---------------- */
+function touchAction(side){
+  ensureAudio();
+  if(state.mode!=="camera"||state.phase!=="play"||state.paused) return;
+  var now=performance.now();
+  var lv=LEVELS[state.level];
+  /* find the prompt currently in/near the hit window for this lane */
+  var best=null,bestDiff=1e9;
+  state.prompts.forEach(function(p){
+    if(p.judged) return;
+    var match=(side==="both"&&p.action==="clap")||(side!=="both"&&p.side===side);
+    if(!match) return;
+    var d=Math.abs(now-p.hitAt);
+    if(d<bestDiff){ bestDiff=d; best=p; }
+  });
+  if(best&&bestDiff<=(best.win||lv.win)+260){
+    judgeHit(best,true);
+  }else{
+    tone(440,0.1,"sine",0.14);
+    showPraise("等提示到發光框喔");
+  }
+}
+$("touch-left").addEventListener("click",function(){ touchAction("left"); });
+$("touch-right").addEventListener("click",function(){ touchAction("right"); });
+$("touch-clap").addEventListener("click",function(){ touchAction("both"); });
+document.addEventListener("keydown",function(e){
+  if($("screen-game").classList.contains("hidden")) return;
+  if(e.key==="ArrowLeft") touchAction("left");
+  else if(e.key==="ArrowRight") touchAction("right");
+  else if(e.key===" "){ e.preventDefault(); touchAction("both"); }
+  else if(e.key==="Escape"&&state.running) pauseGame();
+});
+
+/* sensitivity */
+$("sens").addEventListener("input",function(){
+  state.sens=this.value/100;
+  $("sens-val").textContent=
+    state.sens<0.85?"較不敏感":state.sens>1.2?"較敏感":"標準";
+});
+
+setPosture("seated");
+setMode("camera");
+setVolume(0.75);
+</script>
+</body>
+</html>

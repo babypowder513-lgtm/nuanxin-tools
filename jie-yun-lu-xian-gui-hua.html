@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>捷運路線規劃</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#eef1f4; --card:#ffffff; --ink:#17202b; --muted:#5b6a7a;
+--line:#d7dee6; --accent:#0b5fa5; --accent-ink:#ffffff;
+--good:#0a7a4b; --good-bg:#e2f4ea; --bad:#c0392b; --bad-bg:#fdecea;
+--hint-bg:#fff4d6; --hint-ink:#7a5b00;
+--map-bg:#f7f9fb; --station:#ffffff; --station-ring:#7d8b9a;
+--label:#24313f; --halo:#f7f9fb; --chip:#e8eef4;
+--shadow:0 6px 24px rgba(23,32,43,.10);
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#10161d; --card:#1a232e; --ink:#eef3f8; --muted:#a7b6c4;
+--line:#2c3a48; --accent:#3d9be9; --accent-ink:#0b1520;
+--good:#4cc38a; --good-bg:#14301f; --bad:#ff8a7a; --bad-bg:#3a1d18;
+--hint-bg:#3a2f10; --hint-ink:#ffd97a;
+--map-bg:#141d27; --station:#1a232e; --station-ring:#8fa3b5;
+--label:#e6eef6; --halo:#141d27; --chip:#24313f;
+--shadow:0 6px 24px rgba(0,0,0,.45);
+}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+margin:0; overflow-x:hidden; background:var(--bg); color:var(--ink);
+font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button{font:inherit; cursor:pointer; min-height:2.75rem}
+button:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+.wrap{max-width:1280px; margin:0 auto; padding:14px 14px 28px}
+
+/* ---------- top controls ---------- */
+.topbar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px}
+.levels{display:flex; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:4px; gap:4px; box-shadow:var(--shadow)}
+.levels button{
+border:0; background:transparent; color:var(--muted); font-weight:700; font-size:1.02rem;
+padding:8px 16px; border-radius:10px; line-height:1.25;
+}
+.levels button small{display:block; font-size:.72rem; font-weight:500; opacity:.85}
+.levels button[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink)}
+.toolbtn{
+border:1px solid var(--line); background:var(--card); color:var(--ink);
+font-weight:700; font-size:.98rem; padding:8px 14px; border-radius:12px; box-shadow:var(--shadow);
+display:inline-flex; align-items:center; gap:7px;
+}
+.toolbtn svg{width:19px; height:19px; flex:none}
+.toolbtn[aria-pressed="false"]{color:var(--muted)}
+.spacer{flex:1}
+.done-count{font-weight:700; color:var(--muted); font-size:.98rem; white-space:nowrap}
+.done-count b{color:var(--good); font-size:1.2rem}
+
+/* ---------- layout ---------- */
+.layout{display:grid; grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr); gap:14px; align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+.card{background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow)}
+
+/* ---------- map ---------- */
+.map-card{padding:10px 10px 8px; position:relative; overflow:hidden}
+.map-tools{display:flex; gap:6px; justify-content:flex-end; margin:8px 2px 0}
+.map-tools button{
+border:1px solid var(--line); background:var(--card); color:var(--ink);
+font-weight:700; font-size:.9rem; min-width:42px; padding:6px 10px; border-radius:10px;
+box-shadow:0 2px 8px rgba(0,0,0,.12);
+}
+#map{width:100%; height:auto; display:block; overflow:hidden; border-radius:12px; background:var(--map-bg); cursor:grab; touch-action:pan-y}
+#map:active{cursor:grabbing}
+.st-label{font-size:20px; font-weight:700; fill:var(--label); paint-order:stroke; stroke:var(--halo); stroke-width:5px; stroke-linejoin:round}
+.pin-label{font-size:27px; font-weight:900; fill:var(--label); paint-order:stroke; stroke:var(--halo); stroke-width:7px; stroke-linejoin:round}
+.pin-text{font-size:16px; font-weight:900; fill:#fff; text-anchor:middle; dominant-baseline:central}
+.legend{display:flex; flex-wrap:wrap; gap:6px 14px; padding:8px 6px 2px; font-size:.92rem; font-weight:700}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.legend i{width:22px; height:7px; border-radius:4px; display:inline-block}
+.map-note{color:var(--muted); font-size:.82rem; padding:2px 6px 4px; margin:0}
+
+/* ---------- question panel ---------- */
+.panel{padding:18px 18px 16px}
+.route-title{font-size:clamp(1.55rem,4.5vw,2.1rem); font-weight:900; line-height:1.3; margin:0}
+.route-title .arrow{color:var(--accent); padding:0 .15em}
+.route-sub{color:var(--muted); margin:6px 0 0; font-size:1rem; line-height:1.55}
+.journey{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:14px 0 2px; min-height:34px}
+.journey .stop{
+background:var(--chip); border-radius:999px; padding:5px 13px; font-weight:800; font-size:1rem;
+}
+.journey .stop.now{background:var(--accent); color:var(--accent-ink)}
+.journey .leg{font-weight:800; font-size:.92rem; display:inline-flex; align-items:center; gap:5px; color:var(--muted)}
+.journey .leg i{width:18px; height:7px; border-radius:4px; display:inline-block}
+.steps{display:flex; gap:6px; margin:14px 0 4px}
+.steps span{
+flex:1; text-align:center; font-size:.92rem; font-weight:700; color:var(--muted);
+background:var(--chip); border-radius:9px; padding:7px 2px;
+}
+.steps span.on{background:var(--accent); color:var(--accent-ink)}
+.steps span.fin{color:var(--good)}
+.question{font-size:clamp(1.25rem,3.6vw,1.5rem); font-weight:900; line-height:1.5; margin:14px 0 12px}
+.question .hl{color:var(--accent)}
+.options{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px}
+.options.one{grid-template-columns:1fr}
+.opt{
+border:2px solid var(--line); background:var(--card); color:var(--ink);
+border-radius:14px; padding:13px 14px; text-align:left;
+font-size:1.22rem; font-weight:800; line-height:1.35; min-height:64px;
+display:flex; align-items:center; gap:11px; transition:border-color .15s, background .15s;
+}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt small{display:block; font-size:.82rem; font-weight:600; color:var(--muted); margin-top:2px; white-space:nowrap}
+.opt .swatch{width:16px; align-self:stretch; border-radius:6px; flex:none; min-height:34px}
+.opt .tag{
+margin-left:auto; flex:none; font-size:.78rem; font-weight:800; color:var(--accent); white-space:nowrap;
+border:1.5px solid var(--accent); border-radius:999px; padding:2px 9px;
+}
+.opt.big-num{justify-content:center; font-size:1.7rem}
+.opt.correct{border-color:var(--good); background:var(--good-bg)}
+.opt.wrong{border-color:var(--bad); background:var(--bad-bg); opacity:.75}
+.opt:disabled{cursor:default}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.opt.shake{animation:shake .32s ease 2}
+@media (prefers-reduced-motion: reduce){.opt.shake{animation:none}}
+
+.feedback{
+margin:14px 0 0; border-radius:12px; padding:12px 14px; font-size:1.08rem; font-weight:700;
+line-height:1.6; display:none;
+}
+.feedback.show{display:block}
+.feedback.good{background:var(--good-bg); color:var(--good)}
+.feedback.hint{background:var(--hint-bg); color:var(--hint-ink)}
+.panel-actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:16px}
+.primary{
+border:0; background:var(--accent); color:var(--accent-ink); font-weight:900; font-size:1.12rem;
+padding:12px 24px; border-radius:13px; min-height:54px;
+}
+.ghost{
+border:1.5px solid var(--line); background:var(--card); color:var(--ink); font-weight:800;
+font-size:1.02rem; padding:11px 18px; border-radius:13px; min-height:54px;
+display:inline-flex; align-items:center; gap:7px;
+}
+.ghost svg{width:19px; height:19px}
+.summary{margin:4px 0 0; padding:0; list-style:none}
+.summary li{
+display:flex; gap:11px; align-items:flex-start; padding:11px 2px;
+border-bottom:1px dashed var(--line); font-size:1.12rem; line-height:1.55; font-weight:600;
+}
+.summary li:last-child{border-bottom:0}
+.summary .swatch{width:15px; align-self:stretch; border-radius:5px; flex:none; min-height:30px}
+.summary b{font-weight:900}
+.howto{color:var(--muted); font-size:.95rem; line-height:1.65; margin:16px 2px 0}
+@media (max-width:560px){
+.wrap{padding:10px 10px 24px}
+.levels button{padding:7px 11px; font-size:.96rem}
+.opt{font-size:1.12rem; padding:11px 12px; min-height:60px}
+.panel{padding:15px 14px 14px}
+
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="topbar">
+<div class="levels" role="group" aria-label="難度">
+<button type="button" data-level="easy" aria-pressed="true">初級<small>直達不轉乘</small></button>
+<button type="button" data-level="mid" aria-pressed="false">進階<small>轉乘一次</small></button>
+<button type="button" data-level="hard" aria-pressed="false">挑戰<small>找最短路線</small></button>
+</div>
+<button type="button" class="toolbtn" id="exampleBtn">例題：東門→小南門</button>
+<div class="spacer"></div>
+<span class="done-count">完成 <b id="doneCount">0</b> 題</span>
+<button type="button" class="toolbtn" id="voiceBtn" aria-pressed="true" title="語音念題開關">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+語音<span id="voiceState">開</span>
+</button>
+<button type="button" class="toolbtn" id="fsBtn" title="全螢幕">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+全螢幕
+</button>
+</div>
+
+<div class="layout">
+<section class="card map-card" aria-label="台北捷運簡化路線圖">
+<svg id="map" viewBox="0 0 1000 760" role="img" aria-label="台北捷運簡化路線圖，可拖曳移動"></svg>
+<div class="map-tools">
+<button type="button" id="zoomOut" aria-label="地圖縮小">－</button>
+<button type="button" id="zoomIn" aria-label="地圖放大">＋</button>
+<button type="button" id="fitRoute">起訖站</button>
+<button type="button" id="fitAll">全圖</button>
+</div>
+<div class="legend" id="legend"></div>
+<p class="map-note">簡化圖：只標主要站名，站數照真實站距計算。橘線畫往迴龍方向，未畫蘆洲、新北投、小碧潭支線。地圖可以拖曳、按＋放大。</p>
+</section>
+
+<section class="card panel" aria-label="題目">
+<h1 class="route-title" id="routeTitle"></h1>
+<p class="route-sub" id="routeSub"></p>
+<div class="journey" id="journey" aria-label="目前規劃進度"></div>
+<div class="steps" id="steps" aria-hidden="true">
+<span data-step="line">1 選線別</span>
+<span data-step="direction">2 選方向</span>
+<span data-step="alight">3 下車站</span>
+<span data-step="stops">4 坐幾站</span>
+</div>
+<p class="question" id="question"></p>
+<div class="options" id="options"></div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+<div class="panel-actions">
+<button type="button" class="ghost" id="speakBtn">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+念題目
+</button>
+<button type="button" class="ghost" id="hintBtn">給我提示</button>
+<button type="button" class="ghost" id="newBtn">換一題</button>
+</div>
+<p class="howto">玩法：看地圖想一想，先搭哪條線、往哪個方向、在哪一站下車、要坐幾站。答錯沒關係、不扣分，會有提示，慢慢想。</p>
+</section>
+</div>
+</div>
+
+<script>
+"use strict";
+/* ================= 資料：台北捷運五條線（站序照真實順序） ================= */
+var LINES = {
+red: { name:"紅線", full:"淡水信義線", color:"#e3002c", stations:["淡水","紅樹林","竹圍","關渡","忠義","復興崗","北投","奇岩","唭哩岸","石牌","明德","芝山","士林","劍潭","圓山","民權西路","雙連","中山","台北車站","台大醫院","中正紀念堂","東門","大安森林公園","大安","信義安和","台北101","象山"]},
+blue: { name:"藍線", full:"板南線", color:"#0070bd", stations:["頂埔","永寧","土城","海山","亞東醫院","府中","板橋","新埔","江子翠","龍山寺","西門","台北車站","善導寺","忠孝新生","忠孝復興","忠孝敦化","國父紀念館","市政府","永春","後山埤","昆陽","南港","南港展覽館"]},
+green: { name:"綠線", full:"松山新店線", color:"#008659", stations:["新店","新店區公所","七張","大坪林","景美","萬隆","公館","台電大樓","古亭","中正紀念堂","小南門","西門","北門","中山","松江南京","南京復興","台北小巨蛋","南京三民","松山"]},
+orange:{ name:"橘線", full:"中和新蘆線", color:"#f39c12", stations:["南勢角","景安","永安市場","頂溪","古亭","東門","忠孝新生","松江南京","行天宮","中山國小","民權西路","大橋頭","台北橋","菜寮","三重","先嗇宮","頭前庄","新莊","輔大","迴龍"]},
+brown: { name:"棕線", full:"文湖線", color:"#b07d2b", stations:["動物園","木柵","萬芳社區","萬芳醫院","辛亥","麟光","六張犁","科技大樓","大安","忠孝復興","南京復興","中山國中","松山機場","大直","劍南路","西湖","港墘","文德","內湖","大湖公園","葫洲","東湖","南港軟體園區","南港展覽館"]}
+};
+var LINE_IDS = ["red","blue","green","orange","brown"];
+
+/* 簡化地圖座標（示意位置，非比例尺） */
+var COORDS = {
+"淡水":[120,58],"紅樹林":[172,78],"竹圍":[212,94],"關渡":[252,114],"忠義":[282,130],"復興崗":[312,146],
+"北投":[342,162],"奇岩":[367,178],"唭哩岸":[392,194],"石牌":[412,214],"明德":[427,234],"芝山":[442,254],
+"士林":[457,278],"劍潭":[472,302],"圓山":[477,332],"民權西路":[470,366],"雙連":[465,396],"中山":[460,426],
+"台北車站":[455,460],"台大醫院":[462,488],"中正紀念堂":[466,522],"東門":[520,560],"大安森林公園":[575,574],
+"大安":[625,584],"信義安和":[680,594],"台北101":[736,604],"象山":[792,614],
+"頂埔":[58,562],"永寧":[94,546],"土城":[130,531],"海山":[166,516],"亞東醫院":[202,501],"府中":[236,490],
+"板橋":[270,480],"新埔":[301,472],"江子翠":[331,465],"龍山寺":[371,462],"西門":[411,460],"善導寺":[506,458],
+"忠孝新生":[555,455],"忠孝復興":[625,452],"忠孝敦化":[676,450],"國父紀念館":[721,448],"市政府":[766,445],
+"永春":[806,442],"後山埤":[846,440],"昆陽":[886,437],"南港":[924,424],"南港展覽館":[954,364],
+"新店":[298,736],"新店區公所":[320,706],"七張":[346,676],"大坪林":[371,646],"景美":[400,624],"萬隆":[424,606],
+"公館":[448,590],"台電大樓":[454,570],"古亭":[460,550],"小南門":[440,498],"北門":[431,430],
+"松江南京":[555,419],"南京復興":[625,394],"台北小巨蛋":[681,389],"南京三民":[736,387],"松山":[791,385],
+"南勢角":[358,702],"景安":[384,666],"永安市場":[410,636],"頂溪":[435,604],"行天宮":[555,384],
+"中山國小":[541,359],"大橋頭":[420,354],"台北橋":[385,349],"菜寮":[350,344],"三重":[315,339],
+"先嗇宮":[285,329],"頭前庄":[260,314],"新莊":[235,299],"輔大":[205,284],"迴龍":[169,264],
+"動物園":[772,736],"木柵":[756,706],"萬芳社區":[741,676],"萬芳醫院":[721,651],"辛亥":[701,631],
+"麟光":[676,616],"六張犁":[656,603],"科技大樓":[641,594],"中山國中":[625,349],"松山機場":[641,309],
+"大直":[671,279],"劍南路":[706,259],"西湖":[741,249],"港墘":[776,244],"文德":[811,239],"內湖":[846,237],
+"大湖公園":[881,240],"葫洲":[911,255],"東湖":[936,281],"南港軟體園區":[950,321]
+};
+/* 地圖上標名的主要站：[dx, dy, anchor] */
+var LABELS = {
+"淡水":[11,5,"start"],"北投":[12,-7,"start"],"士林":[13,5,"start"],"圓山":[13,5,"start"],
+"民權西路":[-11,-7,"end"],"中山":[-11,-9,"end"],"台北車站":[0,-15,"middle"],
+"中正紀念堂":[-11,5,"end"],"東門":[0,32,"middle"],"大安":[0,32,"middle"],
+"台北101":[0,30,"middle"],"象山":[11,5,"start"],
+"頂埔":[11,5,"start"],"板橋":[0,27,"middle"],"龍山寺":[-11,27,"end"],"西門":[-11,-9,"end"],
+"忠孝新生":[0,30,"middle"],"忠孝復興":[13,-9,"start"],"市政府":[0,-15,"middle"],
+"南港":[0,28,"middle"],"南港展覽館":[-11,-9,"end"],
+"新店":[-11,5,"end"],"景美":[11,5,"start"],"公館":[11,5,"start"],"古亭":[-11,5,"end"],
+"小南門":[-11,5,"end"],"松江南京":[-11,-24,"end"],"南京復興":[13,5,"start"],"松山":[11,5,"start"],
+"南勢角":[-11,5,"end"],"行天宮":[13,5,"start"],"三重":[0,-15,"middle"],"新莊":[0,-15,"middle"],
+"迴龍":[0,-15,"middle"],
+"動物園":[11,5,"start"],"松山機場":[13,5,"start"],"大直":[11,-7,"start"],
+"內湖":[0,-15,"middle"],"大湖公園":[0,-15,"middle"]
+};
+var MAIN = Object.keys(LABELS);
+
+var stationLines = {};
+LINE_IDS.forEach(function(id){
+LINES[id].stations.forEach(function(s){
+(stationLines[s] = stationLines[s] || []).push(id);
+});
+});
+function lineIndex(lineId, station){ return LINES[lineId].stations.indexOf(station);}
+function terminus(lineId, dir){
+var st = LINES[lineId].stations;
+return dir > 0? st[st.length-1]: st[0];
+}
+
+/* ================= 最短路線計算（站數 + 轉乘罰分） =================
+狀態 =（站, 線）；坐一站成本1、轉乘成本2（約等於多坐2站的時間）。
+dist 以（成本, 轉乘次數, 站數）字典序比較，確保同成本時轉乘少的優先。
+玩家選的每一步只要落在「某條最佳路線上」就算對，兩種走法一樣好時都接受。 */
+var TRANSFER_COST = 2;
+function tup(cost, tr, stops){ return {cost:cost, tr:tr, stops:stops};}
+function tupAdd(a, b){ return tup(a.cost+b.cost, a.tr+b.tr, a.stops+b.stops);}
+function tupCmp(a, b){ return (a.cost-b.cost) || (a.tr-b.tr) || (a.stops-b.stops);}
+var INF = tup(1e9, 1e9, 1e9);
+
+function distToTarget(target){
+var dist = {}, queue = [];
+function key(s,l){ return s+"|"+l;}
+stationLines[target].forEach(function(l){
+dist[key(target,l)] = tup(0,0,0);
+queue.push({s:target, l:l, d:dist[key(target,l)]});
+});
+while(queue.length){
+var bi = 0;
+for(var i=1;i<queue.length;i++) if(tupCmp(queue[i].d, queue[bi].d) < 0) bi = i;
+var cur = queue.splice(bi,1)[0];
+if(tupCmp(cur.d, dist[key(cur.s,cur.l)]) > 0) continue;
+var relax = function(s, l, nd){
+var k = key(s,l);
+if(!dist[k] || tupCmp(nd, dist[k]) < 0){ dist[k] = nd; queue.push({s:s,l:l,d:nd});}
+};
+var idx = lineIndex(cur.l, cur.s), sts = LINES[cur.l].stations;
+if(idx > 0) relax(sts[idx-1], cur.l, tupAdd(cur.d, tup(1,0,1)));
+if(idx < sts.length-1) relax(sts[idx+1], cur.l, tupAdd(cur.d, tup(1,0,1)));
+stationLines[cur.s].forEach(function(l){
+if(l!== cur.l) relax(cur.s, l, tupAdd(cur.d, tup(TRANSFER_COST,1,0)));
+});
+}
+return function(s, l){ return dist[key(s,l)] || INF;};
+}
+function bestFrom(dist, station){
+var best = INF;
+stationLines[station].forEach(function(l){
+var d = dist(station, l);
+if(tupCmp(d, best) < 0) best = d;
+});
+return best;
+}
+
+/* ================= 遊戲狀態 ================= */
+var level = "easy";
+var startSt = "", destSt = "", dist = null;
+var currentSt = "", prevLine = null; /* 目前所在站、剛搭的線（轉乘時用） */
+var phase = "line"; /* line | direction | alight | stops | done */
+var chosenLine = null, chosenDir = 0, chosenAlight = null;
+var legs = []; /* 已完成路段 {line, from, to, dir, stops} */
+var attempts = 0, hintLevel = 0;
+var completed = 0, lastPair = "";
+var voiceOn = true, interacted = false;
+var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+var $ = function(id){ return document.getElementById(id);};
+var svgNS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent){
+var n = document.createElementNS(svgNS, tag);
+for(var k in attrs) n.setAttribute(k, attrs[k]);
+if(parent) parent.appendChild(n);
+return n;
+}
+function shuffle(a){
+a = a.slice();
+for(var i=a.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t;}
+return a;
+}
+function pick(a){ return a[Math.floor(Math.random()*a.length)];}
+
+/* ================= 地圖繪製 ================= */
+var mapG, routeG, markerG, trainDot, labelEls = {};
+var view = {s:1, tx:0, ty:0};
+function applyView(){ mapG.setAttribute("transform", "translate("+view.tx+","+view.ty+") scale("+view.s+")");}
+function fitBounds(points, pad){
+var xs = points.map(function(p){return p[0];}), ys = points.map(function(p){return p[1];});
+var minX = Math.min.apply(null,xs), maxX = Math.max.apply(null,xs);
+var minY = Math.min.apply(null,ys), maxY = Math.max.apply(null,ys);
+var s = Math.min(1000/((maxX-minX)+pad*2), 760/((maxY-minY)+pad*2));
+s = Math.max(0.95, Math.min(1.32, s));
+view.s = s;
+view.tx = 500 - s*(minX+maxX)/2;
+view.ty = 380 - s*(minY+maxY)/2;
+applyView();
+}
+function fitAll(){ view = {s:1, tx:0, ty:0}; applyView();}
+function fitRoute(){ fitBounds([COORDS[startSt], COORDS[destSt]], 175);}
+function zoomBy(f){
+var s = Math.max(0.8, Math.min(3.6, view.s*f));
+var k = s/view.s;
+view.tx = 500 - (500-view.tx)*k;
+view.ty = 380 - (380-view.ty)*k;
+view.s = s; applyView();
+}
+
+function buildMap(){
+var svg = $("map");
+mapG = el("g", {}, svg);
+/* 路線 */
+LINE_IDS.forEach(function(id){
+var pts = LINES[id].stations.map(function(s){ return COORDS[s].join(",");}).join(" ");
+el("polyline", {points:pts, fill:"none", stroke:LINES[id].color, "stroke-width":7,
+"stroke-linejoin":"round", "stroke-linecap":"round", opacity:0.92}, mapG);
+});
+routeG = el("g", {}, mapG);
+/* 站點 */
+Object.keys(COORDS).forEach(function(s){
+var isTransfer = stationLines[s].length > 1;
+el("circle", {cx:COORDS[s][0], cy:COORDS[s][1], r:isTransfer?7.5:4.2,
+fill:"var(--station)", stroke:"var(--station-ring)", "stroke-width":isTransfer?2.6:1.8}, mapG);
+});
+/* 主要站名 */
+MAIN.forEach(function(s){
+var c = COORDS[s], lb = LABELS[s];
+var t = el("text", {x:c[0]+lb[0], y:c[1]+lb[1], "text-anchor":lb[2], "class":"st-label"}, mapG);
+t.textContent = s;
+labelEls[s] = t;
+});
+markerG = el("g", {}, mapG);
+trainDot = el("circle", {r:11, fill:"#17202b", stroke:"#fff", "stroke-width":4, visibility:"hidden"}, mapG);
+/* 圖例 */
+$("legend").innerHTML = LINE_IDS.map(function(id){
+return '<span><i style="background:'+LINES[id].color+'"></i>'+LINES[id].name+" "+LINES[id].full+"</span>";
+}).join("");
+}
+
+function drawMarkers(){
+markerG.innerHTML = "";
+Object.keys(labelEls).forEach(function(s){
+labelEls[s].style.display = (s === startSt || s === destSt) ? "none" : "";
+});
+function pin(station, color, word, dy){
+var c = COORDS[station];
+el("circle", {cx:c[0], cy:c[1], r:13, fill:color, stroke:"#fff", "stroke-width":4}, markerG);
+var t = el("text", {x:c[0], y:c[1]+1, "class":"pin-text"}, markerG);
+t.textContent = word;
+var lb = el("text", {x:c[0], y:c[1]+dy, "text-anchor":"middle", "class":"pin-label"}, markerG);
+lb.textContent = station;
+}
+pin(startSt, "#0a7a4b", "起", -30);
+pin(destSt, "#c0392b", "終", -30);
+if(currentSt && currentSt!== startSt && currentSt!== destSt){
+var c = COORDS[currentSt];
+var ring = el("circle", {cx:c[0], cy:c[1], r:14, fill:"none", stroke:"#0b5fa5", "stroke-width":4}, markerG);
+if(!reducedMotion){
+var anim = el("animate", {attributeName:"r", values:"11;17;11", dur:"1.6s", repeatCount:"indefinite"}, ring);
+el("animate", {attributeName:"opacity", values:"1;.45;1", dur:"1.6s", repeatCount:"indefinite"}, ring);
+}
+var lb = el("text", {x:c[0], y:c[1]-26, "text-anchor":"middle", "class":"pin-label"}, markerG);
+lb.textContent = "你在這裡";
+}
+}
+
+/* 已完成路段高亮 */
+function legStations(leg){
+var sts = LINES[leg.line].stations;
+var a = sts.indexOf(leg.from), b = sts.indexOf(leg.to), out = [];
+var step = b > a? 1: -1;
+for(var i=a;; i+=step){ out.push(sts[i]); if(i===b) break;}
+return out;
+}
+function drawLegHighlights(){
+routeG.innerHTML = "";
+legs.forEach(function(leg){
+var pts = legStations(leg).map(function(s){ return COORDS[s].join(",");}).join(" ");
+el("polyline", {points:pts, fill:"none", stroke:"#ffffff", "stroke-width":16,
+"stroke-linejoin":"round", "stroke-linecap":"round", opacity:0.85}, routeG);
+el("polyline", {points:pts, fill:"none", stroke:LINES[leg.line].color, "stroke-width":10,
+"stroke-linejoin":"round", "stroke-linecap":"round"}, routeG);
+});
+}
+var trainAnim = null;
+function animateTrain(){
+var path = [];
+legs.forEach(function(leg){
+var sts = legStations(leg);
+sts.forEach(function(s, i){ if(path.length && i===0) return; path.push(COORDS[s]);});
+});
+if(path.length < 2) return;
+var d = "M" + path.map(function(p){ return p.join(" ");}).join(" L");
+var probe = el("path", {d:d, fill:"none", stroke:"none"}, routeG);
+var total = probe.getTotalLength();
+var stops = legs.reduce(function(n,l){ return n+l.stops;}, 0);
+var dur = reducedMotion? 0: Math.max(1200, stops*480);
+trainDot.setAttribute("visibility","visible");
+if(trainAnim) cancelAnimationFrame(trainAnim);
+var t0 = null;
+function frame(ts){
+if(!t0) t0 = ts;
+var p = dur === 0? 1: Math.min(1, (ts-t0)/dur);
+var pt = probe.getPointAtLength(total*p);
+trainDot.setAttribute("cx", pt.x); trainDot.setAttribute("cy", pt.y);
+if(p < 1) trainAnim = requestAnimationFrame(frame);
+else setTimeout(function(){ trainDot.setAttribute("visibility","hidden");}, 900);
+}
+trainAnim = requestAnimationFrame(frame);
+}
+
+/* ================= 語音 ================= */
+function speak(text){
+if(!voiceOn ||!("speechSynthesis" in window)) return;
+try{
+window.speechSynthesis.cancel();
+var u = new SpeechSynthesisUtterance(text);
+u.lang = "zh-TW"; u.rate = 0.92;
+var voices = window.speechSynthesis.getVoices();
+for(var i=0;i<voices.length;i++){
+if(voices[i].lang && voices[i].lang.replace("_","-").toLowerCase().indexOf("zh-tw") === 0){ u.voice = voices[i]; break;}
+}
+window.speechSynthesis.speak(u);
+}catch(e){}
+}
+
+/* ================= 出題 ================= */
+function newQuestion(forced){
+var pair = forced || generatePair();
+startSt = pair[0]; destSt = pair[1];
+lastPair = startSt+"→"+destSt;
+dist = distToTarget(destSt);
+currentSt = startSt; prevLine = null;
+chosenLine = null; chosenDir = 0; chosenAlight = null;
+legs = []; phase = "line"; attempts = 0; hintLevel = 0;
+drawLegHighlights(); drawMarkers(); fitRoute();
+renderQuestion(true);
+}
+function generatePair(){
+for(var t=0;t<900;t++){
+var a = pick(MAIN), b = pick(MAIN);
+if(a === b || (a+"→"+b) === lastPair) continue;
+var d = distToTarget(b);
+var info = bestFrom(d, a);
+if(info.cost >= 1e9) continue;
+if(level === "easy" && info.tr === 0 && info.stops >= 3 && info.stops <= 7) return [a,b];
+if(level === "mid" && info.tr === 1 && info.stops >= 3 && info.stops <= 9) return [a,b];
+if(level === "hard" && info.tr === 2 && info.stops >= 5 && info.stops <= 14) return [a,b];
+}
+return level === "easy"? ["東門","台北車站"]: level === "mid"? ["東門","小南門"]: ["動物園","行天宮"];
+}
+
+/* ---- 每一步的正確答案（落在最佳路線上都算對） ---- */
+function validLines(){
+return LINE_IDS.filter(function(id){
+if(stationLines[currentSt].indexOf(id) < 0) return false;
+if(prevLine === null) return tupCmp(dist(currentSt,id), bestFrom(dist,currentSt)) === 0;
+if(id === prevLine) return false;
+return tupCmp(tupAdd(tup(TRANSFER_COST,1,0), dist(currentSt,id)), dist(currentSt,prevLine)) === 0;
+});
+}
+function validDirs(){
+var idx = lineIndex(chosenLine, currentSt), sts = LINES[chosenLine].stations, out = [];
+[-1,1].forEach(function(dir){
+var n = idx + dir;
+if(n < 0 || n >= sts.length) return;
+if(tupCmp(tupAdd(tup(1,0,1), dist(sts[n],chosenLine)), dist(currentSt,chosenLine)) === 0) out.push(dir);
+});
+return out;
+}
+function validAlights(){
+var sts = LINES[chosenLine].stations, idx = sts.indexOf(currentSt), out = [];
+for(var k=1;;k++){
+var n = idx + chosenDir*k;
+if(n < 0 || n >= sts.length) break;
+var s = sts[n];
+var onBest = tupCmp(tupAdd(tup(k,0,k), dist(s,chosenLine)), dist(currentSt,chosenLine)) === 0;
+if(!onBest) continue;
+if(s === destSt){ out.push(s); continue;}
+var canTransfer = stationLines[s].some(function(l){
+return l!== chosenLine &&
+tupCmp(tupAdd(tup(TRANSFER_COST,1,0), dist(s,l)), dist(s,chosenLine)) === 0;
+});
+if(canTransfer) out.push(s);
+}
+return out;
+}
+function correctStops(){
+return Math.abs(lineIndex(chosenLine, chosenAlight) - lineIndex(chosenLine, currentSt));
+}
+
+/* ================= 畫面 ================= */
+var LEVEL_SUB = {
+easy:"初級：同一條線直達，不用轉乘。想想先搭哪條線、往哪個方向。",
+mid:"進階：中間要轉乘一次。先想在哪一站換車最順。",
+hard:"挑戰：找站數最少、轉乘最少的走法，可能要轉乘兩次。"
+};
+var PRAISE = ["答對了，很好！","沒錯，就是這樣！","很好，繼續！","對了，你想得很清楚！"];
+
+function renderJourney(){
+var html = '<span class="stop'+(legs.length===0 && phase!=="done"? " now":"")+'">'+startSt+"</span>";
+legs.forEach(function(leg, i){
+html += '<span class="leg"><i style="background:'+LINES[leg.line].color+'"></i>'+
+LINES[leg.line].name+" "+leg.stops+"站 →</span>";
+var isNow = (i === legs.length-1 && phase!== "done");
+html += '<span class="stop'+(isNow?" now":"")+'">'+leg.to+"</span>";
+});
+if(phase === "done") html += '<span class="leg">到站了</span>';
+$("journey").innerHTML = html;
+}
+function renderSteps(){
+var order = ["line","direction","alight","stops"];
+var cur = order.indexOf(phase);
+Array.prototype.forEach.call($("steps").children, function(sp, i){
+sp.className = phase === "done"? "fin": (i === cur? "on": (i < cur? "fin": ""));
+});
+}
+function setFeedback(kind, text){
+var f = $("feedback");
+if(!text){ f.className = "feedback"; f.textContent = ""; return;}
+f.className = "feedback show " + kind;
+f.textContent = text;
+}
+
+function questionText(){
+if(phase === "line"){
+return legs.length === 0
+? "第一步：在【"+currentSt+"站】先搭哪一條線？"
+: "在【"+currentSt+"站】轉乘，要換搭哪一條線？";
+}
+if(phase === "direction") return "搭"+LINES[chosenLine].name+"，要往哪個方向？";
+if(phase === "alight"){
+return "搭"+LINES[chosenLine].name+"往"+terminus(chosenLine,chosenDir)+"方向，要在哪一站下車"+
+(validAlights().indexOf(destSt) >= 0 && validAlights().length === 1? "？": "（或轉乘）？");
+}
+if(phase === "stops") return "從"+currentSt+"坐到"+chosenAlight+"，要坐幾站？";
+return "";
+}
+function speakQuestion(){
+speak("從"+startSt+"到"+destSt+"。"+questionText().replace(/[]/g,""));
+}
+
+function renderQuestion(silent){
+$("routeTitle").innerHTML = startSt + '<span class="arrow">→</span>' + destSt;
+$("routeSub").textContent = LEVEL_SUB[level];
+renderJourney(); renderSteps();
+setFeedback("", "");
+attempts = 0; hintLevel = 0;
+var q = $("question"), box = $("options");
+box.innerHTML = ""; box.className = "options";
+$("hintBtn").style.display = phase === "done"? "none": "";
+$("speakBtn").style.display = phase === "done"? "none": "";
+
+if(phase === "done"){ renderDone(); return;}
+q.innerHTML = questionText().replace(/【(.+?)】/g, '<span class="hl">$1</span>');
+
+if(phase === "line"){
+LINE_IDS.forEach(function(id){
+if(prevLine && id === prevLine) return;
+var atStation = stationLines[currentSt].indexOf(id) >= 0;
+var b = document.createElement("button");
+b.type = "button"; b.className = "opt";
+b.innerHTML = '<span class="swatch" style="background:'+LINES[id].color+'"></span>'+
+"<span>"+LINES[id].name+"<small>"+LINES[id].full+"</small></span>"+
+(level!== "hard" && atStation? '<span class="tag">本站有</span>': "");
+b.onclick = function(){ answer(b, validLines().indexOf(id) >= 0, function(){
+chosenLine = id; phase = "direction";
+});};
+box.appendChild(b);
+});
+}
+else if(phase === "direction"){
+var sts = LINES[chosenLine].stations, idx = sts.indexOf(currentSt);
+[-1,1].forEach(function(dir){
+var n = idx + dir;
+if(n < 0 || n >= sts.length) return;
+var b = document.createElement("button");
+b.type = "button"; b.className = "opt";
+b.innerHTML = '<span class="swatch" style="background:'+LINES[chosenLine].color+'"></span>'+
+"<span>往"+terminus(chosenLine,dir)+"方向<small>下一站："+sts[n]+"</small></span>";
+b.onclick = function(){ answer(b, validDirs().indexOf(dir) >= 0, function(){
+chosenDir = dir; phase = "alight";
+});};
+box.appendChild(b);
+});
+}
+else if(phase === "alight"){
+var sts2 = LINES[chosenLine].stations, idx2 = sts2.indexOf(currentSt);
+var valid = validAlights();
+var validKs = valid.map(function(s){ return Math.abs(sts2.indexOf(s)-idx2);});
+var maxK = chosenDir > 0? sts2.length-1-idx2: idx2;
+var firstValidK = Math.min.apply(null, validKs);
+var startK = Math.max(1, Math.min(firstValidK-2, Math.max(1, maxK-3)));
+var ks = {};
+for(var k=startK;k<Math.min(startK+4, maxK+1);k++) ks[k] = true;
+validKs.forEach(function(k){ ks[k] = true;});
+Object.keys(ks).map(Number).sort(function(a,b){return a-b;}).forEach(function(k){
+var s = sts2[idx2 + chosenDir*k];
+var b = document.createElement("button");
+b.type = "button"; b.className = "opt";
+var transferLines = stationLines[s].filter(function(l){ return l!== chosenLine;});
+b.innerHTML = "<span>"+s+"站"+
+(s === destSt? "<small>目的地</small>":
+transferLines.length? "<small>可轉"+transferLines.map(function(l){return LINES[l].name;}).join("、")+"</small>": "")+
+"</span>";
+b.onclick = function(){ answer(b, valid.indexOf(s) >= 0, function(){
+chosenAlight = s; phase = "stops";
+});};
+box.appendChild(b);
+});
+}
+else if(phase === "stops"){
+var correct = correctStops();
+var opts = {};
+[correct, correct+1, correct-1, correct+2].forEach(function(n){ if(n > 0) opts[n] = true;});
+shuffle(Object.keys(opts).map(Number)).forEach(function(n){
+var b = document.createElement("button");
+b.type = "button"; b.className = "opt big-num";
+b.textContent = n + " 站";
+b.onclick = function(){ answer(b, n === correct, finishLeg);};
+box.appendChild(b);
+});
+}
+if(!silent && interacted) speakQuestion();
+}
+
+function finishLeg(){
+legs.push({line:chosenLine, from:currentSt, to:chosenAlight, dir:chosenDir, stops:correctStops()});
+prevLine = chosenLine;
+currentSt = chosenAlight;
+chosenLine = null; chosenDir = 0; chosenAlight = null;
+drawLegHighlights(); drawMarkers();
+if(currentSt === destSt){
+phase = "done";
+completed++;
+$("doneCount").textContent = completed;
+}else{
+phase = "line";
+}
+}
+
+function answer(btn, isCorrect, advance){
+interacted = true;
+if(isCorrect){
+Array.prototype.forEach.call($("options").children, function(b){ b.disabled = true;});
+btn.classList.add("correct");
+var praise = pick(PRAISE);
+setFeedback("good", praise);
+speak(praise);
+setTimeout(function(){ advance(); renderQuestion(false);}, reducedMotion? 60: 700);
+}else{
+attempts++;
+btn.disabled = true;
+btn.classList.add("wrong","shake");
+setTimeout(function(){ btn.classList.remove("shake");}, 700);
+var hint = hintText(attempts >= 2);
+setFeedback("hint", "再想想看，不扣分。" + hint);
+speak("再想想看。" + hint);
+}
+}
+
+function hintText(specific){
+if(phase === "line"){
+if(!specific) return "提示：先看地圖上"+currentSt+"站有哪些顏色的線，再想哪條線能往"+destSt+"的方向走。";
+return "提示：可以搭" + validLines().map(function(id){ return LINES[id].name;}).join("或") + "。";
+}
+if(phase === "direction"){
+if(!specific) return "提示：在地圖上找"+destSt+"在哪一邊，選往那個方向的終點站。";
+return "提示：往" + validDirs().map(function(d){ return terminus(chosenLine,d);}).join("或往") + "方向。";
+}
+if(phase === "alight"){
+if(!specific){
+return validAlights().indexOf(destSt) >= 0
+? "提示：目的地就在這條線上，找"+destSt+"的站名。"
+: "提示：找一個能換到別條線、又最靠近"+destSt+"的轉乘站。";
+}
+return "提示：在" + validAlights().join("站或") + "站下車都可以。";
+}
+if(phase === "stops"){
+if(!specific) return "提示：從"+currentSt+"的下一站開始數，數到"+chosenAlight+"，下車站也要算一站。";
+return "提示：一共坐 " + correctStops() + " 站。";
+}
+return "";
+}
+
+function renderDone(){
+$("question").textContent = "到站了！你規劃的路線是：";
+var box = $("options");
+box.className = "options one";
+var totalStops = legs.reduce(function(n,l){ return n+l.stops;}, 0);
+var ul = document.createElement("ul");
+ul.className = "summary";
+legs.forEach(function(leg, i){
+var li = document.createElement("li");
+li.innerHTML = '<span class="swatch" style="background:'+LINES[leg.line].color+'"></span>'+
+"<span>"+(i===0? "在<b>"+leg.from+"站</b>搭": "轉乘<b>"+LINES[leg.line].name+"</b>，往")+
+(i===0? "<b>"+LINES[leg.line].name+"</b>，往<b>"+terminus(leg.line,leg.dir)+"</b>方向": "<b>"+terminus(leg.line,leg.dir)+"</b>方向")+
+"，坐 <b>"+leg.stops+" 站</b>到<b>"+leg.to+"站</b>"+
+(leg.to === destSt? "，下車就到了。": "。")+"</span>";
+ul.appendChild(li);
+});
+box.appendChild(ul);
+setFeedback("good", "全程共坐 "+totalStops+" 站"+
+(legs.length > 1? "，轉乘 "+(legs.length-1)+" 次": "，不用轉乘")+
+"。規劃得很好！");
+var actions = document.createElement("div");
+actions.className = "panel-actions";
+var next = document.createElement("button");
+next.type = "button"; next.className = "primary"; next.textContent = "下一題";
+next.onclick = function(){ interacted = true; newQuestion(); speakQuestion();};
+var replay = document.createElement("button");
+replay.type = "button"; replay.className = "ghost"; replay.textContent = "再看一次路線動畫";
+replay.onclick = function(){ interacted = true; fitRoute(); animateTrain();};
+actions.appendChild(next); actions.appendChild(replay);
+box.appendChild(actions);
+fitRoute();
+animateTrain();
+if(interacted) speak("到站了！全程共坐"+totalStops+"站，規劃得很好！");
+}
+
+/* ================= 控制項 ================= */
+Array.prototype.forEach.call(document.querySelectorAll(".levels button"), function(b){
+b.onclick = function(){
+interacted = true;
+level = b.getAttribute("data-level");
+Array.prototype.forEach.call(document.querySelectorAll(".levels button"), function(x){
+x.setAttribute("aria-pressed", x === b? "true": "false");
+});
+newQuestion();
+speakQuestion();
+};
+});
+$("exampleBtn").onclick = function(){
+interacted = true;
+level = "mid";
+Array.prototype.forEach.call(document.querySelectorAll(".levels button"), function(x){
+x.setAttribute("aria-pressed", x.getAttribute("data-level") === "mid"? "true": "false");
+});
+newQuestion(["東門","小南門"]);
+speakQuestion();
+};
+$("newBtn").onclick = function(){ interacted = true; newQuestion(); speakQuestion();};
+$("speakBtn").onclick = function(){ interacted = true; speakQuestion();};
+$("hintBtn").onclick = function(){
+interacted = true;
+hintLevel++;
+var hint = hintText(hintLevel >= 2);
+setFeedback("hint", hint);
+speak(hint);
+};
+$("voiceBtn").onclick = function(){
+voiceOn =!voiceOn;
+$("voiceBtn").setAttribute("aria-pressed", voiceOn? "true": "false");
+$("voiceState").textContent = voiceOn? "開": "關";
+if(!voiceOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+else { interacted = true; speakQuestion();}
+};
+$("fsBtn").onclick = function(){
+interacted = true;
+try{
+if(document.fullscreenElement) document.exitFullscreen();
+else document.documentElement.requestFullscreen();
+}catch(e){}
+};
+$("zoomIn").onclick = function(){ zoomBy(1.35);};
+$("zoomOut").onclick = function(){ zoomBy(1/1.35);};
+$("fitAll").onclick = fitAll;
+$("fitRoute").onclick = fitRoute;
+
+/* 地圖拖曳 */
+(function(){
+var svg = $("map"), dragging = null;
+svg.addEventListener("pointerdown", function(e){
+dragging = {x:e.clientX, y:e.clientY};
+svg.setPointerCapture(e.pointerId);
+});
+svg.addEventListener("pointermove", function(e){
+if(!dragging) return;
+var rect = svg.getBoundingClientRect();
+var k = 1000/rect.width;
+view.tx += (e.clientX-dragging.x)*k;
+view.ty += (e.clientY-dragging.y)*k;
+dragging = {x:e.clientX, y:e.clientY};
+applyView();
+});
+["pointerup","pointercancel"].forEach(function(ev){
+svg.addEventListener(ev, function(){ dragging = null;});
+});
+})();
+
+buildMap();
+newQuestion(["東門","台北車站"]);
+</script>
+</body>
+</html>

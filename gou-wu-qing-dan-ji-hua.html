@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>購物清單計畫</title>
+<style>
+  :root{
+    --bg:#eef6ee; --panel:#ffffff; --ink:#1c2b1e; --muted:#5a6b5d;
+    --green:#1e7d46; --green-d:#145c32; --green-soft:#dff2e3;
+    --amber:#e8890c; --amber-soft:#fff0da; --red:#c0392b; --red-soft:#fdecea;
+    --line:#cfe0d2; --shadow:0 4px 18px rgba(20,60,35,.12);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#121a13; --panel:#1d2a1f; --ink:#eef5ee; --muted:#a9bdaa;
+      --green:#3cb371; --green-d:#2e9e5b; --green-soft:#24402c;
+      --amber:#f5a623; --amber-soft:#3d2f14; --red:#ff8a7a; --red-soft:#40231f;
+      --line:#33473a; --shadow:0 4px 18px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    min-height:100dvh;
+  }
+  button{font-family:inherit; cursor:pointer; border:none; min-height:48px}
+  .wrap{max-width:980px;margin:0 auto;padding:16px 16px 40px}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .topbar .spacer{flex:1}
+  .tool-btn{
+    background:var(--panel);color:var(--ink);border:2px solid var(--line);
+    border-radius:999px;padding:10px 18px;font-size:18px;font-weight:700;
+    display:inline-flex;align-items:center;gap:8px;box-shadow:var(--shadow);
+  }
+  .tool-btn[aria-pressed="true"]{background:var(--green-soft);border-color:var(--green)}
+  .tool-btn:active{transform:scale(.97)}
+
+  h1{font-size:clamp(30px,6vw,44px);margin:6px 0 4px;letter-spacing:.02em}
+  .subtitle{font-size:clamp(18px,3.4vw,22px);color:var(--muted);margin:0 0 22px;line-height:1.5}
+
+  /* ---------- level cards ---------- */
+  .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media (max-width:720px){.levels{grid-template-columns:1fr}}
+  .level-card{
+    text-align:left;background:var(--panel);border:3px solid var(--line);
+    border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);color:var(--ink);
+    display:flex;flex-direction:column;gap:8px;width:100%;
+  }
+  .level-card:active{transform:scale(.98)}
+  .level-card .lv-emoji{font-size:52px;line-height:1}
+  .level-card .lv-name{font-size:30px;font-weight:900}
+  .level-card .lv-desc{font-size:19px;color:var(--muted);line-height:1.55}
+  .level-card .lv-tag{
+    align-self:flex-start;background:var(--green-soft);color:var(--green-d);
+    font-size:17px;font-weight:800;border-radius:999px;padding:4px 14px;
+  }
+  @media (prefers-color-scheme:dark){.level-card .lv-tag{color:#9fe3b8}}
+  .howto{
+    margin-top:22px;background:var(--panel);border:2px solid var(--line);
+    border-radius:var(--radius);padding:20px 24px;box-shadow:var(--shadow);
+  }
+  .howto h2{margin:0 0 10px;font-size:24px}
+  .howto ol{margin:0;padding-left:28px;font-size:20px;line-height:1.75}
+
+  /* ---------- generic panel / buttons ---------- */
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:var(--radius);
+    padding:24px;box-shadow:var(--shadow)}
+  .big-btn{
+    display:block;width:100%;background:var(--green);color:#fff;
+    font-size:26px;font-weight:900;border-radius:16px;padding:18px 20px;
+    box-shadow:var(--shadow);margin-top:18px;
+  }
+  .big-btn:active{transform:scale(.98)}
+  .big-btn.secondary{background:var(--panel);color:var(--ink);border:3px solid var(--green)}
+  .big-btn:disabled{opacity:.45;cursor:default}
+  .screen-title{font-size:clamp(28px,5.5vw,38px);font-weight:900;margin:4px 0 6px}
+  .screen-sub{font-size:21px;color:var(--muted);line-height:1.6;margin:0 0 18px}
+
+  /* ---------- shopping list ---------- */
+  .budget-banner{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    background:var(--amber-soft);border:3px dashed var(--amber);
+    border-radius:var(--radius);padding:16px 20px;margin-bottom:18px;
+  }
+  .budget-banner .b-label{font-size:22px;font-weight:800}
+  .budget-banner .b-amount{font-size:40px;font-weight:900;color:var(--amber)}
+  .list-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+  .list-item{
+    background:var(--green-soft);border-radius:16px;padding:18px 10px;text-align:center;
+  }
+  .list-item .li-emoji{font-size:64px;line-height:1.15}
+  .list-item .li-name{font-size:26px;font-weight:900;margin-top:4px}
+
+  /* ---------- shelf ---------- */
+  .shelf-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .shelf-head .budget-chip{
+    background:var(--amber-soft);border:2px dashed var(--amber);border-radius:999px;
+    padding:8px 18px;font-size:21px;font-weight:900;
+  }
+  .shelf-head .need-chip{
+    background:var(--green-soft);border-radius:999px;padding:8px 18px;
+    font-size:21px;font-weight:900;
+  }
+  .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px}
+  @media (max-width:480px){.shelf{grid-template-columns:repeat(2,1fr)}}
+  .product{
+    position:relative;background:var(--panel);border:3px solid var(--line);
+    border-radius:var(--radius);padding:18px 10px 14px;text-align:center;color:var(--ink);
+    box-shadow:var(--shadow);width:100%;
+  }
+  .product:active{transform:scale(.97)}
+  .product .p-emoji{font-size:60px;line-height:1.2}
+  .product .p-name{font-size:24px;font-weight:900;line-height:1.3;min-height:34px;
+    display:flex;align-items:center;justify-content:center}
+  .product .p-variant{font-size:17px;color:var(--muted);font-weight:700;min-height:24px}
+  .product .p-price{font-size:28px;font-weight:900;color:var(--green-d);margin-top:2px}
+  @media (prefers-color-scheme:dark){.product .p-price{color:#9fe3b8}}
+  .product .sale-tag{
+    position:absolute;top:10px;left:-4px;background:var(--red);color:#fff;
+    font-size:18px;font-weight:900;padding:4px 14px;border-radius:0 999px 999px 0;
+    transform:rotate(-4deg);
+  }
+  @media (prefers-color-scheme:dark){.product .sale-tag{color:#2a0f0b}}
+  .product.in-cart{border-color:var(--green);background:var(--green-soft)}
+  .product .cart-badge{
+    position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;
+    background:var(--green);color:#fff;font-size:26px;font-weight:900;
+    display:none;align-items:center;justify-content:center;
+  }
+  .product.in-cart .cart-badge{display:flex}
+
+  .cart-bar{
+    position:sticky;bottom:0;margin-top:20px;background:var(--panel);
+    border:3px solid var(--green);border-radius:var(--radius);
+    padding:14px 16px calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    box-shadow:var(--shadow);
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  }
+  .cart-info{font-size:22px;font-weight:900;flex:1;min-width:150px}
+  .cart-info small{display:block;font-size:17px;color:var(--muted);font-weight:700}
+  .cart-btn{
+    border-radius:14px;padding:14px 22px;font-size:22px;font-weight:900;
+    background:var(--panel);color:var(--ink);border:3px solid var(--line);
+  }
+  .cart-btn.primary{background:var(--green);color:#fff;border-color:var(--green)}
+  .cart-btn:active{transform:scale(.97)}
+  @media (max-width:560px){
+    .cart-bar{gap:8px;padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+    .cart-info{flex-basis:100%;font-size:20px}
+    .cart-info small{display:inline;margin-left:8px}
+    .cart-btn{flex:1;padding:12px 6px;font-size:20px;white-space:nowrap}
+  }
+
+  /* ---------- feedback ---------- */
+  .feedback{
+    display:none;margin:16px 0 0;border-radius:16px;padding:16px 20px;
+    font-size:22px;font-weight:800;line-height:1.55;
+  }
+  .feedback.show{display:block}
+  .feedback.hint{background:var(--amber-soft);border:2px solid var(--amber)}
+  .feedback.good{background:var(--green-soft);border:2px solid var(--green)}
+
+  /* ---------- checkout ---------- */
+  .receipt{background:var(--panel);border:2px solid var(--line);border-radius:var(--radius);
+    padding:10px 24px;box-shadow:var(--shadow)}
+  .receipt-row{display:flex;align-items:center;gap:14px;padding:14px 0;
+    border-bottom:2px dashed var(--line);font-size:25px;font-weight:800}
+  .receipt-row:last-child{border-bottom:none}
+  .receipt-row .r-emoji{font-size:44px}
+  .receipt-row .r-name{flex:1}
+  .receipt-row .r-price{font-weight:900}
+  .calc-question{font-size:clamp(26px,5vw,34px);font-weight:900;text-align:center;margin:24px 0 6px;line-height:1.45}
+  .answer-display{
+    text-align:center;font-size:56px;font-weight:900;min-height:84px;
+    background:var(--green-soft);border:3px solid var(--green);border-radius:16px;
+    padding:8px;margin:12px auto;max-width:420px;letter-spacing:.04em;
+  }
+  .answer-display .placeholder{color:var(--muted);font-size:30px;font-weight:700}
+  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:420px;margin:0 auto}
+  .key{
+    background:var(--panel);border:3px solid var(--line);border-radius:16px;
+    font-size:36px;font-weight:900;padding:16px 0;color:var(--ink);box-shadow:var(--shadow);
+  }
+  .key:active{transform:scale(.95);background:var(--green-soft)}
+  .key.wide{grid-column:span 1}
+  .key.confirm{background:var(--green);color:#fff;border-color:var(--green);font-size:28px}
+
+  /* ---------- success ---------- */
+  .success{text-align:center;padding:36px 24px}
+  .success .s-emoji{font-size:96px;line-height:1.1}
+  .success h2{font-size:clamp(30px,6vw,42px);margin:10px 0}
+  .success p{font-size:23px;line-height:1.7;color:var(--muted);margin:6px 0}
+  .success .s-total{font-size:30px;font-weight:900;color:var(--ink)}
+
+  /* ---------- peek modal ---------- */
+  .modal-backdrop{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;
+    align-items:center;justify-content:center;padding:18px;
+  }
+  .modal-backdrop.show{display:flex}
+  .modal{background:var(--panel);border-radius:24px;padding:26px;max-width:640px;width:100%;
+    max-height:88dvh;overflow:auto;box-shadow:var(--shadow)}
+  .modal h2{margin:0 0 16px;font-size:30px;text-align:center}
+
+  .hidden{display:none !important}
+  @media (prefers-reduced-motion: reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <button class="tool-btn hidden" id="btn-home" type="button">🏠 回首頁</button>
+    <div class="spacer"></div>
+    <button class="tool-btn" id="btn-voice" type="button" aria-pressed="true">🔊 語音：開</button>
+    <button class="tool-btn" id="btn-full" type="button">⛶ 全螢幕</button>
+  </div>
+
+  <!-- ===== 首頁 ===== -->
+  <section id="screen-home">
+    <h1>🛒 購物清單計畫</h1>
+    <p class="subtitle">記住購物清單和預算，去超市把東西買齊，結帳時自己算總額。不計時、不扣分，慢慢想就好。</p>
+    <div class="levels">
+      <button class="level-card" type="button" data-level="easy">
+        <span class="lv-emoji">🧺</span>
+        <span class="lv-name">初級</span>
+        <span class="lv-tag">買 3 樣東西</span>
+        <span class="lv-desc">記住 3 樣清單，從貨架上找出來，結帳算總額。</span>
+      </button>
+      <button class="level-card" type="button" data-level="medium">
+        <span class="lv-emoji">🛒</span>
+        <span class="lv-name">進階</span>
+        <span class="lv-tag">買 5 樣＋預算</span>
+        <span class="lv-desc">記住 5 樣清單，還要注意預算不能超支。</span>
+      </button>
+      <button class="level-card" type="button" data-level="hard">
+        <span class="lv-emoji">🏷️</span>
+        <span class="lv-name">挑戰</span>
+        <span class="lv-tag">特價與替代品</span>
+        <span class="lv-desc">同樣的東西有貴有便宜，還有特價品。比一比價格，選了才不會超支。</span>
+      </button>
+    </div>
+    <div class="howto">
+      <h2>怎麼玩</h2>
+      <ol>
+        <li>先看購物清單和預算，記在心裡。</li>
+        <li>到貨架上點選要買的東西，放進購物車。</li>
+        <li>忘記清單可以偷看，或按「提示」，都不扣分。</li>
+        <li>買齊了去結帳，自己算出總額是多少錢。</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===== 清單 ===== -->
+  <section id="screen-list" class="hidden">
+    <div class="screen-title">📝 今天的購物清單</div>
+    <p class="screen-sub" id="list-sub">仔細看，記住要買什麼。記好了再出發去超市。</p>
+    <div class="budget-banner">
+      <span class="b-label">💰 預算</span>
+      <span class="b-amount" id="list-budget">$0</span>
+      <span class="b-label" id="list-budget-note">不能花超過這個錢喔</span>
+    </div>
+    <div class="list-items" id="list-items"></div>
+    <button class="big-btn secondary" id="btn-read-list" type="button">🔊 念給我聽</button>
+    <button class="big-btn" id="btn-start-shop" type="button">記好了，出發去買 ➜</button>
+  </section>
+
+  <!-- ===== 貨架 ===== -->
+  <section id="screen-shop" class="hidden">
+    <div class="screen-title">🏪 超市貨架</div>
+    <p class="screen-sub">點一下把東西放進購物車，再點一次可以拿出來。想一想清單上有什麼，也比一比價格。</p>
+    <div class="shelf-head">
+      <span class="budget-chip" id="shop-budget">💰 預算 $0</span>
+      <span class="need-chip" id="shop-need">要買 3 樣</span>
+    </div>
+    <div class="shelf" id="shelf"></div>
+    <div class="feedback" id="shop-feedback" role="status"></div>
+    <div class="cart-bar">
+      <div class="cart-info">
+        🛒 購物車裡有 <span id="cart-count">0</span> 樣
+        <small id="cart-names">還沒選東西</small>
+      </div>
+      <button class="cart-btn" id="btn-peek" type="button">👀 偷看清單</button>
+      <button class="cart-btn" id="btn-hint" type="button">💡 提示</button>
+      <button class="cart-btn primary" id="btn-checkout" type="button">去結帳 ➜</button>
+    </div>
+  </section>
+
+  <!-- ===== 結帳算錢 ===== -->
+  <section id="screen-checkout" class="hidden">
+    <div class="screen-title">🧾 結帳囉</div>
+    <p class="screen-sub">這是你買的東西和價格。總額要自己算，算好用下面的數字鍵輸入。</p>
+    <div class="receipt" id="receipt"></div>
+    <div class="calc-question" id="calc-question">全部加起來，一共多少錢？</div>
+    <div class="answer-display" id="answer-display"><span class="placeholder">輸入答案</span></div>
+    <div class="feedback" id="calc-feedback" role="status"></div>
+    <div class="keypad" id="keypad">
+      <button class="key" type="button" data-key="1">1</button>
+      <button class="key" type="button" data-key="2">2</button>
+      <button class="key" type="button" data-key="3">3</button>
+      <button class="key" type="button" data-key="4">4</button>
+      <button class="key" type="button" data-key="5">5</button>
+      <button class="key" type="button" data-key="6">6</button>
+      <button class="key" type="button" data-key="7">7</button>
+      <button class="key" type="button" data-key="8">8</button>
+      <button class="key" type="button" data-key="9">9</button>
+      <button class="key" type="button" data-key="clear">清除</button>
+      <button class="key" type="button" data-key="0">0</button>
+      <button class="key" type="button" data-key="back">⌫</button>
+      <button class="key confirm" type="button" data-key="ok" style="grid-column:span 3">✔ 確認答案</button>
+    </div>
+    <button class="big-btn secondary" id="btn-back-shop" type="button">⬅ 回貨架再看看</button>
+  </section>
+
+  <!-- ===== 完成 ===== -->
+  <section id="screen-done" class="hidden">
+    <div class="panel success">
+      <div class="s-emoji">🎉</div>
+      <h2>買齊了，算得也正確！</h2>
+      <p class="s-total" id="done-total"></p>
+      <p id="done-detail"></p>
+      <button class="big-btn" id="btn-again" type="button">再買一次（新清單）</button>
+      <button class="big-btn secondary" id="btn-change-level" type="button">換一個難度</button>
+    </div>
+  </section>
+</div>
+
+<!-- 偷看清單 -->
+<div class="modal-backdrop" id="peek-modal" role="dialog" aria-modal="true" aria-label="購物清單">
+  <div class="modal">
+    <h2>📝 購物清單</h2>
+    <div class="budget-banner">
+      <span class="b-label">💰 預算</span>
+      <span class="b-amount" id="peek-budget">$0</span>
+    </div>
+    <div class="list-items" id="peek-items"></div>
+    <button class="big-btn" id="btn-close-peek" type="button">看好了，繼續買</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ---------- 商品資料：價格以 5 元為單位，方便心算 ---------- */
+var CATALOG = [
+  { id:"milk",    name:"牛奶",   emoji:"🥛", price:85,  hint:"是喝的，白色瓶裝" },
+  { id:"egg",     name:"雞蛋",   emoji:"🥚", price:65,  hint:"一顆一顆的，煎來吃" },
+  { id:"bread",   name:"麵包",   emoji:"🍞", price:45,  hint:"早餐吃的，軟軟的" },
+  { id:"apple",   name:"蘋果",   emoji:"🍎", price:60,  hint:"紅色的水果" },
+  { id:"banana",  name:"香蕉",   emoji:"🍌", price:40,  hint:"黃色彎彎的水果" },
+  { id:"rice",    name:"白米",   emoji:"🍚", price:150, hint:"煮飯用的" },
+  { id:"tomato",  name:"番茄",   emoji:"🍅", price:55,  hint:"紅色的蔬菜，炒蛋好吃" },
+  { id:"greens",  name:"青菜",   emoji:"🥬", price:35,  hint:"綠色的葉子菜" },
+  { id:"fish",    name:"鮮魚",   emoji:"🐟", price:180, hint:"在水裡游的" },
+  { id:"chicken", name:"雞肉",   emoji:"🍗", price:140, hint:"雞腿那種肉" },
+  { id:"cheese",  name:"起司",   emoji:"🧀", price:95,  hint:"黃色的，夾麵包吃" },
+  { id:"cookie",  name:"餅乾",   emoji:"🍪", price:50,  hint:"脆脆的點心" },
+  { id:"tea",     name:"茶葉",   emoji:"🍵", price:200, hint:"泡來喝的，熱熱的" },
+  { id:"coffee",  name:"咖啡",   emoji:"☕", price:160, hint:"提神的飲料" },
+  { id:"tissue",  name:"衛生紙", emoji:"🧻", price:110, hint:"擦東西用的紙" },
+  { id:"soap",    name:"肥皂",   emoji:"🧼", price:30,  hint:"洗手用的" },
+  { id:"shampoo", name:"洗髮精", emoji:"🧴", price:130, hint:"洗頭髮用的" },
+  { id:"umbrella",name:"雨傘",   emoji:"☂️", price:250, hint:"下雨天用的" },
+  { id:"battery", name:"電池",   emoji:"🔋", price:70,  hint:"遙控器裡面裝的" },
+  { id:"bulb",    name:"燈泡",   emoji:"💡", price:90,  hint:"會發亮的" },
+  { id:"orange",  name:"橘子",   emoji:"🍊", price:75,  hint:"橘色的水果" },
+  { id:"grape",   name:"葡萄",   emoji:"🍇", price:120, hint:"一串紫色的水果" },
+  { id:"toothpaste",name:"牙膏", emoji:"🪥", price:80,  hint:"刷牙用的" },
+  { id:"detergent",name:"洗衣精",emoji:"🫧", price:170, hint:"洗衣服用的" }
+];
+
+var LEVELS = {
+  easy:   { count:3, shelf:6,  label:"初級" },
+  medium: { count:5, shelf:10, label:"進階" },
+  hard:   { count:5, shelf:0,  label:"挑戰" }  /* shelf 由變體數決定 */
+};
+
+var state = {
+  level:"easy",
+  targets:[],        /* 清單上的商品 id */
+  shelf:[],          /* 貨架商品物件 {uid,id,name,emoji,price,variant,sale} */
+  cart:{},           /* uid -> true */
+  budget:0,
+  voice:true,
+  calcStage:"total", /* total -> change */
+  answer:"",
+  wrongCount:0,
+  total:0
+};
+
+/* ---------- 工具 ---------- */
+function $(id){ return document.getElementById(id); }
+function shuffle(a){
+  a = a.slice();
+  for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; }
+  return a;
+}
+function round5(n){ return Math.round(n/5)*5; }
+function money(n){ return "$" + n; }
+
+function speak(text){
+  if (!state.voice || !("speechSynthesis" in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "zh-TW"; u.rate = 0.92;
+    var vs = window.speechSynthesis.getVoices();
+    for (var i=0;i<vs.length;i++){
+      if (vs[i].lang && vs[i].lang.replace("_","-").toLowerCase().indexOf("zh-tw")===0){ u.voice = vs[i]; break; }
+    }
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+function showScreen(name){
+  ["home","list","shop","checkout","done"].forEach(function(s){
+    $("screen-"+s).classList.toggle("hidden", s!==name);
+  });
+  $("btn-home").classList.toggle("hidden", name==="home");
+  window.scrollTo(0,0);
+}
+
+function setFeedback(el, msg, kind){
+  if (!msg){ el.className = "feedback"; el.textContent=""; return; }
+  el.className = "feedback show " + (kind||"hint");
+  el.textContent = msg;
+}
+
+/* ---------- 出題 ---------- */
+function newRound(level){
+  state.level = level;
+  state.cart = {};
+  state.answer = "";
+  state.wrongCount = 0;
+  state.calcStage = "total";
+
+  var cfg = LEVELS[level];
+  var picked = shuffle(CATALOG);
+  var targets = picked.slice(0, cfg.count);
+  var others  = picked.slice(cfg.count);
+  state.targets = targets.map(function(t){ return t.id; });
+
+  var shelf = [];
+  var uid = 0;
+  function add(item, price, variant, sale){
+    shelf.push({ uid:uid++, id:item.id, name:item.name, emoji:item.emoji,
+                 price:price, variant:variant||"", sale:!!sale });
+  }
+
+  if (level === "hard"){
+    /* 每樣清單商品都有兩種選擇：原價大包裝 vs 特價/小包裝（便宜）。
+       預算只夠買便宜的組合，逼玩家比價抉擇。 */
+    var cheapSum = 0;
+    targets.forEach(function(t){
+      var cheap = round5(t.price * 0.7);
+      if (cheap >= t.price) cheap = t.price - 15;
+      cheapSum += cheap;
+      add(t, t.price, "大包裝");
+      add(t, cheap, "特價小包裝", true);
+    });
+    /* 干擾品 4 樣 */
+    others.slice(0,4).forEach(function(o){ add(o, o.price, ""); });
+    state.budget = cheapSum + 30;
+  } else {
+    var sum = 0;
+    targets.forEach(function(t){ sum += t.price; add(t, t.price, ""); });
+    var distractorCount = cfg.shelf - cfg.count;
+    others.slice(0, distractorCount).forEach(function(o){ add(o, o.price, ""); });
+    state.budget = (level === "easy") ? sum + 100 : sum + 40;
+  }
+
+  state.shelf = shuffle(shelf);
+  renderList();
+  showScreen("list");
+  speak("今天的購物清單，要買" + targets.map(function(t){return t.name;}).join("、") +
+        "。預算" + state.budget + "元。記好了再出發。");
+}
+
+function renderListItems(container){
+  container.innerHTML = "";
+  state.targets.forEach(function(id){
+    var item = CATALOG.filter(function(c){ return c.id===id; })[0];
+    var div = document.createElement("div");
+    div.className = "list-item";
+    div.innerHTML = '<div class="li-emoji" aria-hidden="true"></div><div class="li-name"></div>';
+    div.querySelector(".li-emoji").textContent = item.emoji;
+    div.querySelector(".li-name").textContent = item.name;
+    container.appendChild(div);
+  });
+}
+
+function renderList(){
+  $("list-budget").textContent = money(state.budget);
+  $("list-sub").textContent = state.level === "hard"
+    ? "仔細看，記住要買什麼。貨架上同樣的東西有貴有便宜，比一比再選，才不會超支。"
+    : "仔細看，記住要買什麼。記好了再出發去超市。";
+  renderListItems($("list-items"));
+}
+
+/* ---------- 貨架 ---------- */
+function cartItems(){
+  return state.shelf.filter(function(p){ return state.cart[p.uid]; });
+}
+
+function renderShop(){
+  $("shop-budget").textContent = "💰 預算 " + money(state.budget);
+  $("shop-need").textContent = "清單要買 " + state.targets.length + " 樣";
+  var shelfEl = $("shelf");
+  shelfEl.innerHTML = "";
+  state.shelf.forEach(function(p){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "product" + (state.cart[p.uid] ? " in-cart" : "");
+    btn.setAttribute("aria-pressed", state.cart[p.uid] ? "true" : "false");
+    btn.setAttribute("aria-label", p.name + (p.variant ? "，" + p.variant : "") + "，" + p.price + "元");
+    var html = "";
+    if (p.sale) html += '<span class="sale-tag">特價</span>';
+    html += '<span class="cart-badge" aria-hidden="true">✓</span>';
+    html += '<div class="p-emoji" aria-hidden="true"></div>';
+    html += '<div class="p-name"></div>';
+    html += '<div class="p-variant"></div>';
+    html += '<div class="p-price"></div>';
+    btn.innerHTML = html;
+    btn.querySelector(".p-emoji").textContent = p.emoji;
+    btn.querySelector(".p-name").textContent = p.name;
+    btn.querySelector(".p-variant").textContent = p.variant;
+    btn.querySelector(".p-price").textContent = money(p.price);
+    btn.addEventListener("click", function(){ toggleProduct(p); });
+    shelfEl.appendChild(btn);
+  });
+  renderCartBar();
+}
+
+function renderCartBar(){
+  var items = cartItems();
+  $("cart-count").textContent = items.length;
+  $("cart-names").textContent = items.length
+    ? items.map(function(p){ return p.name; }).join("、")
+    : "還沒選東西";
+}
+
+function toggleProduct(p){
+  if (state.cart[p.uid]){
+    delete state.cart[p.uid];
+    speak("把" + p.name + "放回貨架。");
+  } else {
+    /* 同一樣東西只能選一種包裝：選了另一種就自動換掉 */
+    var swapped = null;
+    state.shelf.forEach(function(q){
+      if (q.id === p.id && q.uid !== p.uid && state.cart[q.uid]){
+        delete state.cart[q.uid]; swapped = q;
+      }
+    });
+    state.cart[p.uid] = true;
+    speak(swapped
+      ? "換成" + p.name + p.variant + "，" + p.price + "元。"
+      : p.name + "，" + p.price + "元，放進購物車。");
+  }
+  setFeedback($("shop-feedback"), "");
+  renderShop();
+}
+
+/* ---------- 結帳檢查：清單、超支，不扣分給提示 ---------- */
+function tryCheckout(){
+  var items = cartItems();
+  var fb = $("shop-feedback");
+
+  if (items.length === 0){
+    setFeedback(fb, "購物車還是空的喔。先想一想清單上有什麼，點貨架上的東西放進來。");
+    speak("購物車還是空的喔，先選東西。");
+    return;
+  }
+
+  var cartIds = items.map(function(p){ return p.id; });
+  var missing = state.targets.filter(function(id){ return cartIds.indexOf(id) === -1; });
+  var extra   = items.filter(function(p){ return state.targets.indexOf(p.id) === -1; });
+
+  if (extra.length > 0 && missing.length > 0){
+    setFeedback(fb, "好像買錯了：有一樣不在清單上，清單上還少了 " + missing.length +
+      " 樣。可以偷看清單對一對，點一下買錯的東西就能放回去。");
+    speak("好像買錯了，可以偷看清單對一對。");
+    return;
+  }
+  if (extra.length > 0){
+    setFeedback(fb, "清單上的都買齊了，可是多買了「" + extra[0].name +
+      "」，它不在清單上。點一下它，把它放回貨架。");
+    speak("多買了" + extra[0].name + "，它不在清單上，把它放回去吧。");
+    return;
+  }
+  if (missing.length > 0){
+    setFeedback(fb, "還少 " + missing.length + " 樣沒買到。再想一想清單，或按「提示」我告訴你。");
+    speak("還少" + missing.length + "樣沒買到，再想一想。");
+    return;
+  }
+
+  var total = items.reduce(function(s,p){ return s + p.price; }, 0);
+  if (total > state.budget){
+    setFeedback(fb, "東西都買齊了，可是超過預算 " + money(state.budget) +
+      " 了。看看哪一樣有比較便宜的包裝，換便宜一點的就好。");
+    speak("超過預算了，換便宜一點的包裝試試看。");
+    return;
+  }
+
+  state.total = total;
+  state.calcStage = "total";
+  state.answer = "";
+  state.wrongCount = 0;
+  renderCheckout();
+  showScreen("checkout");
+  speak("買齊了，也沒有超支。結帳囉，把價格一個一個加起來，算算看一共多少錢。");
+}
+
+function renderCheckout(){
+  var items = cartItems();
+  var r = $("receipt");
+  r.innerHTML = "";
+  items.forEach(function(p){
+    var row = document.createElement("div");
+    row.className = "receipt-row";
+    row.innerHTML = '<span class="r-emoji" aria-hidden="true"></span>' +
+                    '<span class="r-name"></span><span class="r-price"></span>';
+    row.querySelector(".r-emoji").textContent = p.emoji;
+    row.querySelector(".r-name").textContent = p.name + (p.variant ? "（" + p.variant + "）" : "");
+    row.querySelector(".r-price").textContent = money(p.price);
+    r.appendChild(row);
+  });
+  $("calc-question").textContent = state.calcStage === "total"
+    ? "全部加起來，一共多少錢？"
+    : "預算 " + money(state.budget) + "，花了 " + money(state.total) + "，還剩下多少錢？";
+  renderAnswer();
+  setFeedback($("calc-feedback"), "");
+}
+
+function renderAnswer(){
+  var d = $("answer-display");
+  d.innerHTML = state.answer
+    ? "$" + state.answer
+    : '<span class="placeholder">輸入答案</span>';
+}
+
+function pressKey(key){
+  if (key === "clear"){ state.answer = ""; }
+  else if (key === "back"){ state.answer = state.answer.slice(0,-1); }
+  else if (key === "ok"){ checkAnswer(); return; }
+  else if (state.answer.length < 5){ state.answer += key; }
+  renderAnswer();
+}
+
+function checkAnswer(){
+  var fb = $("calc-feedback");
+  if (!state.answer){
+    setFeedback(fb, "先用數字鍵輸入你算的答案，再按確認喔。");
+    return;
+  }
+  var val = parseInt(state.answer, 10);
+  var correct = (state.calcStage === "total") ? state.total : state.budget - state.total;
+
+  if (val === correct){
+    if (state.calcStage === "total" && state.level !== "easy"){
+      state.calcStage = "change";
+      state.answer = "";
+      state.wrongCount = 0;
+      renderCheckout();
+      setFeedback($("calc-feedback"), "總額算對了！再算一題：預算還剩下多少錢？", "good");
+      speak("總額算對了！再算一題，預算還剩下多少錢？");
+      return;
+    }
+    finishRound();
+    return;
+  }
+
+  state.wrongCount++;
+  state.answer = "";
+  renderAnswer();
+  var items = cartItems();
+  if (state.calcStage === "total" && state.wrongCount >= 2 && items.length >= 2){
+    /*  scaffolding：先算前兩樣，再往下加 */
+    var firstTwo = items[0].price + items[1].price;
+    var rest = items.slice(2).map(function(p){ return p.price; }).join("、");
+    setFeedback(fb, "沒關係，我們慢慢加。先算前兩樣：" + items[0].price + " 加 " +
+      items[1].price + " 等於 " + firstTwo +
+      (rest ? "，再加上後面的 " + rest + "，一步一步來。" : "。"));
+    speak("沒關係，慢慢加。先算前兩樣，" + items[0].price + "加" + items[1].price +
+          "等於" + firstTwo + "，再往下加。");
+  } else if (state.calcStage === "change" && state.wrongCount >= 2){
+    setFeedback(fb, "沒關係。用預算 " + state.budget + " 減掉花掉的 " + state.total +
+      "，慢慢算。");
+    speak("用預算" + state.budget + "，減掉" + state.total + "，慢慢算。");
+  } else {
+    setFeedback(fb, val > correct
+      ? "你算的比正確答案多一點，再檢查一次，慢慢加。"
+      : "你算的比正確答案少一點，再檢查一次，慢慢加。");
+    speak("差一點點，再檢查一次，慢慢算。");
+  }
+}
+
+function finishRound(){
+  var items = cartItems();
+  $("done-total").textContent = "一共花了 " + money(state.total) +
+    "，預算 " + money(state.budget) + "，還剩 " + money(state.budget - state.total) + "。";
+  $("done-detail").textContent = "買到了：" +
+    items.map(function(p){ return p.name; }).join("、") +
+    "。記清單、比價格、算總額，你都做到了！";
+  showScreen("done");
+  speak("太棒了！買齊了，算得也正確。一共花了" + state.total + "元，還剩" +
+        (state.budget - state.total) + "元。");
+}
+
+/* ---------- 事件 ---------- */
+document.querySelectorAll(".level-card").forEach(function(card){
+  card.addEventListener("click", function(){ newRound(card.getAttribute("data-level")); });
+});
+
+$("btn-read-list").addEventListener("click", function(){
+  var names = state.targets.map(function(id){
+    return CATALOG.filter(function(c){ return c.id===id; })[0].name;
+  });
+  speak("購物清單，要買" + names.join("、") + "。預算" + state.budget + "元。");
+});
+
+$("btn-start-shop").addEventListener("click", function(){
+  setFeedback($("shop-feedback"), "");
+  renderShop();
+  showScreen("shop");
+  speak("到超市了。想一想清單上有什麼，點貨架上的東西放進購物車。");
+});
+
+$("btn-checkout").addEventListener("click", tryCheckout);
+
+$("btn-peek").addEventListener("click", function(){
+  $("peek-budget").textContent = money(state.budget);
+  renderListItems($("peek-items"));
+  $("peek-modal").classList.add("show");
+  var names = state.targets.map(function(id){
+    return CATALOG.filter(function(c){ return c.id===id; })[0].name;
+  });
+  speak("清單是：" + names.join("、") + "。預算" + state.budget + "元。");
+});
+$("btn-close-peek").addEventListener("click", function(){
+  $("peek-modal").classList.remove("show");
+});
+$("peek-modal").addEventListener("click", function(e){
+  if (e.target === this) this.classList.remove("show");
+});
+
+$("btn-hint").addEventListener("click", function(){
+  var cartIds = cartItems().map(function(p){ return p.id; });
+  var missing = state.targets.filter(function(id){ return cartIds.indexOf(id) === -1; });
+  var fb = $("shop-feedback");
+  if (missing.length === 0){
+    setFeedback(fb, "清單上的都選到了！檢查一下購物車有沒有多買，好了就去結帳。", "good");
+    speak("清單上的都選到了，可以去結帳了。");
+    return;
+  }
+  var item = CATALOG.filter(function(c){ return c.id===missing[0]; })[0];
+  setFeedback(fb, "提示：還沒買到「" + item.name + "」" + item.emoji +
+    "（" + item.hint + "）。在貨架上找找看。");
+  speak("提示，還沒買到" + item.name + "，" + item.hint + "。");
+});
+
+$("keypad").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-key]");
+  if (btn) pressKey(btn.getAttribute("data-key"));
+});
+
+$("btn-back-shop").addEventListener("click", function(){
+  renderShop();
+  showScreen("shop");
+});
+
+$("btn-again").addEventListener("click", function(){ newRound(state.level); });
+$("btn-change-level").addEventListener("click", function(){ showScreen("home"); });
+$("btn-home").addEventListener("click", function(){
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  showScreen("home");
+});
+
+$("btn-voice").addEventListener("click", function(){
+  state.voice = !state.voice;
+  this.setAttribute("aria-pressed", state.voice ? "true" : "false");
+  this.textContent = state.voice ? "🔊 語音：開" : "🔇 語音：關";
+  if (!state.voice && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  if (state.voice) speak("語音打開了。");
+});
+
+$("btn-full").addEventListener("click", function(){
+  try{
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }catch(e){}
+});
+
+/* 預載語音清單，讓第一次朗讀就選到台灣腔 */
+if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+</script>
+</body>
+</html>

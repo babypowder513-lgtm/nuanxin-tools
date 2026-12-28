@@ -237,7 +237,7 @@
       <div class="steps">
         <div class="step"><span class="n">1</span><p>把手機或平板立在前方，距離約 50～100 公分，坐穩面對鏡頭</p></div>
         <div class="step"><span class="n">2</span><p>按下「開鏡頭開始」，允許瀏覽器使用前置鏡頭</p></div>
-        <div class="step"><span class="n">3</span><p>水果從上方掉下來時，揮手劃過水果附近就能切開得分，不用精準碰到中心！</p></div>
+        <div class="step"><span class="n">3</span><p>水果掉下來時揮手劃過附近就能切開，雙手都可以切（左手藍色刀光、右手綠色）</p></div>
       </div>
 
       <div class="group">
@@ -611,7 +611,7 @@
         // 切開的兩半用正常重力往下掉（水果本身的掉落加速度很低，
         // 沿用會讓兩半飄在空中不落下）
         g: Math.max(f.g, H * 1.0), r: f.r, rot: f.rot, vr: side * (2.5 + Math.random() * 2),
-        emoji: f.emoji, side: side, golden: f.golden, life: 1
+        emoji: f.emoji, juice: f.juice, side: side, golden: f.golden, life: 1
       });
     });
     for (var i = 0; i < 16; i++) {
@@ -652,35 +652,64 @@
 
   function checkTrailTouch() {
     // 每個畫面都檢查一次：水果飛進手的位置就切開，
-    // 不會因為手部感應的幀率較低而「穿過手卻沒切到」
+    // 不會因為手部感應的幀率較低而「穿過手卻沒切到」。
+    // 指尖、掌心、手腕、食指根、小指根整隻手都算刀刃，
+    // 手指伸不直、握拳揮動（常見於患側手）也切得到，不必用指尖瞄準。
     if (!game.running || game.paused || game.counting) return;
     var now = performance.now();
     Object.keys(trails).forEach(function (id) {
       var tr = trails[id];
-      if (!tr.active || !tr.lastT || now - tr.lastT > 400) return;
+      if (!tr.active || !tr.lastT || now - tr.lastT > 700) return;
+      var pts = (tr.blade && tr.blade.length) ? tr.blade : [{ x: tr.x, y: tr.y }];
       for (var i = game.fruits.length - 1; i >= 0; i--) {
         var f = game.fruits[i];
-        if (Math.hypot(f.x - tr.x, f.y - tr.y) < hitRadius(f)) {
-          game.fruits.splice(i, 1);
-          sliceFruit(f, 1, -0.3);
+        for (var j = 0; j < pts.length; j++) {
+          if (Math.hypot(f.x - pts[j].x, f.y - pts[j].y) < hitRadius(f)) {
+            game.fruits.splice(i, 1);
+            sliceFruit(f, 1, -0.3);
+            break;
+          }
         }
       }
     });
   }
 
-  function addTrailPoint(id, x, y, active, label) {
+  // blade：整隻手的刀刃點 [指尖, 掌心, 手腕, 食指根, 小指根]（觸控時可省略）
+  var BLADE_PAIRS = [[0, 1], [1, 2], [3, 4]];
+  function addTrailPoint(id, x, y, active, label, blade, handLabel) {
     var tr = trails[id];
-    if (!tr) tr = trails[id] = { pts: [], active: active, label: label, x: x, y: y, lastT: 0 };
-    tr.active = active; tr.label = label;
+    if (!tr) tr = trails[id] = { pts: [], active: active, label: label, x: x, y: y, lastT: 0, blade: null, handLabel: null };
+    tr.active = active; tr.label = label; tr.handLabel = handLabel || null;
     var prev = tr.pts.length ? tr.pts[tr.pts.length - 1] : null;
+    var prevBlade = tr.blade;
+    var prevT = tr.lastT;
     tr.x = x; tr.y = y; tr.lastT = performance.now();
+    tr.blade = blade || null;
     tr.pts.push({ x: x, y: y, t: tr.lastT });
     if (tr.pts.length > 14) tr.pts.shift();
+    if (!active) return;
     // 感應偶爾掉幀時（間隔拉長）仍把兩點連成線判定，不漏切；
     // 但瞬移太遠（手重新入鏡/感應跳動）不連線，避免隔空亂切
-    if (active && prev && tr.lastT - prev.t < 300 &&
-        Math.hypot(x - prev.x, y - prev.y) < Math.min(W, H) * 0.5) {
+    var dtMs = tr.lastT - prevT;
+    var maxJump = Math.min(W, H) * 0.65;
+    if (prev && dtMs < 600 && Math.hypot(x - prev.x, y - prev.y) < maxJump) {
       trySlash(prev.x, prev.y, x, y);
+    }
+    if (blade) {
+      // 每個刀刃點自己的揮動路徑都判定（左手掌心/手腕劃過也算）
+      if (prevBlade && dtMs < 600) {
+        for (var i = 0; i < blade.length && i < prevBlade.length; i++) {
+          if (Math.hypot(blade[i].x - prevBlade[i].x, blade[i].y - prevBlade[i].y) < maxJump) {
+            trySlash(prevBlade[i].x, prevBlade[i].y, blade[i].x, blade[i].y);
+          }
+        }
+      }
+      // 指尖—掌心—手腕、食指根—小指根連成的整段刀刃也判定
+      BLADE_PAIRS.forEach(function (pr) {
+        if (blade[pr[0]] && blade[pr[1]]) {
+          trySlash(blade[pr[0]].x, blade[pr[0]].y, blade[pr[1]].x, blade[pr[1]].y);
+        }
+      });
     }
   }
 
@@ -706,8 +735,9 @@
     ctx.beginPath(); ctx.ellipse(W * 0.9, H * 1.04, W * 0.6, H * 0.24, 0, 0, Math.PI * 2); ctx.fill();
   }
 
-  function drawFruitEmoji(emoji, x, y, r, rot, golden) {
+  function drawFruitEmoji(emoji, x, y, r, rot, golden, juice) {
     ctx.save();
+    ctx.globalAlpha = 1; // 水果全程不透明，不受其他特效的透明度影響
     ctx.translate(x, y);
     ctx.rotate(rot);
     if (golden) {
@@ -725,30 +755,49 @@
     ctx.strokeStyle = "rgba(255,255,255,.38)";
     ctx.lineWidth = 3;
     ctx.stroke();
+    // 實心底盤：水果在鏡頭畫面前也看得清清楚楚，不會像透明的一樣被背景吃掉
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.08, 0, Math.PI * 2);
+    ctx.shadowColor = "rgba(0,0,0,.35)";
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 5;
+    ctx.fillStyle = golden ? "#fff3c4" : "#fffdf5";
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+    ctx.strokeStyle = juice || "#16a34a";
+    ctx.lineWidth = Math.max(5, r * 0.07);
+    ctx.stroke();
     ctx.font = (r * 2) + "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.shadowColor = "rgba(0,0,0,.35)";
-    ctx.shadowBlur = 10;
-    ctx.shadowOffsetY = 5;
+    // 陰影只加在底盤、不加在 emoji 上：部分瀏覽器給彩色 emoji 加陰影會讓它變淡
     ctx.fillText(emoji, 0, r * 0.06);
     ctx.restore();
   }
 
   function draw(dt) {
+    ctx.globalAlpha = 1;
     ctx.clearRect(0, 0, W, H);
     drawBackground();
 
-    // halves
+    // halves：切開的兩半保持完全不透明，一路掉出畫面，不淡出變透明
     game.halves.forEach(function (h) {
       ctx.save();
-      ctx.globalAlpha = Math.max(0, h.life);
+      ctx.globalAlpha = 1;
       ctx.translate(h.x, h.y);
       ctx.rotate(h.rot);
       ctx.beginPath();
-      if (h.side < 0) ctx.rect(-h.r * 1.15, -h.r * 1.15, h.r * 1.15, h.r * 2.3);
-      else ctx.rect(0, -h.r * 1.15, h.r * 1.15, h.r * 2.3);
+      if (h.side < 0) ctx.rect(-h.r * 1.2, -h.r * 1.2, h.r * 1.2, h.r * 2.4);
+      else ctx.rect(0, -h.r * 1.2, h.r * 1.2, h.r * 2.4);
       ctx.clip();
+      ctx.beginPath();
+      ctx.arc(0, 0, h.r * 1.08, 0, Math.PI * 2);
+      ctx.fillStyle = h.golden ? "#fff3c4" : "#fffdf5";
+      ctx.fill();
+      ctx.strokeStyle = h.juice || "#16a34a";
+      ctx.lineWidth = Math.max(5, h.r * 0.07);
+      ctx.stroke();
       ctx.font = (h.r * 2) + "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(h.emoji, 0, h.r * 0.06);
@@ -756,7 +805,7 @@
     });
 
     // fruits
-    game.fruits.forEach(function (f) { drawFruitEmoji(f.emoji, f.x, f.y, f.r, f.rot, f.golden); });
+    game.fruits.forEach(function (f) { drawFruitEmoji(f.emoji, f.x, f.y, f.r, f.rot, f.golden, f.juice); });
 
     // juice particles
     game.particles.forEach(function (p) {
@@ -771,23 +820,28 @@
     var now = performance.now();
     Object.keys(trails).forEach(function (id) {
       var tr = trails[id];
-      tr.pts = tr.pts.filter(function (p) { return now - p.t < 180; });
+      // 刀光保留久一點：感應幀率較低時左手刀光也不會一閃就消失
+      tr.pts = tr.pts.filter(function (p) { return now - p.t < 350; });
+      // 左手藍色刀光、右手綠色刀光，一眼看出哪隻手有被感應到
+      var isLeft = tr.handLabel === "Left";
       if (tr.pts.length > 1) {
         for (var i = 1; i < tr.pts.length; i++) {
           var a = tr.pts[i - 1], b = tr.pts[i];
           var frac = i / tr.pts.length;
           ctx.save();
-          ctx.strokeStyle = tr.active ? "rgba(255,255,255," + (0.25 + frac * 0.75) + ")" : "rgba(200,200,200,.35)";
+          ctx.strokeStyle = !tr.active ? "rgba(200,200,200,.35)"
+            : isLeft ? "rgba(125,211,252," + (0.3 + frac * 0.7) + ")"
+            : "rgba(255,255,255," + (0.25 + frac * 0.75) + ")";
           ctx.lineWidth = 3 + frac * 11;
           ctx.lineCap = "round"; ctx.lineJoin = "round";
-          if (tr.active) { ctx.shadowColor = "rgba(74,222,128,.9)"; ctx.shadowBlur = 14; }
+          if (tr.active) { ctx.shadowColor = isLeft ? "rgba(56,189,248,.95)" : "rgba(74,222,128,.9)"; ctx.shadowBlur = 14; }
           ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
           ctx.restore();
         }
       }
-      if (game.mode === "camera" && tr.pts.length) {
+      if (game.mode === "camera" && tr.lastT && now - tr.lastT < 700) {
         ctx.save();
-        ctx.fillStyle = tr.active ? "#4ade80" : "rgba(180,180,180,.8)";
+        ctx.fillStyle = !tr.active ? "rgba(180,180,180,.8)" : (isLeft ? "#38bdf8" : "#4ade80");
         ctx.strokeStyle = "#fff"; ctx.lineWidth = 4;
         ctx.beginPath(); ctx.arc(tr.x, tr.y, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         if (tr.label) {
@@ -856,7 +910,8 @@
     // effects keep animating even on result screen
     game.halves = game.halves.filter(function (h) {
       h.vy += h.g * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.rot += h.vr * dt;
-      h.life -= dt * 0.55;
+      // life 只當保險計時（避免異常時留在畫面），不再用來淡出
+      h.life -= dt * 0.25;
       return h.y - h.r < H + 40 && h.life > 0;
     });
     game.particles = game.particles.filter(function (p) {
@@ -884,16 +939,29 @@
     if (!game.running || game.mode !== "camera") { handHint.className = ""; return; }
     var now = performance.now();
     var want = settings.hand;
-    var seenWant = want === "any"
-      ? (now - Math.max(handSeen.Left, handSeen.Right) < 900)
-      : (now - handSeen[want] < 900);
+    var seenL = now - handSeen.Left < 900;
+    var seenR = now - handSeen.Right < 900;
+    if (want === "any") {
+      // 明確告訴玩家感應到哪隻手，左手有沒有被看到一眼就知道
+      if (seenL && seenR) handHint.textContent = "雙手都感應到了，揮手切水果！";
+      else if (seenL) handHint.textContent = "感應到左手了，揮手切水果！";
+      else if (seenR) handHint.textContent = "感應到右手了，揮手切水果！";
+      else handHint.textContent = "請把手舉到鏡頭前面";
+      handHint.className = (seenL || seenR) ? "show ok" : "show";
+      return;
+    }
+    var wantName = want === "Left" ? "左手" : "右手";
+    var otherName = want === "Left" ? "右手" : "左手";
+    var seenWant = want === "Left" ? seenL : seenR;
+    var seenOther = want === "Left" ? seenR : seenL;
     if (seenWant) {
-      handHint.textContent = want === "any" ? "感應到手了，揮手切水果！" :
-        "感應到" + (want === "Left" ? "左手" : "右手") + "了，揮手切水果！";
+      handHint.textContent = "感應到" + wantName + "了，揮手切水果！";
       handHint.className = "show ok";
+    } else if (seenOther) {
+      handHint.textContent = "現在感應到的是" + otherName + "，請舉起" + wantName;
+      handHint.className = "show";
     } else {
-      handHint.textContent = want === "any" ? "請把手舉到鏡頭前面" :
-        "請舉起" + (want === "Left" ? "左手" : "右手") + "，讓鏡頭看到整隻手";
+      handHint.textContent = "請舉起" + wantName + "，讓鏡頭看到整隻手";
       handHint.className = "show";
     }
   }
@@ -902,7 +970,12 @@
   var stream = null;
   var hands = null;
   var sendingFrame = false;
-  var smooth = {};   // per-hand smoothed point
+  var smooth = {};   // per-track smoothed blade points
+  // 雙手各有自己的追蹤軌道（依位置就近配對），不以左右標籤當身分：
+  // MediaPipe 偶爾把兩隻手都標成同一邊，若用標籤當 key，
+  // 左手會被右手覆蓋、看起來像「感應不到左手」。
+  var handTracks = [];   // {id, x, y, label, lastT}
+  var nextTrackId = 1;
 
   function mapLandmark(lm) {
     // video is object-fit:cover and mirrored for display
@@ -917,42 +990,88 @@
   function onHandResults(results) {
     var now = performance.now();
     if (!results.multiHandLandmarks) return;
+
+    // 先整理這一幀偵測到的每一隻手（雙手都處理，不只取第一隻）
+    var detections = [];
     for (var i = 0; i < results.multiHandLandmarks.length; i++) {
-      // The video is shown mirrored (scaleX(-1)) and landmarks are mirrored in
-      // mapLandmark, but MediaPipe reports handedness for the raw, unmirrored
-      // camera frame, so its Left/Right is the opposite of the player's actual
-      // hand. Swap it here so settings, hints, and the on-screen label all
-      // refer to the player's real left/right hand.
-      var rawLabel = (results.multiHandedness && results.multiHandedness[i])
-        ? results.multiHandedness[i].label : null;
-      var label = rawLabel ? (rawLabel === "Left" ? "Right" : "Left") : "Right";
-      handSeen[label] = now;
       var lm = results.multiHandLandmarks[i];
-      // index fingertip (8) blended with middle fingertip (12) for stability
-      var p = mapLandmark({
-        x: (lm[8].x + lm[12].x) / 2,
-        y: (lm[8].y + lm[12].y) / 2
+      // 刀刃點：指尖（食指8+中指12平均）、掌心、手腕(0)、食指根(5)、小指根(17)
+      var rawBlade = [
+        { x: (lm[8].x + lm[12].x) / 2, y: (lm[8].y + lm[12].y) / 2 },
+        { x: (lm[0].x + lm[5].x + lm[9].x + lm[13].x + lm[17].x) / 5,
+          y: (lm[0].y + lm[5].y + lm[9].y + lm[13].y + lm[17].y) / 5 },
+        lm[0], lm[5], lm[17]
+      ].map(mapLandmark);
+      var p = rawBlade[0];
+
+      // MediaPipe 的 handedness 是假設輸入影像已鏡像（自拍模式）時判斷的；
+      // 我們送進去的是未鏡像的原始畫面（顯示才用 CSS 鏡像），
+      // 所以標籤要左右互換，才是玩家真正的左/右手（官方文件要求如此）。
+      var handed = (results.multiHandedness && results.multiHandedness[i]) || null;
+      var rawLabel = handed ? handed.label : null;
+      var score = handed && typeof handed.score === "number" ? handed.score : null;
+      var label;
+      if (rawLabel && (score === null || score >= 0.6)) {
+        label = rawLabel === "Left" ? "Right" : "Left";
+      } else {
+        // 標籤缺失或信心太低時，用鏡像畫面中的位置推斷：
+        // 玩家的左手會出現在畫面左半邊、右手在右半邊，
+        // 不要預設成右手，否則左手模式永遠感應不到。
+        label = p.x < W / 2 ? "Left" : "Right";
+      }
+      detections.push({ label: label, blade: rawBlade, x: p.x, y: p.y });
+    }
+
+    // 把偵測結果配對到既有軌道（就近配對、同邊標籤優先），
+    // 兩隻手即使被標成同一邊，也各自保有獨立的刀光與切割判定。
+    var usedTracks = {};
+    detections.forEach(function (det) {
+      var best = null, bestCost = Infinity;
+      handTracks.forEach(function (tr) {
+        if (usedTracks[tr.id] || now - tr.lastT > 800) return;
+        var cost = Math.hypot(det.x - tr.x, det.y - tr.y);
+        if (tr.label !== det.label) cost += Math.min(W, H) * 0.12;
+        if (cost < bestCost) { bestCost = cost; best = tr; }
       });
-      // 掌心位置：指尖到掌心整段都算刀刃，不必用指尖精準瞄準水果
-      var palm = mapLandmark({
-        x: (lm[0].x + lm[5].x + lm[9].x + lm[13].x + lm[17].x) / 5,
-        y: (lm[0].y + lm[5].y + lm[9].y + lm[13].y + lm[17].y) / 5
-      });
-      var s = smooth[label];
-      if (!s || now - s.t > 400 ||
-          Math.hypot(p.x - s.x, p.y - s.y) > Math.min(W, H) * 0.5) {
-        s = smooth[label] = { x: p.x, y: p.y, px: palm.x, py: palm.y, t: now };
+      if (!best || bestCost > Math.min(W, H) * 0.6) {
+        best = { id: nextTrackId++, x: det.x, y: det.y, label: det.label, lastT: now };
+        handTracks.push(best);
+      }
+      usedTracks[best.id] = true;
+      best.x = det.x; best.y = det.y; best.label = det.label; best.lastT = now;
+      det.trackId = best.id;
+    });
+    // 清掉太久沒出現的軌道，避免舊刀光殘留
+    handTracks = handTracks.filter(function (tr) {
+      if (now - tr.lastT <= 800) return true;
+      delete trails["hand-" + tr.id];
+      delete smooth[tr.id];
+      return false;
+    });
+
+    detections.forEach(function (det) {
+      handSeen[det.label] = now;
+      var s = smooth[det.trackId];
+      if (!s || now - s.t > 600 ||
+          Math.hypot(det.x - s.pts[0].x, det.y - s.pts[0].y) > Math.min(W, H) * 0.6) {
+        s = smooth[det.trackId] = {
+          pts: det.blade.map(function (q) { return { x: q.x, y: q.y }; }),
+          t: now
+        };
       }
       // 跟手要快：平滑係數拉高，游標不要拖在手後面（拖尾是切不到的主因之一）
-      s.x += (p.x - s.x) * 0.72;
-      s.y += (p.y - s.y) * 0.72;
-      s.px += (palm.x - s.px) * 0.72;
-      s.py += (palm.y - s.py) * 0.72;
+      det.blade.forEach(function (q, idx) {
+        s.pts[idx].x += (q.x - s.pts[idx].x) * 0.72;
+        s.pts[idx].y += (q.y - s.pts[idx].y) * 0.72;
+      });
       s.t = now;
-      var active = settings.hand === "any" || settings.hand === label;
-      addTrailPoint("hand-" + label, s.x, s.y, active, label === "Left" ? "左手" : "右手");
-      if (active) trySlash(s.x, s.y, s.px, s.py);
-    }
+      // 「不限」時任一手都能切；指定左/右手時只讓該手切，另一手顯示灰色
+      var active = settings.hand === "any" || settings.hand === det.label;
+      addTrailPoint("hand-" + det.trackId, s.pts[0].x, s.pts[0].y, active,
+        det.label === "Left" ? "左手" : "右手",
+        s.pts.map(function (q) { return { x: q.x, y: q.y }; }),
+        det.label);
+    });
   }
 
   function pumpFrames() {
@@ -978,7 +1097,7 @@
     }
     video.srcObject = null;
     stage.classList.remove("camera-on");
-    trails = {}; smooth = {};
+    trails = {}; smooth = {}; handTracks = [];
   }
 
   function showCamError(msg) {
@@ -1002,7 +1121,7 @@
     btn.innerHTML = "正在開啟鏡頭…<small>請允許瀏覽器使用前置鏡頭</small>";
 
     navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+      video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } },
       audio: false
     }).then(function (s) {
       stream = s;
@@ -1017,10 +1136,12 @@
           }
         });
         hands.setOptions({
-          maxNumHands: 2,
+          maxNumHands: 2,   // 雙手同時追蹤，左手右手都能切
           modelComplexity: 0,
-          minDetectionConfidence: 0.4,
-          minTrackingConfidence: 0.4
+          // 門檻放低：第二隻手（常是左手）後舉起來時也抓得到，
+          // 手指伸不直、半握拳時也不容易掉追蹤
+          minDetectionConfidence: 0.3,
+          minTrackingConfidence: 0.3
         });
         hands.onResults(onHandResults);
       }
@@ -1145,7 +1266,7 @@
     game.spawnTimer = 350;
     game.paused = false;
     pauseBtn.textContent = "暫停";
-    trails = {}; smooth = {};
+    trails = {}; smooth = {}; handTracks = [];
     handSeen = { Left: 0, Right: 0 };
     startWrap.hidden = true;
     resultWrap.hidden = true;

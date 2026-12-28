@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>疾速滅蚊蠅</title>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#17324a;--teal:#0e8a7b;--teal-d:#0a6b5f;--orange:#e86a17;--orange-d:#c2530d;--sky1:#bfe9ff;--sky2:#e8fbff;--card:#ffffff;--gold:#f5a623}
+html,body{margin:0;padding:0}
+body{font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;color:var(--ink);
+background:linear-gradient(180deg,var(--sky1),var(--sky2) 55%,#d9f3d0);min-height:100dvh;
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font-family:inherit;cursor:pointer;border:none}
+button:focus-visible,input:focus-visible{outline:4px solid #1b6fd1;outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:10px 14px 18px}
+/* top controls */
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.levels{display:flex;gap:8px;flex-wrap:wrap}
+.lv{min-height:52px;padding:8px 18px;border-radius:999px;background:#fff;color:var(--ink);font-size:19px;font-weight:800;
+box-shadow:0 3px 0 rgba(23,50,74,.18);border:3px solid transparent}
+.lv small{display:block;font-size:13px;font-weight:700;opacity:.75}
+.lv.on{background:var(--ink);color:#fff;border-color:#fff}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tool{min-height:52px;padding:8px 16px;border-radius:999px;background:#fff;font-size:17px;font-weight:800;color:var(--ink);box-shadow:0 3px 0 rgba(23,50,74,.18)}
+.vol{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:6px 14px;min-height:52px;font-weight:800;font-size:16px;box-shadow:0 3px 0 rgba(23,50,74,.18)}
+.vol input{width:90px;height:36px;accent-color:var(--teal)}
+/* rule banner - always visible */
+.rules{margin-top:10px;display:flex;gap:10px;flex-wrap:wrap}
+.rule{flex:1 1 260px;display:flex;align-items:center;justify-content:center;gap:12px;border-radius:20px;padding:10px 14px;
+font-size:clamp(22px,4.5vw,34px);font-weight:900;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.rule.moz{background:linear-gradient(135deg,#12a594,var(--teal-d))}
+.rule.fly{background:linear-gradient(135deg,#f58a2a,var(--orange-d))}
+.rule .arrow{opacity:.85}
+.rule.dim{opacity:.78;filter:saturate(.65)}
+.rule .mini svg{width:58px !important;height:42px !important;display:block;flex:0 0 auto}
+.rule .mini{width:68px;height:52px;flex:0 0 auto;background:#fff;border-radius:999px;display:flex;align-items:center;justify-content:center;}
+.rule{white-space:nowrap}
+/* mode + speed */
+.controls{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.seg{display:flex;background:#fff;border-radius:999px;padding:5px;box-shadow:0 3px 0 rgba(23,50,74,.18)}
+.seg button{min-height:48px;padding:8px 20px;border-radius:999px;background:transparent;font-size:18px;font-weight:900;color:var(--ink)}
+.seg button.on{background:var(--teal);color:#fff}
+.seg.speed button.on{background:var(--orange)}
+.seg.speed button{padding:8px 14px}
+.ctl-label{font-weight:900;font-size:16px;margin-right:2px}
+/* stage */
+.stage{position:relative;margin-top:12px;background:rgba(255,255,255,.55);border:4px solid #fff;border-radius:28px;
+min-height:min(52dvh,520px);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 12px 14px}
+.cloud{position:absolute;background:#fff;border-radius:999px;opacity:.85;pointer-events:none}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.c1{width:150px;height:44px;top:26px;left:4%}.c1::before{width:64px;height:64px;top:-30px;left:22px}.c1::after{width:44px;height:44px;top:-18px;right:20px}
+.c2{width:110px;height:34px;top:64px;right:5%}.c2::before{width:48px;height:48px;top:-22px;left:18px}.c2::after{width:34px;height:34px;top:-12px;right:14px}
+.grass{position:absolute;left:0;right:0;bottom:0;height:44px;background:radial-gradient(ellipse 60px 30px at 8% 100%,#7cc96a 60%,transparent 61%),radial-gradient(ellipse 80px 36px at 30% 100%,#8fd67c 60%,transparent 61%),radial-gradient(ellipse 70px 32px at 55% 100%,#7cc96a 60%,transparent 61%),radial-gradient(ellipse 90px 38px at 80% 100%,#8fd67c 60%,transparent 61%),radial-gradient(ellipse 60px 30px at 97% 100%,#7cc96a 60%,transparent 61%);pointer-events:none}
+.progress-row{position:relative;z-index:3;display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}
+.count{font-size:20px;font-weight:900;background:#fff;border-radius:999px;padding:6px 18px}
+.stars{font-size:22px;font-weight:900;background:#fff8e1;border:3px solid #ffd968;border-radius:999px;padding:4px 18px;color:#8a5a00}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dot{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #b9d6e8}
+.dot.done{background:var(--gold);border-color:#d98e00}
+.dot.now{border-color:var(--ink);transform:scale(1.25)}
+.bug-zone{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;margin-top:6px;min-height:300px;justify-content:center}
+.bug{width:min(340px,80vw);height:auto;filter:drop-shadow(0 14px 14px rgba(23,50,74,.22))}
+.bob{animation:bob .7s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(-8px) rotate(-2deg)}50%{transform:translateY(10px) rotate(2deg)}}
+.pop{animation:pop .18s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.caught{animation:caught .38s ease forwards}
+@keyframes caught{30%{transform:scale(1.12) rotate(-6deg)}100%{transform:scale(.55) rotate(24deg) translateY(46px);opacity:0}}
+.shake{animation:shake .3s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+.wing{transform-origin:center;animation:flutter .16s ease-in-out infinite alternate}
+@keyframes flutter{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+.bug-name{font-size:clamp(40px,9vw,64px);font-weight:900;line-height:1.1;margin-top:2px;text-shadow:0 3px 0 #fff}
+.bug-name.moz{color:var(--teal-d)} .bug-name.fly{color:var(--orange-d)}
+.bug-name.wait{color:var(--ink);opacity:.62;font-size:clamp(30px,6.5vw,44px)}
+#bugHolder{transition:transform .12s ease}
+.wait-box{height:min(242px,57vw);display:flex;align-items:center;justify-content:center;gap:14px}
+.wait-box span{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #b9d6e8;animation:waitPulse 1.6s ease-in-out infinite}
+.wait-box span:nth-child(2){animation-delay:.25s}.wait-box span:nth-child(3){animation-delay:.5s}
+@keyframes waitPulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.hint{font-size:clamp(21px,4.6vw,30px);font-weight:900;background:#fff;border-radius:999px;padding:8px 26px;margin-top:8px;box-shadow:0 3px 0 rgba(23,50,74,.15);text-align:center}
+.timerbar{position:relative;z-index:3;width:min(560px,88%);height:18px;background:#fff;border-radius:999px;margin-top:14px;overflow:hidden;border:3px solid #cfe6f2}
+.timerfill{height:100%;width:100%;background:linear-gradient(90deg,#37c978,#a8e063);border-radius:999px;transition:width .06s linear}
+.timerfill.low{background:linear-gradient(90deg,#f58a2a,#f5c542)}
+.timerbar.waiting{visibility:hidden}
+.praise{position:absolute;z-index:5;top:16%;left:50%;transform:translateX(-50%);font-size:clamp(34px,8vw,58px);font-weight:900;color:#d98e00;
+text-shadow:0 3px 0 #fff,0 6px 18px rgba(245,166,35,.45);opacity:0;pointer-events:none;white-space:nowrap}
+.praise.show{animation:praise .6s ease forwards}
+@keyframes praise{0%{opacity:0;transform:translateX(-50%) scale(.6)}25%{opacity:1;transform:translateX(-50%) scale(1.12)}70%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-34px) scale(1)}}
+.burst{position:absolute;z-index:4;font-size:34px;pointer-events:none;opacity:0}
+.burst.go{animation:burst .55s ease-out forwards}
+@keyframes burst{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(40deg)}}
+/* camera preview */
+.cambox{position:absolute;z-index:6;right:12px;bottom:12px;width:168px;border-radius:18px;overflow:hidden;border:4px solid #fff;
+box-shadow:0 8px 22px rgba(23,50,74,.3);background:#123;display:none}
+.cambox.on{display:block}
+.cambox video{width:100%;display:block;transform:scaleX(-1);aspect-ratio:4/3;object-fit:cover}
+.cambox canvas{position:absolute;inset:0;width:100%;height:100%}
+.cam-status{position:absolute;left:0;right:0;bottom:0;background:rgba(10,35,55,.82);color:#fff;font-size:14px;font-weight:800;text-align:center;padding:5px 4px}
+/* action buttons */
+.actions{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.act{min-height:104px;border-radius:26px;color:#fff;font-weight:900;box-shadow:0 7px 0 rgba(0,0,0,.22);padding:12px 8px;transition:transform .08s}
+.act:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.act .big{display:block;font-size:clamp(34px,7vw,48px);line-height:1.1}
+.act .sub{display:block;font-size:clamp(16px,3.4vw,20px);opacity:.95;margin-top:2px}
+.act.clap{background:linear-gradient(160deg,#14b8a0,var(--teal-d))}
+.act.wave{background:linear-gradient(160deg,#f58a2a,var(--orange-d))}
+.act.flash{filter:brightness(1.35)}
+/* overlays */
+.overlay{position:absolute;inset:0;z-index:10;background:rgba(240,251,255,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:22px;text-align:center}
+.overlay.on{display:flex}
+.overlay h2{margin:0;font-size:clamp(32px,7vw,48px);font-weight:900}
+.overlay p{margin:0;font-size:clamp(19px,4vw,25px);font-weight:700;line-height:1.55;max-width:640px}
+.overlay .bigstars{font-size:clamp(30px,7vw,46px);letter-spacing:4px}
+.btnrow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.primary{min-height:64px;padding:12px 36px;border-radius:999px;background:var(--teal);color:#fff;font-size:24px;font-weight:900;box-shadow:0 5px 0 var(--teal-d)}
+.secondary{min-height:64px;padding:12px 32px;border-radius:999px;background:#fff;color:var(--ink);font-size:22px;font-weight:900;box-shadow:0 5px 0 rgba(23,50,74,.2)}
+.note{margin-top:12px;text-align:center;font-size:16px;font-weight:700;opacity:.85;line-height:1.6}
+@media (max-width:560px){
+ .rules{flex-wrap:nowrap;gap:8px}
+ .rule{flex:1 1 0;font-size:19px;padding:8px 6px;gap:6px;border-radius:16px}
+ .rule .mini{width:46px;height:38px}
+ .rule .mini svg{width:42px !important;height:30px !important}
+ .rule .emo{display:none}
+ .rule{min-width:0}
+ .lv{padding:6px 13px;font-size:17px;min-height:48px}
+ .tool{min-height:46px;padding:6px 13px;font-size:16px}
+ .vol{min-height:46px}
+ .seg button{min-height:44px;padding:6px 15px;font-size:16px}
+ .cambox{width:124px}
+ .bug-zone{min-height:258px}
+ .act{min-height:96px}
+ .vol input{width:64px}
+}
+@media (prefers-reduced-motion:reduce){.bob,.wing,.wait-box span{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="levels" role="group" aria-label="關卡">
+      <button class="lv on" data-level="1">第一關<small>蚊子・拍手</small></button>
+      <button class="lv" data-level="2">第二關<small>蒼蠅・揮拍</small></button>
+      <button class="lv" data-level="3">第三關<small>交錯辨識</small></button>
+    </div>
+    <div class="tools">
+      <button class="tool" id="pauseBtn">⏸ 暫停回想</button>
+      <button class="tool" id="fsBtn">⛶ 全螢幕</button>
+      <label class="vol">🔊 音量 <input type="range" id="vol" min="0" max="100" value="75" aria-label="音量"></label>
+    </div>
+  </div>
+
+  <div class="rules" aria-label="規則">
+    <div class="rule moz" id="ruleMoz"><span class="mini" id="miniMoz"></span>蚊子<span class="arrow">→</span>拍手 <span class="emo">👏</span></div>
+    <div class="rule fly" id="ruleFly"><span class="mini" id="miniFly"></span>蒼蠅<span class="arrow">→</span>揮拍 <span class="emo">👋</span></div>
+  </div>
+
+  <div class="controls">
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <span class="ctl-label">玩法</span>
+      <div class="seg" role="group" aria-label="玩法">
+        <button id="modeFollow" class="on">跟著做</button>
+        <button id="modeCam">📷 鏡頭判定</button>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <span class="ctl-label">速度</span>
+      <div class="seg speed" role="group" aria-label="速度">
+        <button data-speed="slow">慢・約2秒</button>
+        <button data-speed="mid" class="on">中・約1.2秒</button>
+        <button data-speed="fast">快・約0.7秒</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="cloud c1"></div><div class="cloud c2"></div><div class="grass"></div>
+    <div class="progress-row">
+      <span class="count" id="count">第 1 / 10 隻</span>
+      <span class="stars" id="stars">⭐ 0</span>
+      <span class="dots" id="dots"></span>
+    </div>
+    <div class="bug-zone" id="bugZone">
+      <div id="bugHolder"></div>
+      <div class="bug-name wait" id="bugName">蟲蟲還沒來</div>
+      <div class="hint" id="hint">安靜等待…出現再動手！</div>
+    </div>
+    <div class="timerbar waiting" id="timerBar"><div class="timerfill" id="timerFill"></div></div>
+    <div class="praise" id="praise">太棒了！</div>
+
+    <div class="cambox" id="camBox">
+      <video id="camVideo" playsinline muted></video>
+      <canvas id="camCanvas" width="320" height="240"></canvas>
+      <div class="cam-status" id="camStatus">鏡頭準備中…</div>
+    </div>
+
+    <div class="overlay" id="startOverlay">
+      <h2 id="startTitle">第一關：蚊子來了！</h2>
+      <p id="startText">看到大蚊子，就用力<b>拍手</b>把牠拍掉。<br>坐著玩也可以，手舉到胸前高度就好。</p>
+      <div class="btnrow"><button class="primary" id="startBtn">▶ 開始</button></div>
+    </div>
+
+    <div class="overlay" id="pauseOverlay">
+      <h2>休息一下，想一想</h2>
+      <p>先安靜等，蟲蟲出現再動手，太早不算喔。<br>蚊子（細長身、長腳長喙）→ <b>拍手</b> 👏<br>蒼蠅（粗短身、大複眼）→ <b>揮拍</b> 👋<br>不扣分，慢慢來就好。</p>
+      <div class="btnrow"><button class="primary" id="resumeBtn">▶ 繼續</button></div>
+    </div>
+
+    <div class="overlay" id="doneOverlay">
+      <h2 id="doneTitle">過關了！🎉</h2>
+      <div class="bigstars" id="doneStars">⭐⭐⭐</div>
+      <p id="doneText"></p>
+      <div class="btnrow">
+        <button class="secondary" id="againBtn">再玩一次</button>
+        <button class="primary" id="nextBtn">下一關 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="act clap" id="clapBtn"><span class="big">👏 拍手</span><span class="sub">蚊子出現時按這裡（或真的拍手）</span></button>
+    <button class="act wave" id="waveBtn"><span class="big">👋 揮拍</span><span class="sub">蒼蠅出現時按這裡（或真的揮手）</span></button>
+  </div>
+
+  <p class="note" id="modeNote">跟著做：先安靜等，蟲蟲會突然出現，出現時再跟著做動作；太早動手不算。也可以點上面的大按鈕練習。</p>
+</div>
+
+<script>
+"use strict";
+/* ---------- realistic insect SVGs (hand-drawn, clear silhouettes) ---------- */
+function mosquitoSVG(cls){
+ var u=cls.indexOf("mini")>=0?"m":"b";
+ return '<svg class="bug '+cls+'" viewBox="0 0 380 270" role="img" aria-label="蚊子：細長身體、長腳、長喙、透明翅膀">'
+ +'<defs>'
+ +'<linearGradient id="mozAbd'+u+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a7457"/><stop offset=".55" stop-color="#5d4c36"/><stop offset="1" stop-color="#3e3222"/></linearGradient>'
+ +'<linearGradient id="mozTho'+u+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a8563"/><stop offset="1" stop-color="#4c3e2a"/></linearGradient>'
+ +'<radialGradient id="mozEye'+u+'" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#6b4a33"/><stop offset=".6" stop-color="#33241a"/><stop offset="1" stop-color="#17100b"/></radialGradient>'
+ +'</defs>'
+ /* far-side long legs */
+ +'<g fill="none" stroke="#4a3b28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".75">'
+ +'<path d="M222 122 L288 140 L332 198 L344 232"/><path d="M198 134 L208 198 L188 252"/><path d="M180 134 L118 178 L94 240"/></g>'
+ /* transparent narrow wings with veins */
+ +'<g class="wing"><path d="M212 98 C176 38 122 12 64 16 C104 60 160 94 206 110 Z" fill="rgba(210,238,248,.45)" stroke="rgba(110,140,150,.75)" stroke-width="2"/>'
+ +'<path d="M206 104 C160 66 112 40 70 20 M204 108 C168 84 128 62 92 44" fill="none" stroke="rgba(110,140,150,.55)" stroke-width="1.6"/></g>'
+ +'<g class="wing"><path d="M204 104 C148 48 82 30 28 44 C78 82 146 108 198 120 Z" fill="rgba(225,246,252,.55)" stroke="rgba(110,140,150,.8)" stroke-width="2"/>'
+ +'<path d="M196 114 C146 84 92 62 38 48 M194 118 C150 100 104 84 64 70" fill="none" stroke="rgba(110,140,150,.55)" stroke-width="1.6"/></g>'
+ /* slender segmented abdomen */
+ +'<path d="M198 102 C152 110 96 140 56 178 C47 187 56 198 69 193 C114 178 164 150 200 130 Z" fill="url(#mozAbd'+u+')"/>'
+ +'<g fill="none" stroke="rgba(226,210,175,.85)" stroke-width="4" stroke-linecap="round">'
+ +'<path d="M172 114 Q166 132 172 146"/><path d="M142 126 Q134 146 142 160"/><path d="M112 142 Q103 160 112 173"/><path d="M84 160 Q76 176 85 187"/></g>'
+ +'<path d="M196 106 C152 114 100 142 62 178" fill="none" stroke="rgba(240,228,198,.5)" stroke-width="3" stroke-linecap="round"/>'
+ /* near-side long jointed legs with pale bands */
+ +'<g fill="none" stroke="#382b1c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">'
+ +'<path d="M220 130 L270 162 L294 226 L308 254"/><path d="M206 140 L240 192 L234 248"/><path d="M188 142 L150 198 L160 254"/></g>'
+ +'<g fill="#e8dcc0"><circle cx="270" cy="162" r="4.5"/><circle cx="240" cy="192" r="4.5"/><circle cx="150" cy="198" r="4.5"/><circle cx="294" cy="226" r="4"/><circle cx="234" cy="248" r="3.6"/></g>'
+ /* humped thorax with pale stripes */
+ +'<ellipse cx="210" cy="118" rx="40" ry="31" transform="rotate(-16 210 118)" fill="url(#mozTho'+u+')"/>'
+ +'<path d="M186 96 Q208 86 234 98 M182 112 Q208 100 238 112" fill="none" stroke="rgba(232,220,192,.8)" stroke-width="4" stroke-linecap="round"/>'
+ +'<g stroke="#2e2317" stroke-width="2.4" stroke-linecap="round"><path d="M196 90 L190 76"/><path d="M212 86 L210 70"/><path d="M228 90 L234 76"/></g>'
+ /* small head, dark compound eyes */
+ +'<circle cx="250" cy="106" r="25" fill="#4c3a28"/>'
+ +'<ellipse cx="242" cy="98" rx="13" ry="18" transform="rotate(-14 242 98)" fill="url(#mozEye'+u+')"/>'
+ +'<ellipse cx="262" cy="100" rx="12" ry="17" transform="rotate(10 262 100)" fill="url(#mozEye'+u+')"/>'
+ +'<g fill="rgba(255,240,210,.5)"><circle cx="237" cy="90" r="2.2"/><circle cx="246" cy="104" r="1.8"/><circle cx="258" cy="92" r="2.2"/><circle cx="266" cy="106" r="1.8"/></g>'
+ /* feathery antennae */
+ +'<g fill="none" stroke="#3a2c1d" stroke-width="3" stroke-linecap="round"><path d="M252 84 Q272 58 298 48"/><path d="M264 86 Q290 68 314 66"/></g>'
+ +'<g stroke="#5a4630" stroke-width="2" stroke-linecap="round">'
+ +'<path d="M264 70 L256 56"/><path d="M276 60 L270 45"/><path d="M288 53 L285 38"/><path d="M282 74 L278 59"/><path d="M296 68 L295 52"/><path d="M308 66 L310 51"/></g>'
+ /* long straight proboscis + palps */
+ +'<path d="M268 116 L356 156 L354 163 L266 124 Z" fill="#2e2115"/>'
+ +'<path d="M264 124 L322 146" stroke="#4c3a28" stroke-width="5" stroke-linecap="round"/>'
+ +'<circle cx="324" cy="147" r="4" fill="#e8dcc0"/>'
+ +'</svg>';
+}
+function flySVG(cls){
+ var u=cls.indexOf("mini")>=0?"m":"b";
+ return '<svg class="bug '+cls+'" viewBox="0 0 380 270" role="img" aria-label="蒼蠅：粗短身體、大複眼、短翅膀">'
+ +'<defs>'
+ +'<linearGradient id="flyAbd'+u+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a08b6d"/><stop offset=".55" stop-color="#6f5c44"/><stop offset="1" stop-color="#453723"/></linearGradient>'
+ +'<linearGradient id="flyTho'+u+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#97835f"/><stop offset="1" stop-color="#54432e"/></linearGradient>'
+ +'<radialGradient id="flyEye'+u+'" cx=".35" cy=".28" r=".95"><stop offset="0" stop-color="#c46a4a"/><stop offset=".55" stop-color="#8c3b28"/><stop offset="1" stop-color="#4d1e14"/></radialGradient>'
+ +'<pattern id="flyFacet'+u+'" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="3.4" fill="none" stroke="rgba(60,20,12,.45)" stroke-width="1.1"/></pattern>'
+ +'</defs>'
+ /* far-side legs */
+ +'<g fill="none" stroke="#3d2f1f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".8">'
+ +'<path d="M238 156 L292 186 L306 238"/><path d="M208 168 L222 218 L208 254"/><path d="M176 166 L128 204 L118 246"/></g>'
+ /* broad short transparent wings */
+ +'<g class="wing"><path d="M206 90 C166 28 112 8 64 18 C96 66 154 100 202 108 Z" fill="rgba(232,238,240,.45)" stroke="rgba(120,125,120,.75)" stroke-width="2"/>'
+ +'<path d="M198 100 C158 62 114 38 72 24 M196 104 C160 82 122 62 88 46" fill="none" stroke="rgba(120,125,120,.55)" stroke-width="1.8"/></g>'
+ +'<g class="wing"><path d="M192 94 C132 36 70 22 26 50 C62 96 134 116 190 118 Z" fill="rgba(240,246,248,.55)" stroke="rgba(120,125,120,.8)" stroke-width="2"/>'
+ +'<path d="M186 110 C138 80 86 60 36 54 M184 114 C142 98 98 86 58 78" fill="none" stroke="rgba(120,125,120,.55)" stroke-width="1.8"/></g>'
+ /* haltere */
+ +'<path d="M196 140 L172 162" stroke="#6b563c" stroke-width="4" stroke-linecap="round"/><circle cx="168" cy="166" r="8" fill="#c9b489"/>'
+ /* plump segmented abdomen */
+ +'<ellipse cx="130" cy="152" rx="84" ry="58" transform="rotate(-10 130 152)" fill="url(#flyAbd'+u+')"/>'
+ +'<g fill="rgba(60,45,28,.35)"><ellipse cx="92" cy="128" rx="26" ry="16" transform="rotate(-14 92 128)"/><ellipse cx="140" cy="172" rx="30" ry="17" transform="rotate(-8 140 172)"/><ellipse cx="168" cy="124" rx="22" ry="14"/></g>'
+ +'<g fill="none" stroke="rgba(40,29,17,.55)" stroke-width="5" stroke-linecap="round">'
+ +'<path d="M168 104 Q156 150 168 198"/><path d="M128 98 Q114 150 128 206"/><path d="M88 108 Q76 152 90 196"/></g>'
+ +'<path d="M66 122 Q120 96 186 112" fill="none" stroke="rgba(245,235,210,.45)" stroke-width="4" stroke-linecap="round"/>'
+ /* near-side shorter bristly legs */
+ +'<g fill="none" stroke="#2f2316" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">'
+ +'<path d="M232 164 L282 200 L290 250"/><path d="M200 176 L206 226 L192 256"/><path d="M166 172 L122 212 L128 252"/></g>'
+ +'<g stroke="#2f2316" stroke-width="2.2" stroke-linecap="round"><path d="M258 182 L270 172"/><path d="M286 224 L298 218"/><path d="M204 200 L216 194"/><path d="M144 192 L134 182"/></g>'
+ /* robust thorax with dark longitudinal stripes + bristles */
+ +'<ellipse cx="220" cy="130" rx="57" ry="53" fill="url(#flyTho'+u+')"/>'
+ +'<g fill="none" stroke="rgba(43,32,19,.65)" stroke-width="9" stroke-linecap="round">'
+ +'<path d="M192 84 Q186 130 194 176"/><path d="M220 78 Q216 130 222 182"/><path d="M248 86 Q248 130 244 174"/></g>'
+ +'<g stroke="#241a0f" stroke-width="2.6" stroke-linecap="round">'
+ +'<path d="M190 88 L178 72"/><path d="M212 78 L206 60"/><path d="M238 80 L240 62"/><path d="M262 94 L274 80"/><path d="M268 122 L284 114"/></g>'
+ /* head dominated by huge compound eyes */
+ +'<circle cx="286" cy="120" r="44" fill="#5d4a34"/>'
+ +'<ellipse cx="270" cy="106" rx="28" ry="37" transform="rotate(-12 270 106)" fill="url(#flyEye'+u+')"/>'
+ +'<ellipse cx="270" cy="106" rx="28" ry="37" transform="rotate(-12 270 106)" fill="url(#flyFacet'+u+')"/>'
+ +'<ellipse cx="310" cy="110" rx="25" ry="35" transform="rotate(12 310 110)" fill="url(#flyEye'+u+')"/>'
+ +'<ellipse cx="310" cy="110" rx="25" ry="35" transform="rotate(12 310 110)" fill="url(#flyFacet'+u+')"/>'
+ +'<ellipse cx="260" cy="86" rx="9" ry="14" transform="rotate(-18 260 86)" fill="rgba(255,230,205,.55)"/>'
+ +'<ellipse cx="302" cy="90" rx="8" ry="12" transform="rotate(8 302 90)" fill="rgba(255,230,205,.5)"/>'
+ +'<g fill="#2c1f12"><circle cx="288" cy="72" r="4"/><circle cx="276" cy="78" r="3.4"/><circle cx="300" cy="78" r="3.4"/></g>'
+ /* short antennae with arista */
+ +'<g fill="none" stroke="#33261a" stroke-width="4" stroke-linecap="round"><path d="M290 128 L306 146"/><path d="M300 124 L320 138"/></g>'
+ +'<g stroke="#4a3826" stroke-width="2" stroke-linecap="round"><path d="M306 146 L322 140"/><path d="M306 146 L320 152"/><path d="M320 138 L334 134"/><path d="M320 138 L332 146"/></g>'
+ /* short sponging mouthparts */
+ +'<path d="M292 152 L300 186" stroke="#4a3826" stroke-width="9" stroke-linecap="round"/>'
+ +'<ellipse cx="293" cy="192" rx="11" ry="8" transform="rotate(-18 293 192)" fill="#7a5c40"/>'
+ +'<ellipse cx="309" cy="192" rx="11" ry="8" transform="rotate(18 309 192)" fill="#7a5c40"/>'
+ +'</svg>';
+}
+document.getElementById("miniMoz").innerHTML=mosquitoSVG("mini-bug");
+document.getElementById("miniFly").innerHTML=flySVG("mini-bug");
+
+/* ---------- audio ---------- */
+var AC=null;
+function audio(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} }
+ if(AC&&AC.state==="suspended")AC.resume(); return AC; }
+function tone(f,t0,dur,type,vol){
+ var ac=audio(); if(!ac)return;
+ var v=(+document.getElementById("vol").value)/100; if(v<=0)return;
+ var o=ac.createOscillator(),g=ac.createGain();
+ o.type=type||"sine"; o.frequency.value=f;
+ g.gain.setValueAtTime(0.0001,ac.currentTime+t0);
+ g.gain.exponentialRampToValueAtTime(Math.max(0.001,vol*v),ac.currentTime+t0+0.02);
+ g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+t0+dur);
+ o.connect(g); g.connect(ac.destination); o.start(ac.currentTime+t0); o.stop(ac.currentTime+t0+dur+0.05);
+}
+function sndPop(){tone(620,0,0.14,"sine",0.16);tone(880,0.05,0.14,"sine",0.12);}
+function sndGood(){tone(784,0,0.18,"triangle",0.30);tone(1047,0.11,0.24,"triangle",0.30);tone(1319,0.22,0.3,"triangle",0.22);}
+function sndGentle(){tone(392,0,0.22,"sine",0.16);tone(330,0.14,0.26,"sine",0.14);}
+function sndFanfare(){[523,659,784,1047,784,1047].forEach(function(f,i){tone(f,i*0.14,0.34,"triangle",0.3);});}
+
+/* ---------- game state ---------- */
+var SPEEDS={slow:2000,mid:1200,fast:700};
+/* Wide, unpredictable quiet gap before each bug appears (ms), per speed.
+   Mixture distribution: sometimes it pops up almost at once, sometimes
+   there is a long quiet wait, so the rhythm cannot be anticipated. */
+var GAPS={slow:[500,5600],mid:[400,4400],fast:[300,3400]};
+var prevGap=0, prevStayFactor=0;
+function randomGap(){
+ var g=GAPS[speed], gap=0, tries=0;
+ do{
+   var r=Math.random();
+   if(r<0.28) gap=g[0]+Math.random()*(g[0]+700-g[0]);            /* quick surprise */
+   else if(r<0.72) gap=g[0]+700+Math.random()*((g[1]-g[0])*0.42); /* medium wait */
+   else gap=g[1]-(g[1]-g[0])*0.34+Math.random()*((g[1]-g[0])*0.34); /* long wait */
+   tries++;
+   /* make sure this wait feels clearly different from the previous one */
+ }while(prevGap&&Math.abs(gap-prevGap)<Math.max(650,prevGap*0.38)&&tries<12);
+ prevGap=gap;
+ return gap;
+}
+/* Stay time also varies a little each appearance (about -18% to +22%). */
+function randomStay(){
+ var f=1, tries=0;
+ do{ f=0.82+Math.random()*0.40; tries++; }
+ while(prevStayFactor&&Math.abs(f-prevStayFactor)<0.09&&tries<10);
+ prevStayFactor=f;
+ return SPEEDS[speed]*f;
+}
+var LEVELS={
+ 1:{title:"第一關：蚊子來了！",text:'先安靜等，蚊子會<b>突然出現</b>，每次等多久都不一樣，出現時馬上<b>拍手</b>把牠拍掉。<br>還沒出現先不要拍喔。坐著玩也可以，手舉到胸前高度就好。',n:10,make:function(){return fill("moz",10);}},
+ 2:{title:"第二關：蒼蠅來了！",text:'先安靜等，蒼蠅會<b>突然出現</b>，每次等多久都不一樣，出現時馬上<b>揮手揮拍</b>把牠趕走。<br>還沒出現先不要揮喔。手臂左右揮動，幅度大一點更好。',n:10,make:function(){return fill("fly",10);}},
+ 3:{title:"第三關：蚊蠅交錯！",text:'先安靜等，蚊子和蒼蠅會<b>突然出現</b>，每次等多久都不一樣，出現時先看清楚再做：<br>蚊子→<b>拍手</b>，蒼蠅→<b>揮拍</b>。太早動手不算，不扣分，慢慢來。',n:15,make:function(){
+   var a=[],last="",run=0;
+   while(a.length<15){ var t=Math.random()<0.5?"moz":"fly";
+     if(t===last&&run>=2)continue;
+     run=(t===last)?run+1:1; last=t; a.push(t); }
+   if(a.indexOf("moz")<0)a[3]="moz"; if(a.indexOf("fly")<0)a[7]="fly";
+   return a; }}
+};
+function fill(t,n){var a=[];for(var i=0;i<n;i++)a.push(t);return a;}
+
+var level=1, mode="follow", speed="mid";
+var seq=[], idx=0, stars=0, playing=false, paused=false, locked=false;
+var remain=0, total=1, lastTick=0, praiseBag=[];
+var phase="idle"; /* idle | waiting (empty screen) | showing | done */
+var waitRemain=0, waitTotal=1, earlyTimer=0;
+var PRAISES=["太棒了！","反應好快！","做得好！","就是這樣！","好厲害！","拍掉了！","趕走了！","繼續加油！"];
+var $=function(id){return document.getElementById(id);};
+
+function nextPraise(){
+ if(!praiseBag.length){ praiseBag=PRAISES.slice();
+   for(var i=praiseBag.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=praiseBag[i];praiseBag[i]=praiseBag[j];praiseBag[j]=t;} }
+ return praiseBag.pop();
+}
+function setupLevel(lv){
+ level=lv; seq=LEVELS[lv].make(); idx=0; stars=0; playing=false; paused=false; locked=false; phase="idle";
+ document.querySelectorAll(".lv").forEach(function(b){b.classList.toggle("on",+b.dataset.level===lv);});
+ $("ruleMoz").classList.toggle("dim",lv===2);
+ $("ruleFly").classList.toggle("dim",lv===1);
+ $("startTitle").textContent=LEVELS[lv].title;
+ $("startText").innerHTML=LEVELS[lv].text;
+ $("doneOverlay").classList.remove("on");
+ $("pauseOverlay").classList.remove("on");
+ $("startOverlay").classList.add("on");
+ renderWaiting(); updateHUD();
+}
+function renderWaiting(){
+ var holder=$("bugHolder");
+ holder.style.transform="";
+ holder.innerHTML='<div class="wait-box" aria-hidden="true"><span></span><span></span><span></span></div>';
+ var name=$("bugName");
+ name.textContent="蟲蟲還沒來";
+ name.className="bug-name wait";
+ $("hint").textContent="安靜等待…出現再動手！";
+ $("timerBar").classList.add("waiting");
+}
+function enterWait(){
+ phase="waiting"; locked=false;
+ waitTotal=randomGap(); waitRemain=waitTotal;
+ renderWaiting(); updateHUD();
+}
+function renderBug(type,preview){
+ var holder=$("bugHolder");
+ var maxX=$("stage").clientWidth>640?90:34;
+ holder.style.transform="translate("+Math.round((Math.random()*2-1)*maxX)+"px,"+Math.round((Math.random()*2-1)*16)+"px)";
+ holder.innerHTML = type==="moz"?mosquitoSVG("bob pop"):flySVG("bob pop");
+ $("timerBar").classList.remove("waiting");
+ var name=$("bugName");
+ name.textContent = type==="moz"?"蚊子":"蒼蠅";
+ name.className="bug-name "+type;
+ if(!preview){
+   if(level===3) $("hint").textContent="想一想，要做什麼動作？";
+   else $("hint").textContent = type==="moz"?"拍手！👏":"揮拍！👋";
+ }
+}
+function updateHUD(){
+ $("count").textContent = phase==="waiting"
+   ? "等第 "+Math.min(idx+1,seq.length)+" 隻出現"
+   : "第 "+Math.min(idx+1,seq.length)+" / "+seq.length+" 隻";
+ $("stars").textContent="⭐ "+stars;
+ var d=$("dots"); d.innerHTML="";
+ seq.forEach(function(_,i){
+   var s=document.createElement("span");
+   s.className="dot"+(i<idx?" done":i===idx?" now":"");
+   d.appendChild(s);
+ });
+}
+function startGame(){
+ audio(); seq=LEVELS[level].make(); idx=0; stars=0; praiseBag=[]; prevGap=0; prevStayFactor=0;
+ $("startOverlay").classList.remove("on");
+ $("doneOverlay").classList.remove("on");
+ playing=true; paused=false;
+ enterWait();
+}
+function showBug(){
+ phase="showing"; locked=false; total=randomStay(); remain=total;
+ renderBug(seq[idx],false); updateHUD(); sndPop();
+ $("timerFill").style.width="100%"; $("timerFill").classList.remove("low");
+}
+function burstStars(){
+ var zone=$("bugZone"), rect=zone.getBoundingClientRect(), stage=$("stage").getBoundingClientRect();
+ for(var i=0;i<8;i++){
+   var s=document.createElement("span"); s.className="burst"; s.textContent="⭐";
+   s.style.left=(rect.left-stage.left+rect.width/2-16)+"px";
+   s.style.top=(rect.top-stage.top+130)+"px";
+   var ang=(i/8)*Math.PI*2;
+   s.style.setProperty("--dx",Math.cos(ang)*150+"px");
+   s.style.setProperty("--dy",Math.sin(ang)*110-30+"px");
+   $("stage").appendChild(s);
+   requestAnimationFrame(function(el){return function(){el.classList.add("go");};}(s));
+   setTimeout(function(el){return function(){el.remove();};}(s),600);
+ }
+}
+function succeed(){
+ if(locked||!playing||paused)return;
+ locked=true; stars++; updateHUD(); sndGood(); burstStars();
+ var p=$("praise"); p.textContent=nextPraise()+" ⭐";
+ p.classList.remove("show"); void p.offsetWidth; p.classList.add("show");
+ var svg=$("bugHolder").querySelector("svg");
+ if(svg){svg.classList.remove("bob");svg.classList.add("caught");}
+ $("hint").textContent = seq[idx]==="moz"?"拍掉了！":"趕走了！";
+ setTimeout(advance,380);
+}
+function gentleWrong(action){
+ if(locked||!playing||paused)return;
+ sndGentle();
+ var type=seq[idx];
+ $("hint").textContent = type==="moz"?"再想想：這是蚊子，要拍手 👏":"再想想：這是蒼蠅，要揮拍 👋";
+ var zone=$("bugZone"); zone.classList.remove("shake"); void zone.offsetWidth; zone.classList.add("shake");
+}
+function timeoutBug(){
+ if(locked)return; locked=true;
+ if(mode==="follow"){
+   /* participation star, no failure */
+   stars++; updateHUD(); sndGood();
+   var p=$("praise"); p.textContent=nextPraise()+" ⭐";
+   p.classList.remove("show"); void p.offsetWidth; p.classList.add("show");
+ } else {
+   sndGentle();
+   $("hint").textContent="沒關係，下一隻再來！";
+ }
+ setTimeout(advance, mode==="follow"?300:420);
+}
+function advance(){
+ if(!playing)return;
+ idx++;
+ if(idx>=seq.length){ finishLevel(); return; }
+ enterWait();
+}
+function finishLevel(){
+ playing=false; phase="done"; sndFanfare(); renderWaiting(); updateHUD();
+ $("doneTitle").textContent = level===3?"全部過關，太厲害了！🎉":"過關了！🎉";
+ var ratio=stars/seq.length;
+ $("doneStars").textContent = ratio>=0.85?"⭐⭐⭐":ratio>=0.55?"⭐⭐☆":"⭐☆☆";
+ $("doneText").innerHTML="這一關得到 <b>"+stars+" 顆星</b>（共 "+seq.length+" 隻）。<br>休息一下，喝口水再繼續。";
+ $("nextBtn").style.display = level<3?"":"none";
+ $("doneOverlay").classList.add("on");
+}
+function doAction(action){
+ var btn=action==="clap"?$("clapBtn"):$("waveBtn");
+ btn.classList.add("flash"); setTimeout(function(){btn.classList.remove("flash");},220);
+ if(!playing||paused||locked)return;
+ if(phase==="waiting"){
+   sndGentle();
+   $("hint").textContent="還沒出現喔，先等一下 👀";
+   clearTimeout(earlyTimer);
+   earlyTimer=setTimeout(function(){
+     if(playing&&!paused&&phase==="waiting")$("hint").textContent="安靜等待…出現再動手！";
+   },1000);
+   return;
+ }
+ if(phase!=="showing")return;
+ var need = seq[idx]==="moz"?"clap":"wave";
+ if(action===need)succeed(); else gentleWrong(action);
+}
+/* timer loop */
+function loop(ts){
+ requestAnimationFrame(loop);
+ var dt=lastTick?ts-lastTick:0; lastTick=ts;
+ if(!playing||paused||locked)return;
+ if(phase==="waiting"){
+   waitRemain-=dt;
+   if(waitRemain<=0)showBug();
+   return;
+ }
+ if(phase!=="showing")return;
+ remain-=dt;
+ var pct=Math.max(0,remain/total*100);
+ $("timerFill").style.width=pct+"%";
+ $("timerFill").classList.toggle("low",pct<32);
+ if(remain<=0)timeoutBug();
+}
+requestAnimationFrame(loop);
+
+/* ---------- controls ---------- */
+document.querySelectorAll(".lv").forEach(function(b){
+ b.addEventListener("click",function(){audio();setupLevel(+b.dataset.level);});
+});
+document.querySelectorAll("[data-speed]").forEach(function(b){
+ b.addEventListener("click",function(){
+   speed=b.dataset.speed;
+   document.querySelectorAll("[data-speed]").forEach(function(x){x.classList.toggle("on",x===b);});
+   if(playing&&!locked&&phase==="waiting"){
+     var wfrac=Math.max(0,waitRemain/waitTotal);
+     waitTotal=randomGap(); waitRemain=Math.max(250,waitTotal*wfrac);
+   }else if(playing&&!locked&&phase==="showing"){
+     var frac=remain/total; total=randomStay(); remain=total*Math.max(frac,0.25);
+   }
+ });
+});
+$("startBtn").addEventListener("click",startGame);
+$("againBtn").addEventListener("click",startGame);
+$("nextBtn").addEventListener("click",function(){setupLevel(Math.min(3,level+1));});
+$("clapBtn").addEventListener("click",function(){audio();doAction("clap");});
+$("waveBtn").addEventListener("click",function(){audio();doAction("wave");});
+document.addEventListener("keydown",function(e){
+ if(e.code==="Space"){e.preventDefault();audio();doAction("clap");}
+ if(e.code==="ArrowRight"||e.code==="ArrowLeft"){audio();doAction("wave");}
+});
+$("pauseBtn").addEventListener("click",function(){
+ if(!playing)return; paused=true; $("pauseOverlay").classList.add("on");
+});
+$("resumeBtn").addEventListener("click",function(){
+ paused=false; $("pauseOverlay").classList.remove("on"); audio();
+});
+$("fsBtn").addEventListener("click",function(){
+ try{
+   if(document.fullscreenElement)document.exitFullscreen();
+   else document.documentElement.requestFullscreen();
+ }catch(e){}
+});
+$("vol").addEventListener("input",function(){audio();tone(880,0,0.12,"triangle",0.25);});
+
+/* ---------- camera: clap / wave detection (MediaPipe Hands) ---------- */
+var camOn=false, camStream=null, hands=null, camBusy=false;
+var prevWrists=[], prevDist=null, distHistory=[], lastGestureAt=0;
+function setMode(m){
+ mode=m;
+ $("modeFollow").classList.toggle("on",m==="follow");
+ $("modeCam").classList.toggle("on",m==="cam");
+ if(m==="cam"){
+   $("modeNote").textContent="鏡頭判定：先安靜等，蚊子出現時雙手拍在一起，蒼蠅出現時單手左右揮動；太早動手不算。判定不到時，隨時可以點下面的大按鈕。";
+   startCamera();
+ }else{
+   $("modeNote").textContent="跟著做：先安靜等，蟲蟲會突然出現，出現時再跟著做動作；太早動手不算。也可以點上面的大按鈕練習。";
+   stopCamera();
+ }
+}
+$("modeFollow").addEventListener("click",function(){audio();setMode("follow");});
+$("modeCam").addEventListener("click",function(){audio();setMode("cam");});
+
+function startCamera(){
+ $("camBox").classList.add("on");
+ $("camStatus").textContent="鏡頭準備中…";
+ if(typeof Hands==="undefined"){
+   $("camStatus").textContent="鏡頭程式載入失敗，請用大按鈕";
+   return;
+ }
+ if(!hands){
+   hands=new Hands({locateFile:function(f){return "https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/"+f;}});
+   hands.setOptions({maxNumHands:2,modelComplexity:0,minDetectionConfidence:0.55,minTrackingConfidence:0.5});
+   hands.onResults(onHands);
+ }
+ navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false})
+ .then(function(stream){
+   camStream=stream; camOn=true;
+   var v=$("camVideo"); v.srcObject=stream;
+   v.onloadedmetadata=function(){ v.play(); pumpCamera(); };
+   $("camStatus").textContent="把雙手舉到鏡頭前";
+ })
+ .catch(function(){
+   $("camStatus").textContent="鏡頭打不開，請用大按鈕玩";
+ });
+}
+function stopCamera(){
+ camOn=false;
+ if(camStream){camStream.getTracks().forEach(function(t){t.stop();});camStream=null;}
+ $("camBox").classList.remove("on");
+}
+function pumpCamera(){
+ if(!camOn)return;
+ var v=$("camVideo");
+ if(v.readyState>=2&&!camBusy&&hands){
+   camBusy=true;
+   hands.send({image:v}).then(function(){camBusy=false;}).catch(function(){camBusy=false;});
+ }
+ requestAnimationFrame(pumpCamera);
+}
+function onHands(res){
+ var cv=$("camCanvas"),ctx=cv.getContext("2d");
+ ctx.clearRect(0,0,cv.width,cv.height);
+ var list=res.multiHandLandmarks||[];
+ var wrists=[];
+ list.forEach(function(lm){
+   wrists.push({x:lm[0].x,y:lm[0].y});
+   ctx.fillStyle="#37e0a0";
+   lm.forEach(function(p){
+     ctx.beginPath();ctx.arc((1-p.x)*cv.width,p.y*cv.height,3.2,0,Math.PI*2);ctx.fill();
+   });
+ });
+ var now=performance.now();
+ if(list.length===0){ $("camStatus").textContent="把雙手舉到鏡頭前"; prevWrists=[]; distHistory=[]; return; }
+ $("camStatus").textContent=list.length>=2?"看到雙手了 ✓":"看到一隻手 ✓";
+
+ var gesture=null;
+ if(wrists.length>=2){
+   var d=Math.hypot(wrists[0].x-wrists[1].x,wrists[0].y-wrists[1].y);
+   distHistory.push({t:now,d:d});
+   distHistory=distHistory.filter(function(h){return now-h.t<700;});
+   var wasFar=distHistory.some(function(h){return h.d>0.30;});
+   if(d<0.17&&wasFar)gesture="clap";
+   prevDist=d;
+ } else { distHistory=[]; prevDist=null; }
+
+ if(!gesture&&prevWrists.length&&now-lastGestureAt>320){
+   /* wave: a wrist moving fast sideways, hands not coming together */
+   var handsFar = wrists.length<2 || (prevDist!==null&&prevDist>0.34);
+   if(handsFar){
+     for(var i=0;i<Math.min(wrists.length,prevWrists.length);i++){
+       var dt=(now-prevWrists[i].t)/1000;
+       if(dt>0.02&&dt<0.3){
+         var vx=Math.abs(wrists[i].x-prevWrists[i].x)/dt;
+         var vy=Math.abs(wrists[i].y-prevWrists[i].y)/dt;
+         if(vx>1.15&&vx>vy*1.15){gesture="wave";break;}
+       }
+     }
+   }
+ }
+ prevWrists=wrists.map(function(w){return{x:w.x,y:w.y,t:now};});
+
+ if(gesture&&now-lastGestureAt>450){
+   lastGestureAt=now; distHistory=[];
+   $("camStatus").textContent=gesture==="clap"?"偵測到拍手 👏":"偵測到揮拍 👋";
+   audio(); doAction(gesture);
+ }
+}
+
+setupLevel(1);
+</script>
+</body>
+</html>
